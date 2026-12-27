@@ -232,5 +232,34 @@ function celebrateBomb(){document.body.classList.remove('result-win');document.b
     },{rootMargin:'-25% 0px -58% 0px',threshold:[0,.15,.4]});
     ['cases','journalTitle','how'].forEach(id=>{const target=$(id);if(target)dockObserver.observe(target)});
   }
-  mode('login');updateUser();restore();
+
+  // Motion polish: pointer-responsive case cards and lightweight press ripples.
+  const finePointer=window.matchMedia('(hover:hover) and (pointer:fine)').matches;
+  if(finePointer){
+    $('caseGrid').addEventListener('pointermove',event=>{
+      const card=event.target.closest('.case-card');
+      if(!card)return;
+      const rect=card.getBoundingClientRect();
+      const px=(event.clientX-rect.left)/rect.width-.5;
+      const py=(event.clientY-rect.top)/rect.height-.5;
+      card.style.setProperty('--ns-tilt-x',(-py*3.2).toFixed(2)+'deg');
+      card.style.setProperty('--ns-tilt-y',(px*4.2).toFixed(2)+'deg');
+    },{passive:true});
+    $('caseGrid').addEventListener('pointerleave',event=>{
+      const card=event.target.closest('.case-card');
+      if(card){card.style.setProperty('--ns-tilt-x','0deg');card.style.setProperty('--ns-tilt-y','0deg')}
+    },true);
+  }
+  document.addEventListener('pointerdown',event=>{
+    const button=event.target.closest('button');
+    if(!button||button.disabled||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+    const rect=button.getBoundingClientRect();
+    const ripple=document.createElement('span');
+    ripple.className='ns-ripple';
+    ripple.style.left=(event.clientX?event.clientX-rect.left:rect.width/2)+'px';
+    ripple.style.top=(event.clientY?event.clientY-rect.top:rect.height/2)+'px';
+    button.append(ripple);
+    setTimeout(()=>ripple.remove(),700);
+  },{passive:true});
+\n  mode('login');updateUser();restore();
 })();
