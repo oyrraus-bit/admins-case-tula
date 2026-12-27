@@ -41,12 +41,12 @@ function celebrateBomb(){document.body.classList.remove('result-win');document.b
     const loadingTrack=document.createElement('div');
     loadingTrack.className='reel-track reel-loading';
     const loadingFragment=document.createDocumentFragment();
-    for(let i=0;i<6;i++){
+    for(let i=0;i<8;i++){
       const tile=document.createElement('div');
-      tile.className='reel-tile';
-      tile.append(document.createTextNode(['🎁','✨','◆'][i%3]));
+      tile.className='reel-tile reel-loading-tile';
+      tile.append(document.createTextNode(['🎁','✨','◆','💎'][i%4]));
       const small=document.createElement('small');
-      small.textContent='DROP';
+      small.textContent='NIGHTSHIFT';
       tile.append(small);
       loadingFragment.append(tile);
     }
@@ -59,36 +59,50 @@ function celebrateBomb(){document.body.classList.remove('result-win');document.b
       const track=document.createElement('div');
       track.className='reel-track reel-final';
       const fragment=document.createDocumentFragment();
-      const fillerCount=13;
-      for(let i=0;i<fillerCount;i++){
-        const item=options[(i*5+2)%options.length]||reward;
+      const winnerIndex=34;
+      const makeTile=(item,isWinner=false)=>{
         const tile=document.createElement('div');
-        tile.className='reel-tile'+(['rare','epic','legendary'].includes(item.rarity)?' rarity-'+item.rarity:'');
-        tile.append(document.createTextNode(item.icon||'🎁'));
+        tile.className='reel-tile'+(['rare','epic','legendary'].includes(item.rarity)?' rarity-'+item.rarity:'')+(isWinner?' reel-winner':'');
+        const icon=document.createElement('span');
+        icon.textContent=item.icon||'🎁';
+        tile.append(icon);
         const small=document.createElement('small');
         small.textContent=item.name||'Награда';
         tile.append(small);
-        fragment.append(tile);
+        return tile;
+      };
+      for(let i=0;i<winnerIndex;i++){
+        const item=options[Math.floor(Math.random()*options.length)]||reward;
+        fragment.append(makeTile(item));
       }
-      const winner=document.createElement('div');
-      winner.className='reel-tile'+(['rare','epic','legendary'].includes(reward.rarity)?' rarity-'+reward.rarity:'');
-      winner.append(document.createTextNode(reward.icon||'🎁'));
-      const winnerName=document.createElement('small');
-      winnerName.textContent=reward.name||'Награда';
-      winner.append(winnerName);
+      const winner=makeTile(reward,true);
       fragment.append(winner);
+      for(let i=0;i<5;i++){
+        const item=options[Math.floor(Math.random()*options.length)]||reward;
+        fragment.append(makeTile(item));
+      }
       track.append(fragment);
       loadingTrack.replaceWith(track);
       track.style.transition='none';
       track.style.transform='translate3d(0,-50%,0)';
-      const offset=reel.clientWidth/2-(winner.offsetLeft+winner.offsetWidth/2);
-      requestAnimationFrame(()=>{
-        requestAnimationFrame(()=>{
-          track.style.transition='transform 3.25s cubic-bezier(.12,.72,.12,1)';
-          track.style.transform='translate3d('+offset+'px,-50%,0)';
-        });
+      track.getBoundingClientRect();
+      const center=reel.clientWidth/2;
+      const targetX=center-(winner.offsetLeft+winner.offsetWidth/2);
+      const duration=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches?1200:6500;
+      await new Promise(resolve=>{
+        let finished=false;
+        const finish=()=>{if(finished)return;finished=true;track.removeEventListener('transitionend',onEnd);resolve()};
+        const onEnd=e=>{if(e.target===track&&e.propertyName==='transform')finish()};
+        track.addEventListener('transitionend',onEnd);
+        requestAnimationFrame(()=>requestAnimationFrame(()=>{
+          track.style.transition='transform '+duration+'ms cubic-bezier(.075,.78,.12,1)';
+          track.style.transform='translate3d('+targetX+'px,-50%,0)';
+        }));
+        setTimeout(finish,duration+450);
       });
-      await new Promise(resolve=>setTimeout(resolve,3380));
+      track.style.transition='none';
+      track.style.transform='translate3d('+targetX+'px,-50%,0)';
+      reel.classList.add('reel-stopped');
       const lossText=[reward.name,reward.type,reward.kind,reward.slug,reward.icon].filter(Boolean).join(' ').toLowerCase();
       const lost=reward.isLoss===true||reward.is_loss===true||reward.isBomb===true||reward.is_bomb===true||String(reward.rarity||'').toLowerCase()==='bomb'||['bomb','loss','mine'].includes(String(reward.type||reward.kind||'').toLowerCase())||/(бомб|bomb|мина|mine)/i.test(lossText);
       reel.classList.add(lost?'lose':'win');
@@ -103,7 +117,7 @@ function celebrateBomb(){document.body.classList.remove('result-win');document.b
       await history();
     }catch(e){say('result',e.message)}
     finally{s.busy=false;$('openCase').disabled=false}
-  }
+  };
   async function history(){const host=$('journalList');host.replaceChildren();if(!s.user){const p=document.createElement('p');p.className='muted';p.textContent='Войди в аккаунт, чтобы видеть историю.';host.append(p);return}try{const d=await api('/api/history');if(!d.history?.length){const p=document.createElement('p');p.className='muted';p.textContent='История пока пуста.';host.append(p);return}d.history.forEach(x=>{const row=document.createElement('div');row.className='journal-entry';const r=x.rewardSnapshot||{};const icon=document.createElement('span');icon.className='j-icon';icon.textContent=r.icon||'🎁';const copy=document.createElement('div');copy.className='j-copy';const b=document.createElement('b');b.textContent=r.name||'Награда';const small=document.createElement('small');small.textContent=(x.case?.name||'Кейс')+' · '+new Date(x.createdAt).toLocaleString('ru-RU');copy.append(b,small);const status=document.createElement('span');status.className='j-status';status.textContent=r.isLoss?'BOMB':'DROP';row.append(icon,copy,status);host.append(row)})}catch(e){const p=document.createElement('p');p.className='muted';p.textContent='Не удалось загрузить историю: '+e.message;host.append(p)}}
   $('refreshHistory').onclick=history;
   async function restore(){if(s.refresh){try{const d=await raw('/api/auth/refresh',{method:'POST',body:JSON.stringify({refreshToken:s.refresh})},'');saveTokens(d);s.user=d.user}catch(_){logoutLocal()}}else if(s.access){try{s.user=(await raw('/api/auth/me')).user}catch(_){logoutLocal()}}updateUser();await cases();await history()}
