@@ -19,7 +19,7 @@
 <div class="modal" id="authModal"><div class="box"><button class="x" data-close="authModal">×</button><div class="eyebrow">ЛИЧНЫЙ АККАУНТ</div><h2 id="authTitle">Вход в аккаунт</h2><p>Новые аккаунты создаются с балансом 0 ₽.</p><div class="auth-tabs"><button class="active" data-mode="login">Войти</button><button data-mode="register">Регистрация</button></div><form id="authForm"><input class="field" id="email" placeholder="Nick_Name" autocomplete="username" maxlength="32"><input class="field hidden" id="position" placeholder="Должность" maxlength="80"><input class="field" id="password" type="password" placeholder="Пароль (не менее 10 символов)" minlength="10" maxlength="128" required><button class="primary full" id="authSubmit">ВОЙТИ</button></form><div class="message" id="authMessage"></div><button class="secondary full hidden" id="logout">Выйти из аккаунта</button></div></div>
 
 <div class="modal" id="prizePreviewModal"><div class="box prize-preview-box"><button class="x" data-close="prizePreviewModal" aria-label="Закрыть">×</button><div class="eyebrow">BLACK EDITION / СОСТАВ КЕЙСА</div><h2 id="prizePreviewTitle">Призы кейса</h2><p id="prizePreviewMeta" class="muted"></p><div id="prizePreviewGrid" class="prize-preview-grid"></div><button class="primary full" id="prizePreviewOpen">ВЫБРАТЬ ЭТОТ КЕЙС</button><div class="actions"><button class="secondary" data-close="prizePreviewModal">Закрыть</button></div></div></div>
-<div class="modal" id="promoModal"><div class="box"><button class="x" data-close="promoModal">×</button><div class="eyebrow">BLACK CASES • DROP</div><h2 id="promoTitle">Открытие кейса</h2><p>Введи промокод, предназначенный для выбранного кейса.</p><input class="field" id="promoCode" placeholder="Промокод" maxlength="32"><button class="primary full" id="checkPromo">ПРОВЕРИТЬ ПРОМОКОД</button><div class="message" id="promoMessage"></div><button class="primary full hidden" id="openCase">ОТКРЫТЬ КЕЙС</button><div class="reel hidden" id="reel">🎁</div><div class="result" id="result"></div><div class="actions"><button class="secondary" data-close="promoModal">Закрыть</button></div></div></div>
+<div class="modal" id="promoModal"><div class="box"><button class="x" data-close="promoModal">×</button><div class="eyebrow">BLACK CASES • DROP</div><h2 id="promoTitle">Открытие кейса</h2><p>Введи промокод, предназначенный для выбранного кейса.</p><input class="field" id="promoCode" placeholder="Промокод" maxlength="32"><button class="primary full" id="checkPromo">ПРОВЕРИТЬ ПРОМОКОД</button><div class="message" id="promoMessage"></div><button class="primary full hidden" id="openCase">ОТКРЫТЬ КЕЙС</button><div class="reel hidden" id="reel">🎁</div><div class="result" id="result" aria-live="polite" aria-atomic="true"></div><div class="actions"><button class="secondary" data-close="promoModal">Закрыть</button></div></div></div>
 <div id="fxLayer" aria-hidden="true"></div><div class="message" id="toast" style="position:fixed;bottom:18px;left:50%;transform:translateX(-50%);z-index:50;background:#172333;padding:12px 18px;border-radius:10px;display:none"></div>
 <style>
 /* Legacy BLACK EDITION: compact two-column case selection + prize cards */
@@ -110,7 +110,7 @@
   .case-emblem{animation:none!important}
 }
 </style>
-\n<script src="./app.js?v=black-edition-refresh-20261227" defer></script>\n
+\n<script src="./app.js?v=case-recovery-20261227" defer></script>\n
 <style id="nightshift-premium-roulette-20261227">
 #reel{height:154px;position:relative;overflow:hidden;isolation:isolate;contain:layout paint style;padding:18px 0;border:1px solid #ffffff22;border-radius:14px;background:radial-gradient(ellipse at center,#25202a 0,#111722 66%,#0b1019 100%);box-shadow:inset 0 0 36px #0009,0 12px 30px #0005}
 #reel:before{content:"";position:absolute;z-index:4;top:0;bottom:0;left:50%;width:2px;transform:translateX(-50%);background:linear-gradient(180deg,transparent,#ffd27a 18%,#fff0b0 50%,#ffd27a 82%,transparent);box-shadow:0 0 12px #ffd27a,0 0 26px #e99c43;pointer-events:none}
@@ -237,4 +237,15 @@ button:focus-visible,a:focus-visible{outline:2px solid #f3cf91;outline-offset:3p
 }
 </style>
 
+<style id="nightshift-recovery-states-20261227">
+#caseGrid[aria-busy="true"]{opacity:.72;pointer-events:none}
+.case-load-state{grid-column:1/-1;display:grid;justify-items:center;gap:10px;padding:26px 16px;border:1px solid #ffffff18;border-radius:14px;background:linear-gradient(145deg,#172131,#0d131d);color:#c4cedc;text-align:center;font-size:10px;letter-spacing:.6px}
+.case-load-state b{color:#f2d5a5;font-size:11px;letter-spacing:1px}
+.case-load-state span{max-width:440px;color:#a5b0c1;line-height:1.5;letter-spacing:0}
+.case-retry-btn{padding:10px 15px;border:1px solid #e8c98f66;border-radius:9px;background:linear-gradient(135deg,#3b2b2b,#1a202b);color:#f5d9a8;font-size:9px;font-weight:900;letter-spacing:.8px}
+#result[aria-live="polite"]{min-height:38px;display:flex;align-items:center;justify-content:center;text-align:center}
+#openCase:disabled,#checkPromo:disabled{opacity:.55;filter:saturate(.6);cursor:wait}
+#promoCode{text-transform:uppercase;letter-spacing:1px}
+@media(max-width:520px){.case-load-state{padding:22px 12px;font-size:9px}.case-load-state b{font-size:10px}}
+</style>
 </body></html>
