@@ -41,7 +41,7 @@ export function startTelegramBot() {
     const reply_markup = settings.welcome_button_text && settings.welcome_button_url
       ? { inline_keyboard: [[{ text: settings.welcome_button_text, url: settings.welcome_button_url }]] }
       : undefined;
-    return send(chatId, text + '\n\n/help — все команды\n/id — ваш Telegram ID\n/cases — доступные кейсы', reply_markup ? { reply_markup } : {});
+    return send(chatId, text, reply_markup ? { reply_markup } : {});
   }
   const adminOnly = async (chatId, telegramId) => {
     if (isAdmin(telegramId)) return true;
@@ -95,8 +95,9 @@ export function startTelegramBot() {
         '/start — посмотреть результат');
     }
     if (cmd === '/help') {
-      return send(chatId,
-        '📡 <b>КОМАНДЫ NIGHTSHIFT</b>\n\n/start — запуск бота\n/help — помощь\n/id — ваш Telegram ID\n/cases — список активных кейсов\n\n<b>АДМИНИСТРАТОРУ</b>\n/status — состояние сервера и БД\n/stats — расширенная статистика за 24 часа\n/recent — последние 5 открытий\n/promos — активные промокоды\n/users — список зарегистрированных игроков\n/users 2 — следующая страница\n/welcome — настройка приветствия и кнопки');
+      return send(chatId, isAdmin(telegramId)
+        ? '⚙️ <b>Панель администратора</b>\nКоманды управления доступны только администраторам.'
+        : '🌙 <b>NIGHTSHIFT CASE ARENA</b>\nДобро пожаловать! Используйте кнопку ниже, чтобы открыть арену.');
     }
     if (cmd === '/id') {
       return send(chatId, `Ваш Telegram ID: <code>${escapeHtml(telegramId)}</code>\nДля назначения администратором передайте этот ID владельцу проекта.`);
@@ -229,6 +230,7 @@ export function startTelegramBot() {
 
   prisma.$executeRaw`CREATE TABLE IF NOT EXISTS bot_settings (key TEXT PRIMARY KEY, value TEXT NOT NULL, updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW())`
     .then(() => call('deleteWebhook', { drop_pending_updates: false }))
+    .then(() => call('deleteMyCommands'))
     .then(() => call('getMe'))
     .then(me => {
       console.log(`Telegram bot connected: @${me.username}`);
