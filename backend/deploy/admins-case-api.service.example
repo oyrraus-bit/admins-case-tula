@@ -1,0 +1,15 @@
+[Unit]
+Description=ADMINS CASE TULA API
+After=network.target
+
+[Service]
+Type=simple
+User=admins-case
+WorkingDirectory=/opt/admins-case-server
+Environment=NODE_ENV=production
+ExecStart=/usr/bin/node /opt/admins-case-server/src/server.js
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
