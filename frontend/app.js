@@ -151,10 +151,20 @@
     const host=$('prizePreviewGrid');
     host.replaceChildren();
     const rewards=Array.isArray(c.rewards)?c.rewards:[];
+    // Визуальный список показывает только одну бомбу — первую по исходному порядку.
+    let bombShown=false;
+    const displayRewards=rewards.filter(r=>{
+      const rarity=String(r.rarity||r.type||'').trim().toLowerCase();
+      const isBomb=['bomb','бомба'].includes(rarity);
+      if(!isBomb)return true;
+      if(bombShown)return false;
+      bombShown=true;
+      return true;
+    });
     $('prizePreviewTitle').textContent=c.name||'Состав кейса';
-    $('prizePreviewMeta').textContent=c.daily?'БЕСПЛАТНО · 1 РАЗ В СУТКИ · ВЫИГРЫШ НА БАЛАНС':rewards.length+' '+(rewards.length===1?'награда':rewards.length>1&&rewards.length<5?'награды':'наград')+' · кейс '+Number(c.price||0).toLocaleString('ru-RU')+' ₽';
-    if(!rewards.length){const empty=document.createElement('p');empty.className='muted';empty.textContent='Список наград пока пуст.';host.append(empty)}
-    rewards.forEach((r,index)=>{
+    $('prizePreviewMeta').textContent=c.daily?'БЕСПЛАТНО · 1 РАЗ В СУТКИ · ВЫИГРЫШ НА БАЛАНС':displayRewards.length+' '+(displayRewards.length===1?'награда':displayRewards.length>1&&displayRewards.length<5?'награды':'наград')+' · кейс '+Number(c.price||0).toLocaleString('ru-RU')+' ₽';
+    if(!displayRewards.length){const empty=document.createElement('p');empty.className='muted';empty.textContent='Список наград пока пуст.';host.append(empty)}
+    displayRewards.forEach((r,index)=>{
       const rawRarity=String(r.rarity||r.type||'standard').trim().toLowerCase();
       const rarityAliases={обычный:'common',обычная:'common',common:'common',standard:'standard',необычный:'uncommon',uncommon:'uncommon',редкий:'rare',rare:'rare',эпический:'epic',epic:'epic',легендарный:'legendary',legendary:'legendary',бомба:'bomb',bomb:'bomb',проигрыш:'loss',loss:'loss'};
       const rarity=rarityAliases[rawRarity]||rawRarity.replace(/[^a-z0-9_-]/g,'');
