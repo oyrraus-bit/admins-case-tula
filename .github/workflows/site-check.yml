@@ -60,11 +60,11 @@ jobs:
           node --input-type=module <<'NODE'
           import fs from 'node:fs';
           const html=fs.readFileSync('frontend/index.html','utf8');
-          const scripts=[...html.matchAll(/<script[^>]+src=["']([^"']*app\\.js[^"']*)["'][^>]*>/g)];
+          const scripts=[...html.matchAll(/<script[^>]+src=["']([^"']*app\.js[^"']*)["'][^>]*>/g)];
           if(scripts.length!==1) throw new Error(`Expected one app.js include, found ${scripts.length}`);
           const manifest=JSON.parse(fs.readFileSync('frontend/manifest.webmanifest','utf8'));
           for(const icon of manifest.icons||[]){
-            const file='frontend/'+icon.src.replace(/^\\.\\//,'');
+            const file='frontend/'+icon.src.replace(/^\.\//,'');
             if(!fs.existsSync(file)) throw new Error('Missing PWA icon: '+file);
           }
           const sw=fs.readFileSync('frontend/sw.js','utf8');
