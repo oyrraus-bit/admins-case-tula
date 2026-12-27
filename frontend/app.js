@@ -261,5 +261,6 @@ function celebrateBomb(){document.body.classList.remove('result-win');document.b
     button.append(ripple);
     setTimeout(()=>ripple.remove(),700);
   },{passive:true});
-\n  mode('login');updateUser();restore();
+
+  mode('login');updateUser();restore();
 })();
