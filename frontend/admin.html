@@ -255,7 +255,38 @@ header{position:sticky;top:calc(8px + env(safe-area-inset-top,0px));z-index:20;b
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 
  .overdrive-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:16px 0}.overdrive-stat{padding:13px;border:1px solid #ffffff18;border-radius:12px;background:#0b111b}.overdrive-stat b{display:block;color:#f3d49a;font-size:20px}.overdrive-stat small{color:#9ba8ba;font-size:10px}@media(max-width:600px){.overdrive-stats{grid-template-columns:repeat(2,1fr)}}
-</style></head><body><main class="wrap">
+</style>
+<style id="nightshift-overflow-guard-v2">
+/* Final responsive guard: prevent flex/grid children and long content from widening the viewport. */
+html,body{inline-size:100%;max-inline-size:100%;overflow-x:clip}
+body{min-inline-size:0}
+main,.wrap,.container,.page,.content,.panel,.section,.card,.modal,.modal .box{min-inline-size:0;max-inline-size:100%}
+:where(main,section,article,aside,header,footer,nav,form,fieldset,details){min-inline-size:0}
+:where(.row,.nav,.right,.toolbar,.actions,.studio-head,.studio-grid,.studio-create,.history-list,.case-studio-list,.case-tools,.progression-grid,.progression-lower){min-inline-size:0;max-inline-size:100%}
+:where(.row,.toolbar,.actions,.studio-head){flex-wrap:wrap}
+:where(.row>*,.toolbar>*,.actions>*,.studio-grid>*,.studio-create>*,.history-list>*,.case-studio-list>*,.panel>*,.card>*){min-inline-size:0;max-inline-size:100%}
+:where(input,select,textarea,button){max-inline-size:100%}
+:where(input,select,textarea){min-inline-size:0}
+:where(img,video,canvas,iframe,svg){max-inline-size:100%;height:auto}
+:where(h1,h2,h3,h4,p,a,b,strong,small,code,pre,.muted,.message,.msg,.case-name,.prize-name){overflow-wrap:anywhere}
+:where(table){max-inline-size:100%;border-collapse:collapse}
+:where(pre,.table-wrap,.table-scroll,.history-list,.audit-list){overflow-x:auto;overscroll-behavior-inline:contain}
+@media(max-width:720px){
+  .wrap,.container{width:calc(100% - 24px);margin-inline:auto}
+  .studio-grid{grid-template-columns:minmax(0,1fr)!important}
+  .studio-wide{grid-column:1/-1;min-inline-size:0}
+  .studio-head{align-items:flex-start;gap:10px}
+  .panel{padding-inline:clamp(12px,3vw,18px)}
+  .modal{padding:10px;overflow-x:clip}
+  .modal .box{width:min(100%,440px);max-height:calc(100dvh - 20px);overflow-y:auto;overflow-x:clip}
+}
+@media(max-width:380px){
+  .wrap,.container{width:calc(100% - 20px)}
+  .actions>*{flex:1 1 100%}
+  .row{gap:8px}
+}
+</style>
+</head><body><main class="wrap">
 <header id="adminTop"><div><h1>NIGHTSHIFT OPERATIONS</h1><div class="muted">Control room · Пользователи и балансы</div></div><a href="/" class="btn secondary">На сайт</a></header>
 <nav class="admin-mobile-nav" aria-label="Быстрая навигация панели"><a href="#playersPanel">ИГРОКИ</a><a href="#balancePanel">БАЛАНС</a><a href="#caseStudio">КЕЙСЫ</a><a href="#auditPanel">ЖУРНАЛ</a></nav>
 <section class="panel" id="loginPanel"><h2>Вход администратора</h2><form id="loginForm"><input class="field" id="email" type="email" placeholder="Email администратора" required><input class="field" id="password" type="password" placeholder="Пароль" required><button class="btn" type="submit">Войти</button></form><div class="msg" id="loginMsg"></div></section>
