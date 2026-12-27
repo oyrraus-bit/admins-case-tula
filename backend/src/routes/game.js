@@ -8,6 +8,8 @@ const router = Router();
 // Express 4 does not forward rejected async handlers to error middleware by itself.
 const asyncRoute = handler => (req,res,next) => Promise.resolve(handler(req,res,next)).catch(next);
 const rewardRarity = (weight,total,isLoss=false) => isLoss?'bomb':weight/total<=0.01?'legendary':weight/total<=0.05?'epic':weight/total<=0.15?'rare':'common';
+const maskNickname = value => String(value||'Игрок').split('_').map(part=>part.length<3?(part[0]||'*')+'*':part.slice(0,2)+'***').join('_');
+const serializable = async work => { for(let attempt=0;;attempt++){try{return await prisma.$transaction(work,{isolationLevel:'Serializable'})}catch(error){if(error?.code!=='P2034'||attempt>=2)throw error;await new Promise(resolve=>setTimeout(resolve,40*(attempt+1)))}} };
 
 router.get('/cases', asyncRoute(async (_req,res) => {
   const cases=await prisma.case.findMany({where:{active:true},include:{rewards:{where:{active:true},select:{id:true,name:true,icon:true,weight:true,isLoss:true}}},orderBy:{createdAt:'asc'}});
@@ -15,7 +17,7 @@ router.get('/cases', asyncRoute(async (_req,res) => {
 }));
 router.get('/live-drops',asyncRoute(async(_req,res)=>{
   const rows=await prisma.opening.findMany({include:{user:{select:{gameNick:true}},case:{select:{name:true}}},orderBy:{createdAt:'desc'},take:25});
-  res.json({drops:rows.map(x=>({id:x.id,nick:x.user.gameNick||'Игрок',caseName:x.case.name,reward:x.rewardSnapshot,createdAt:x.createdAt}))});
+  res.json({drops:rows.map(x=>({id:x.id,nick:maskNickname(x.user.gameNick),caseName:x.case.name,reward:x.rewardSnapshot,createdAt:x.createdAt}))});
 }));
 router.get('/history',auth,asyncRoute(async(req,res)=>{
   const history=await prisma.opening.findMany({where:{userId:req.user.id},include:{case:{select:{name:true}}},orderBy:{createdAt:'desc'},take:50});
@@ -31,7 +33,7 @@ router.post('/promos/validate',auth,async(req,res,next)=>{try{
 }catch(e){next(e)}});
 router.post('/cases/:caseId/open',auth,async(req,res,next)=>{try{
  const {code}=z.object({code:z.string().trim().min(3).max(32).optional()}).parse(req.body||{});
- const outcome=await prisma.$transaction(async tx=>{
+ const outcome=await serializable(async tx=>{
   const selected=await tx.case.findFirst({where:{id:req.params.caseId,active:true},include:{rewards:{where:{active:true}}}});
   if(!selected)throw Object.assign(new Error('Кейс недоступен'),{status:404});
   let promo=null;
@@ -53,7 +55,7 @@ router.post('/cases/:caseId/open',auth,async(req,res,next)=>{try{
   if(!promo)await tx.walletTransaction.create({data:{userId:req.user.id,amount:-selected.price,type:'case_open',note:'Открытие кейса: '+selected.name,openingId:opening.id}});
   const user=await tx.user.findUnique({where:{id:req.user.id},select:{balance:true}});
   return {opening,reward:{name:reward.name,icon:reward.icon,isLoss:reward.isLoss,rarity},caseName:selected.name,price:promo?0:selected.price,balance:user.balance};
- },{isolationLevel:'Serializable'});
+ });
  res.status(201).json(outcome);
 }catch(e){next(e)}});
 export default router;
