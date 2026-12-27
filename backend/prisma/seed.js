@@ -21,7 +21,7 @@ try {
   const email = process.env.ADMIN_EMAIL;
   const password = process.env.ADMIN_PASSWORD;
   if (!email || !password || password === 'CHANGE_THIS_TO_A_LONG_UNIQUE_PASSWORD' || password.length < 14) {
-    throw new Error('Set ADMIN_EMAIL and a unique ADMIN_PASSWORD of at least 14 characters before seeding.');
+    throw new Error('Set ADMIN_EMAIL and a unique ADMIN_PASSWORD of at least 14 characters in environment before seeding.');
   }
   const passwordHash = await bcrypt.hash(password, 12);
   await prisma.user.upsert({
@@ -29,7 +29,6 @@ try {
     update: { passwordHash, role: 'admin' },
     create: { email: email.toLowerCase(), passwordHash, role: 'admin', balance: 0 }
   });
-
   for (const item of cases) {
     const savedCase = await prisma.case.upsert({
       where: { slug: item.slug },
@@ -37,11 +36,8 @@ try {
       create: { slug: item.slug, name: item.name, description: item.description, category: item.category, icon: item.icon }
     });
     await prisma.reward.deleteMany({ where: { caseId: savedCase.id } });
-    await prisma.reward.createMany({
-      data: item.rewards.map(([name, icon, weight, isLoss]) => ({ caseId: savedCase.id, name, icon, weight, isLoss, active: true }))
-    });
+    await prisma.reward.createMany({ data: item.rewards.map(([name, icon, weight, isLoss]) => ({ caseId: savedCase.id, name, icon, weight, isLoss, active: true })) });
   }
-
   for (const [code, slug] of Object.entries(promos)) {
     const target = await prisma.case.findUniqueOrThrow({ where: { slug } });
     await prisma.promoCode.upsert({
