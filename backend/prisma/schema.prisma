@@ -1,0 +1,95 @@
+generator client { provider = "prisma-client-js" }
+datasource db { provider = "postgresql" url = env("DATABASE_URL") }
+
+model User {
+  id String @id @default(cuid())
+  email String @unique
+  passwordHash String
+  gameNick String? @unique
+  role String @default("user")
+  balance Int @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  refreshTokens RefreshToken[]
+  redemptions PromoRedemption[]
+  openings Opening[]
+  transactions WalletTransaction[]
+}
+model RefreshToken {
+  id String @id @default(cuid())
+  tokenHash String @unique
+  userId String
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@index([userId])
+}
+model Case {
+  id String @id @default(cuid())
+  slug String @unique
+  name String
+  description String @default("")
+  category String @default("premium")
+  icon String @default("🎁")
+  active Boolean @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  rewards Reward[]
+  promos PromoCode[]
+  openings Opening[]
+}
+model Reward {
+  id String @id @default(cuid())
+  caseId String
+  name String
+  icon String @default("🎁")
+  weight Int
+  isLoss Boolean @default(false)
+  active Boolean @default(true)
+  case Case @relation(fields: [caseId], references: [id], onDelete: Cascade)
+  @@index([caseId, active])
+}
+model PromoCode {
+  id String @id @default(cuid())
+  code String @unique
+  caseId String
+  maxUses Int @default(1)
+  uses Int @default(0)
+  active Boolean @default(true)
+  expiresAt DateTime?
+  createdAt DateTime @default(now())
+  case Case @relation(fields: [caseId], references: [id], onDelete: Restrict)
+  redemptions PromoRedemption[]
+}
+model PromoRedemption {
+  id String @id @default(cuid())
+  promoId String
+  userId String
+  createdAt DateTime @default(now())
+  promo PromoCode @relation(fields: [promoId], references: [id], onDelete: Restrict)
+  user User @relation(fields: [userId], references: [id], onDelete: Restrict)
+  @@unique([promoId, userId])
+  @@index([userId, createdAt])
+}
+model Opening {
+  id String @id @default(cuid())
+  userId String
+  caseId String
+  rewardSnapshot Json
+  promoCode String
+  createdAt DateTime @default(now())
+  user User @relation(fields: [userId], references: [id], onDelete: Restrict)
+  case Case @relation(fields: [caseId], references: [id], onDelete: Restrict)
+  @@index([userId, createdAt])
+}
+model WalletTransaction {
+  id String @id @default(cuid())
+  userId String
+  amount Int
+  type String
+  note String
+  openingId String?
+  createdAt DateTime @default(now())
+  user User @relation(fields: [userId], references: [id], onDelete: Restrict)
+  @@index([userId, createdAt])
+}
