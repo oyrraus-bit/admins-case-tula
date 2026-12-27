@@ -10,6 +10,7 @@ import { prisma } from './db.js';
 import authRoutes from './routes/auth.js';
 import gameRoutes from './routes/game.js';
 import adminRoutes from './routes/admin.js';
+import { startTelegramBot } from './telegram.js';
 
 for (const key of ['DATABASE_URL','JWT_ACCESS_SECRET','JWT_REFRESH_SECRET']) {
   if (!process.env[key]) throw new Error(`Missing env ${key}`);
@@ -59,7 +60,9 @@ app.use((err,_req,res,_next) => {
 const port = Number(process.env.PORT || 3000);
 // Bind all interfaces so cloud hosts and containers can reach the API.
 const server = app.listen(port, '0.0.0.0', () => console.log(`API listening on port ${port}`));
+const telegramBot = startTelegramBot();
 async function shutdown() {
+  telegramBot.stop();
   server.close();
   await prisma.$disconnect();
   process.exit(0);
