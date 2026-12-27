@@ -19,8 +19,11 @@ if (process.env.JWT_ACCESS_SECRET.length < 32 || process.env.JWT_REFRESH_SECRET.
 }
 
 const app = express();
-const publicDir = path.join(path.dirname(fileURLToPath(import.meta.url)), '../public');
+const serverDir = path.dirname(fileURLToPath(import.meta.url));
+const publicDir = path.join(serverDir, '../public');
+const frontendDir = path.join(serverDir, '../../frontend');
 app.use(express.static(publicDir, { index: false }));
+app.use(express.static(frontendDir));
 app.set('trust proxy', 1);
 app.use(helmet());
 const origins = (process.env.FRONTEND_ORIGINS || '').split(',').map(x => x.trim()).filter(Boolean);
