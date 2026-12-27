@@ -501,6 +501,53 @@ button:focus-visible,a:focus-visible,.tab:focus-visible{outline:2px solid #f0d7a
   *,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
 
+
+/* CASE GRID COMPACT + VISUAL PRIZE PREVIEW */
+.case-prize-count{margin-top:9px;color:#d9bd8d;font-size:9px;font-weight:900;letter-spacing:.7px}
+.case-bottom{display:grid;grid-template-columns:1fr;gap:7px}
+.case-bottom .price{font-size:11px;text-align:left}
+.case-bottom-actions{display:grid;grid-template-columns:.82fr 1.18fr;gap:6px}
+.prize-preview-btn{min-width:0;min-height:42px;padding:8px 5px;border:1px solid #d7b57b45;border-radius:9px;background:#d7b57b10;color:#e8d4ae;font-size:9px;font-weight:900;letter-spacing:.4px}
+.case-bottom .open-btn{min-width:0;min-height:42px;padding:8px 5px;font-size:9px}
+.prize-preview-box{width:min(540px,100%);max-height:min(82dvh,760px);overflow-y:auto}
+.prize-preview-meta{margin-top:5px}
+.prize-preview-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:16px 0}
+.prize-preview-card{position:relative;display:flex;align-items:center;gap:10px;min-width:0;min-height:78px;padding:11px;border:1px solid #ffffff19;border-radius:13px;background:linear-gradient(145deg,#202b3b,#101722);overflow:hidden}
+.prize-preview-card:before{content:"";position:absolute;inset:0 auto 0 0;width:3px;background:linear-gradient(#e9c98f,#a34a58)}
+.prize-preview-icon{display:grid;place-items:center;flex:0 0 42px;width:42px;height:42px;border-radius:11px;background:#d9bd8d16;border:1px solid #d9bd8d2b;font-size:23px}
+.prize-preview-copy{min-width:0;flex:1}
+.prize-preview-copy b{display:block;color:#f3e5cb;font-size:11px;line-height:1.35;overflow-wrap:anywhere}
+.prize-preview-copy small{display:block;margin-top:5px;color:#aab5c4;font-size:8px;letter-spacing:.8px}
+.prize-preview-number{align-self:flex-start;color:#738095;font-size:8px;font-weight:900}
+@media(max-width:520px){
+ .cases{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .case-card{display:flex;flex-direction:column;min-width:0;padding:9px;border-radius:13px}
+ .case-card-head{width:100%;margin:0 0 5px;gap:4px}
+ .case-card .badge{font-size:6px;letter-spacing:.4px}
+ .case-serial{font-size:6px}
+ .case-visual{width:100%;min-height:76px;height:76px;margin:0}
+ .case-visual .crate{width:62px;height:62px;font-size:30px}
+ .case-info{width:100%;min-width:0}
+ .case-info h3{font-size:11px;line-height:1.25;margin:4px 0}
+ .case-info>p{font-size:9px;line-height:1.35;min-height:34px;margin:4px 0}
+ .case-prize-count{font-size:7px;margin-top:5px;letter-spacing:.3px}
+ .case-bottom{gap:5px;margin-top:7px;padding-top:7px}
+ .case-bottom .price{font-size:9px;text-align:center}
+ .case-bottom-actions{grid-template-columns:1fr;gap:5px}
+ .prize-preview-btn,.case-bottom .open-btn{min-height:35px;font-size:7px;padding:6px 3px;letter-spacing:0}
+ .prize-preview-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+ .prize-preview-card{min-height:68px;padding:8px;gap:7px}
+ .prize-preview-icon{flex-basis:32px;width:32px;height:32px;font-size:18px}
+ .prize-preview-copy b{font-size:9px}
+ .prize-preview-copy small{font-size:7px}
+}
+@media(max-width:360px){
+ .case-card{padding:7px}
+ .case-info h3{font-size:10px}
+ .case-info>p{font-size:8px;min-height:31px}
+ .prize-preview-grid{grid-template-columns:1fr}
+}
+
 </style>
 </head>
 <body>
@@ -517,6 +564,7 @@ button:focus-visible,a:focus-visible,.tab:focus-visible{outline:2px solid #f0d7a
 </nav>
 <footer><div class="wrap">© 2026 NIGHTSHIFT CASE ARENA. Баланс и награды — внутриигровые условные единицы.</div></footer>
 <div class="modal" id="authModal"><div class="box"><button class="x" data-close="authModal">×</button><div class="eyebrow">ЛИЧНЫЙ АККАУНТ</div><h2 id="authTitle">Вход в аккаунт</h2><p>Новые аккаунты создаются с балансом 0 ₽.</p><div class="auth-tabs"><button class="active" data-mode="login">Войти</button><button data-mode="register">Регистрация</button></div><form id="authForm"><input class="field" id="email" placeholder="Nick_Name" autocomplete="username" maxlength="32"><input class="field hidden" id="position" placeholder="Должность" maxlength="80"><input class="field" id="password" type="password" placeholder="Пароль (не менее 10 символов)" minlength="10" maxlength="128" required><button class="primary full" id="authSubmit">ВОЙТИ</button></form><div class="message" id="authMessage"></div><button class="secondary full hidden" id="logout">Выйти из аккаунта</button></div></div>
+<div class="modal" id="prizePreviewModal"><div class="box prize-preview-box"><button class="x" data-close="prizePreviewModal" aria-label="Закрыть">×</button><div class="eyebrow">CASE CONTENTS / DROP LIST</div><h2 id="prizePreviewTitle">Призы кейса</h2><p id="prizePreviewMeta" class="prize-preview-meta"></p><div id="prizePreviewGrid" class="prize-preview-grid"></div><button class="primary full" id="prizePreviewOpen">ВЫБРАТЬ ЭТОТ КЕЙС</button><div class="actions"><button class="secondary" data-close="prizePreviewModal">Закрыть</button></div></div></div>
 <div class="modal" id="promoModal"><div class="box"><button class="x" data-close="promoModal">×</button><div class="eyebrow">BLACK CASES • DROP</div><h2 id="promoTitle">Открытие кейса</h2><p>Открытие оплачивается с твоего баланса. Промокод — необязательный способ бесплатного доступа, если он у тебя есть.</p><input class="field" id="promoCode" placeholder="Промокод" maxlength="32"><button class="primary full" id="checkPromo">ПРОВЕРИТЬ ПРОМОКОД</button><div class="message" id="promoMessage"></div><button class="primary full hidden" id="openCase">ОТКРЫТЬ КЕЙС</button><div class="reel hidden" id="reel">🎁</div><div class="result" id="result"></div><div class="actions"><button class="secondary" data-close="promoModal">Закрыть</button></div></div></div>
 <div id="fxLayer" aria-hidden="true"></div><div class="message" id="toast" style="position:fixed;bottom:18px;left:50%;transform:translateX(-50%);z-index:50;background:#172333;padding:12px 18px;border-radius:10px;display:none"></div>
 <script src="./app.js?v=nightshift-stability-20261227" defer></script>
