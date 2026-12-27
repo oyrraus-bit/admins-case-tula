@@ -154,13 +154,14 @@ export function startTelegramBot() {
         prisma.opening.count(),
         prisma.opening.count({ where: { createdAt: { gte: since } } }),
         prisma.user.count({ where: { createdAt: { gte: since } } }),
-        prisma.promoCode.findMany({ where: { active: true, OR: [{ expiresAt: null }, { expiresAt: { gt: new Date() } }] }, select: { uses: true, maxUses: true } }),\n        prisma.user.aggregate({ _sum: { xp: true } }), prisma.inventoryItem.count(), prisma.dailyClaim.count({ where: { createdAt: { gte: since } } })
+        prisma.promoCode.findMany({ where: { active: true, OR: [{ expiresAt: null }, { expiresAt: { gt: new Date() } }] }, select: { uses: true, maxUses: true } }),
+        prisma.user.aggregate({ _sum: { xp: true } }), prisma.inventoryItem.count(), prisma.dailyClaim.count({ where: { createdAt: { gte: since } } })
       ]);
       const activePromos = promoRows.filter(p => p.uses < p.maxUses).length;
       return send(chatId,
         '📊 <b>NIGHTSHIFT — СТАТИСТИКА</b>\n\n' +
         `👥 Пользователей всего: <b>${users}</b>\n🆕 Регистраций за 24 ч: <b>${dayUsers}</b>\n🎁 Активных кейсов: <b>${activeCases}</b>\n\n` +
-        `🎰 Открытий за 24 ч: <b>${dayOpenings}</b>\n📦 Открытий всего: <b>${allOpenings}</b>\n🎟 Активных промокодов: <b>${activePromos}</b>\\nОпыт игроков: <b>${Number(xpTotal._sum.xp||0).toLocaleString('ru-RU')} XP</b>\\nПризов в инвентарях: <b>${inventoryTotal}</b>\\nЕжедневных бонусов за 24ч: <b>${dailyClaims}</b>\\nРейтинг: /top`
+        `🎰 Открытий за 24 ч: <b>${dayOpenings}</b>\n📦 Открытий всего: <b>${allOpenings}</b>\n🎟 Активных промокодов: <b>${activePromos}</b>\nОпыт игроков: <b>${Number(xpTotal._sum.xp||0).toLocaleString('ru-RU')} XP</b>\nПризов в инвентарях: <b>${inventoryTotal}</b>\nЕжедневных бонусов за 24ч: <b>${dailyClaims}</b>\nРейтинг: /top`
       );
     }
     if (cmd === '/recent') {
