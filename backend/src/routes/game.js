@@ -5,7 +5,7 @@ import { prisma } from '../db.js';
 import { auth } from '../security.js';
 const router = Router();
 router.get('/cases', async (_req,res) => {
-  const cases=await prisma.case.findMany({where:{active:true},include:{rewards:{where:{active:true},select:{id:true,name:true,icon:true,weight:true,isLoss:true,rarity:true}}},orderBy:{createdAt:'asc'}});
+  const cases=await prisma.case.findMany({where:{active:true},include:{rewards:{where:{active:true},select:{id:true,name:true,icon:true,weight:true,isLoss:true}}},orderBy:{createdAt:'asc'}});
   res.json({cases:cases.map(c=>({...c,rewards:c.rewards.map(r=>({...r,weight:undefined}))}))});
 });
 router.get('/live-drops',async(_req,res)=>{const rows=await prisma.opening.findMany({include:{user:{select:{gameNick:true}},case:{select:{name:true}}},orderBy:{createdAt:'desc'},take:25});res.json({drops:rows.map(x=>({id:x.id,nick:x.user.gameNick||'Игрок',caseName:x.case.name,reward:x.rewardSnapshot,createdAt:x.createdAt}))});});
