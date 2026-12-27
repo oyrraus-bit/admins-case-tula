@@ -894,4 +894,24 @@ html{scroll-behavior:smooth}
 .daily-case-active #promoCode,.daily-case-active #checkPromo{display:none!important}
 .daily-case-active #openCase{background:linear-gradient(135deg,#98713a,#e8c98f 55%,#a77b3d);color:#17120b;border-color:#ffe3a7;box-shadow:0 0 24px #d8b45f30}
 </style>
+<style id="daily-jackpot-countdown-v2">
+.daily-countdown{display:flex;align-items:center;gap:9px;min-width:0;margin:3px 0;padding:8px 9px;border:1px solid #d8b45f55;border-radius:11px;background:linear-gradient(110deg,#3b2b18a8,#171b23 65%);box-shadow:inset 0 1px #fff2,0 5px 16px #0005}
+.daily-countdown-orbit{position:relative;display:grid;place-items:center;flex:none;width:34px;height:34px;border-radius:50%;background:conic-gradient(#ffe2a0 var(--cooldown-progress,100%),#ffffff14 0);box-shadow:0 0 14px #f4c76b2c;animation:dailyOrbit 4s linear infinite}
+.daily-countdown-orbit:before{content:"";position:absolute;inset:3px;border-radius:50%;background:radial-gradient(circle at 35% 25%,#4b3923,#111722 75%);border:1px solid #ffe2a044}
+.daily-countdown-orbit:after{content:"✦";position:relative;color:#ffe4a8;font-size:13px;text-shadow:0 0 10px #ffd27a}
+.daily-countdown-copy{display:grid;gap:3px;min-width:0}
+.daily-countdown-copy small{color:#c7ad7b;font-size:7px;font-weight:950;letter-spacing:.8px;white-space:nowrap}
+.daily-countdown-copy b{color:#fff0c9;font-size:13px;font-variant-numeric:tabular-nums;letter-spacing:1.1px;text-shadow:0 0 12px #ffd27a55}
+.daily-cooldown .daily-countdown{border-color:#d8b45f33}
+.daily-cooldown .daily-countdown-orbit{animation:dailyOrbit 7s linear infinite,dailyPulse 2.8s ease-in-out infinite}
+.daily-ready .daily-countdown{border-color:#f5d58b;background:linear-gradient(110deg,#5b421f99,#1b211e 65%);box-shadow:0 0 22px #f4c76b26,inset 0 1px #fff4}
+.daily-ready .daily-countdown-orbit{animation:dailyReadyPulse 1.35s ease-in-out infinite}
+.daily-ready .daily-countdown-copy b{color:#ffe7a9}
+.daily-case-card .open-btn:disabled{opacity:.68;cursor:not-allowed;filter:saturate(.6);box-shadow:none}
+@keyframes dailyOrbit{to{transform:rotate(360deg)}}
+@keyframes dailyPulse{50%{box-shadow:0 0 22px #ffd27a77}}
+@keyframes dailyReadyPulse{50%{transform:scale(1.13);filter:brightness(1.3);box-shadow:0 0 26px #ffd27a99}}
+@media(max-width:520px){.daily-countdown{padding:7px;gap:7px}.daily-countdown-orbit{width:29px;height:29px}.daily-countdown-copy small{font-size:6px}.daily-countdown-copy b{font-size:11px}}
+@media(prefers-reduced-motion:reduce){.daily-countdown-orbit{animation:none!important}}
+</style>
 </body></html>
