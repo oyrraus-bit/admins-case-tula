@@ -40,6 +40,8 @@ function celebrateBomb(){document.body.classList.remove('result-win');document.b
   let deferredInstallPrompt=null;
   const installButton=$('installApp');
   const standalone=window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true;
+  const isAppleMobile=/iphone|ipad|ipod/i.test(navigator.userAgent);
+  if(installButton&&isAppleMobile&&!standalone)installButton.classList.add('ready');
   if(installButton&&!standalone){
     window.addEventListener('beforeinstallprompt',event=>{event.preventDefault();deferredInstallPrompt=event;installButton.classList.add('ready')});
     installButton.addEventListener('click',async()=>{
