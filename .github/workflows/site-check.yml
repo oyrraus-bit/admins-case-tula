@@ -63,7 +63,7 @@ jobs:
           node --input-type=module <<'NODE'
           import fs from 'node:fs';
           const html=fs.readFileSync('frontend/index.html','utf8');
-          const appSrc='./app.js?v=daily-jackpot-v1-20261228';
+          const appSrc='./app.js?v=nightshift-overdrive-3-v1-20261228';
           const include='<script src="'+appSrc+'"';
           if(html.split(include).length-1!==1) throw new Error('Expected exactly one app.js include');
           for(const id of ['caseSearch','caseSort','favoritesToggle','caseCollectionMeta']){
@@ -83,7 +83,7 @@ jobs:
           }
           const sw=fs.readFileSync('frontend/sw.js','utf8');
           if(!sw.includes(appSrc.slice(2))) throw new Error('Service worker shell does not cache the active app.js URL');
-          if(!sw.includes('nightshift-pwa-v19')) throw new Error('Service worker cache version was not bumped');
+          if(!sw.includes('nightshift-pwa-v22')) throw new Error('Service worker cache version was not bumped');
           for(const id of ['progression','xpLevel','dailyClaimBtn','achievementList','inventoryList','cinematicBanner']) if(!html.includes('id="'+id+'"')) throw new Error('Missing OVERDRIVE UI: '+id);
           const routes=fs.readFileSync('backend/src/routes/game.js','utf8');
           for(const route of ["/profile/progression","/inventory","/daily/claim"]) if(!routes.includes(route)) throw new Error('Missing progression API route: '+route);
@@ -95,7 +95,10 @@ jobs:
           if(!adminHtml.includes('id="auditPanel"')||!adminHtml.includes('id="auditList"')) throw new Error('Admin audit panel is missing');
           const adminJs=fs.readFileSync('frontend/admin.js','utf8');
           if(!adminJs.includes("authRequest('/api/admin/audit')")) throw new Error('Admin audit loader is missing');
-          console.log('PWA, progression, inventory, daily jackpot, admin audit and cinematic UI: valid');
+          for(const marker of ['cinematic-prep','cinematic-reveal-legendary','cinematic-bomb','reel-spinning','reel-impact']) if(!app.includes(marker)&&!html.includes(marker)) throw new Error('OVERDRIVE 3 animation missing: '+marker);
+          if(!html.includes('nightshift-overdrive-3-cinematic')||!html.includes('nsLegendaryImpact')||!html.includes('nsBombImpact')) throw new Error('OVERDRIVE 3 cinematic CSS is missing');
+          if(!app.includes('tapHaptic([9,13,9])')) throw new Error('Roulette stop haptic feedback is missing');
+          console.log('PWA, progression, inventory, daily jackpot, admin audit and OVERDRIVE 3 animations: valid');
           NODE
 
       - name: Check public live feed privacy
