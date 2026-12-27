@@ -65,6 +65,103 @@ footer{margin-top:20px}
 @media(max-width:720px){.how-grid{grid-template-columns:1fr}.how-panel{padding-bottom:32px}.hero>div:first-child{animation-duration:.6s}.float.one{right:-2px}.float.two{left:-2px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 
+
+/* BLACK EDITION — SIGNATURE REDESIGN / DEC 2026 */
+:root{--gold:#e9c98f;--gold2:#fff0c9;--red:#e84c63;--ink:#080b12;--panel:#111925;--line:rgba(225,232,244,.12)}
+html{scroll-behavior:smooth;scroll-padding-top:100px}
+body{background:radial-gradient(ellipse at 50% -18%,#35415a55,transparent 48%),radial-gradient(ellipse at 100% 35%,#7d20301c,transparent 34%),#080b12;color:#f6f3ed}
+body:before{opacity:.17;background-size:64px 64px}
+header{background:rgba(8,11,18,.84);border-bottom:1px solid #ffffff12;box-shadow:0 12px 50px #0006}
+.nav{height:82px}
+.brand{font-size:12px;letter-spacing:2px}
+.brand-mark{width:42px;height:42px;border-radius:13px;background:linear-gradient(145deg,#f7dfb0,#a77b45 55%,#5a2830);color:#17131a;box-shadow:0 7px 28px #d5ad7040,inset 0 1px #fff9;font-size:17px}
+.nav nav{gap:28px}
+.nav nav a{font-size:11px;letter-spacing:.7px;text-transform:uppercase}
+.balance,.admin,.presentation-toggle{border:1px solid #d8c39b2c;background:linear-gradient(145deg,#171f2d,#0e141e);border-radius:12px;padding:12px 15px}
+.balance{font-size:11px;letter-spacing:.4px}
+.balance b{color:var(--gold2);font-size:13px}
+.auth-open{padding:13px 20px;border-radius:12px;background:linear-gradient(115deg,#f1d8a8,#bd8f59);color:#17131a;font-size:10px;letter-spacing:1px;box-shadow:0 7px 24px #d5ad7033}
+.admin{color:var(--gold2)}
+.hero{min-height:510px;padding:88px 0 80px;grid-template-columns:1.04fr .96fr;gap:46px}
+.eyebrow{display:flex;align-items:center;gap:11px;color:#d9b980;font-size:9px;letter-spacing:3px}
+.eyebrow:before{content:"";width:24px;height:1px;background:linear-gradient(90deg,var(--gold),transparent)}
+.hero h1{font-size:clamp(48px,6.8vw,82px);line-height:.96;letter-spacing:-4.8px;margin:22px 0 20px;font-weight:900}
+.hero h1 span{background:linear-gradient(100deg,#fff1d2 0%,#d8b27b 45%,#f4e3bf 68%,#9f6b55 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{max-width:470px;color:#9da8b9;font-size:13px;line-height:1.9}
+.primary{padding:15px 22px;border-radius:11px;background:linear-gradient(115deg,#f0d7a8,#b98955);color:#17131a;font-size:10px;letter-spacing:1.2px;box-shadow:0 12px 30px #c79d6433}
+.hero-art{min-height:340px;isolation:isolate}
+.hero-art:before{content:"";position:absolute;width:360px;height:360px;border:1px solid #d9b9801c;border-radius:50%;box-shadow:0 0 0 34px #d9b98008,0 0 0 68px #d9b98005;animation:orbitBreath 8s ease-in-out infinite}
+.hero-art:after{content:"";position:absolute;width:260px;height:260px;border-radius:50%;background:#c78d4b20;filter:blur(75px);z-index:-1}
+@keyframes orbitBreath{50%{transform:scale(1.045);opacity:.55}}
+.hero-case{position:relative;z-index:1;display:grid;justify-items:center;gap:8px}
+.case-emblem{width:230px;height:246px;border-radius:27px;border:1px solid #e8c99470;background:linear-gradient(145deg,#41404a 0%,#242631 35%,#111722 66%,#44202a);box-shadow:0 40px 90px #000c,inset 0 1px #fff5,inset 0 -18px 30px #0008;transform:rotate(-8deg);font-size:92px;color:#f2d49d;text-shadow:0 0 30px #edc887;animation:heroHover 6s ease-in-out infinite}
+.case-emblem:before{content:"";position:absolute;inset:12px;border:1px solid #e8c99445;border-radius:18px}
+.case-emblem:after{background:linear-gradient(110deg,transparent 35%,#fff4 49%,transparent 62%);animation:metalSweep 5.5s ease-in-out infinite}
+@keyframes heroHover{0%,100%{translate:0 0;rotate:-1deg}50%{translate:0 -13px;rotate:2deg}}
+.hero-case strong{font-size:12px;letter-spacing:7px;color:#f4dfb9}
+.hero-case small{font-size:8px;letter-spacing:4px;color:#d9a8a2}
+.float{border:1px solid #e5c99436;background:linear-gradient(145deg,#1c2432eF,#111722eF);box-shadow:0 18px 40px #0008;color:#e8dfd1;font-size:10px;letter-spacing:.6px}
+.float.one{top:43px;right:-4px}.float.two{bottom:42px;left:-4px}
+.section-head{margin-bottom:26px}
+.section-head h2{font-size:clamp(26px,3vw,36px);letter-spacing:-1.3px;margin:10px 0}
+.section-head p{font-size:12px;color:#8995a8}
+.tabs{padding:4px;border:1px solid #ffffff12;border-radius:999px;background:#0e141e}
+.tab{border:0;border-radius:999px;padding:10px 17px;background:transparent;color:#8995a8;font-size:10px;letter-spacing:.5px}
+.tab.active{background:linear-gradient(120deg,#e7c994,#a97b4e);color:#17131a;box-shadow:0 5px 18px #c69a5a30}
+.cases{grid-template-columns:repeat(4,minmax(0,1fr));gap:15px}
+.case-card{border:1px solid #ffffff15;border-radius:19px;padding:17px;background:linear-gradient(155deg,#1b2432 0%,#111824 52%,#0d121b 100%);box-shadow:0 18px 45px #0006,inset 0 1px #ffffff0b}
+.case-card:after{content:"";position:absolute;top:0;left:15%;right:15%;height:1px;background:linear-gradient(90deg,transparent,#e9c98f80,transparent);opacity:.7}
+.case-card:hover{transform:translateY(-9px);border-color:#e9c98f70;box-shadow:0 28px 65px #000a,0 0 35px #d3a66b17}
+.badge{border:1px solid #d7b57b45;border-radius:999px;padding:6px 9px;color:#e8d0a6;background:#d7b57b0d;font-size:8px;letter-spacing:1px}
+.case-visual{height:166px;display:grid;place-items:center;position:relative;margin:8px -4px 13px;overflow:hidden;border-radius:14px;background:radial-gradient(ellipse at 50% 62%,var(--glow,#76533a)33,transparent 68%),linear-gradient(145deg,#ffffff06,#00000008)}
+.case-visual:before{content:"";position:absolute;width:118px;height:118px;border:1px solid #ffffff18;border-radius:27px;transform:rotate(45deg);box-shadow:0 0 0 13px #ffffff04,0 0 45px var(--glow,#76533a);opacity:.8}
+.crate{position:relative;width:104px;height:104px;display:grid;place-items:center;border:1px solid #fff7;border-radius:25px;background:linear-gradient(145deg,var(--crate1,#76533a),var(--crate2,#251b17));box-shadow:0 22px 38px #000b,inset 0 1px #fff8,inset 0 -12px 20px #0006;font-size:53px;filter:drop-shadow(0 10px 12px #0008);animation:crateFloat 5.2s ease-in-out infinite}
+.crate:before{content:"";position:absolute;inset:8px;border:1px solid #fff5;border-radius:18px;pointer-events:none}
+.case-card:nth-child(2n) .crate{animation-delay:-2.4s}
+.case-info h3{font-size:15px;letter-spacing:.1px;margin:5px 0 8px}
+.case-info>p{font-size:11px;line-height:1.7;color:#9ba6b7;min-height:55px}
+.case-prizes{border-top:1px solid #ffffff14;border-bottom:1px solid #ffffff14;padding:11px 0;color:#d8c7a6}
+.case-prizes summary{font-size:10px;letter-spacing:.5px;cursor:pointer;list-style:none}
+.case-prizes summary::-webkit-details-marker{display:none}
+.case-prizes summary:after{content:"＋";float:right;color:#d8b980}
+.case-prizes[open] summary:after{content:"−"}
+.case-prizes summary span{float:right;margin-right:15px;color:#8995a8;font-size:9px}
+.prize-list{padding-top:9px}
+.prize-line{padding:6px 0;border-top:1px solid #ffffff0b}
+.prize-name{display:flex;gap:8px;align-items:center;font-size:10px;color:#c5cbd4}
+.prize-name i{font-style:normal}
+.case-bottom{gap:8px;padding-top:13px;border:0;margin-top:3px}
+.price{font-size:9px;letter-spacing:1px;color:#d8bd8d}
+.open-btn{padding:12px 11px;border-radius:9px;border:1px solid #d7b57b50;background:linear-gradient(145deg,#2c3544,#171f2b);color:#f0dfc0;font-size:9px;letter-spacing:.7px}
+.open-btn:hover{background:linear-gradient(115deg,#e9c98f,#b17e4b);color:#17131a;border-color:transparent}
+.drop-journal{margin:54px 0;padding:27px;border:1px solid #ffffff13;border-radius:22px;background:linear-gradient(145deg,#151e2b,#0d131d);box-shadow:0 25px 70px #0005}
+.journal{border-radius:15px;background:#0b111a;border-color:#ffffff12;padding:18px}
+.journal-entry{border-color:#ffffff10}
+.j-status{color:#e6c58e}
+.how-panel{padding:25px 0 70px}
+.how-card{border-radius:18px;background:linear-gradient(145deg,#171f2d,#0e141e);border-color:#ffffff14;padding:24px}
+.how-icon{border-radius:14px;background:linear-gradient(145deg,#d9bd8d22,#ffffff08);border-color:#d9bd8d30;color:#f0d7a8}
+.how-card h3{font-size:13px;letter-spacing:.2px}
+.how-card p{font-size:11px;color:#98a4b5;line-height:1.8}
+footer{padding:28px 0 36px;color:#667184;font-size:10px;letter-spacing:.4px}
+.modal{background:#05070deF;backdrop-filter:blur(18px)}
+.modal .box{border-radius:22px;border-color:#d8bd8d42;background:linear-gradient(145deg,#1a2331,#0d131d);box-shadow:0 35px 100px #000d,inset 0 1px #ffffff12;padding:29px}
+.modal .box h2{font-size:23px;letter-spacing:-.7px}
+.field{border-radius:11px;border-color:#ffffff20;background:#090f18;padding:14px;font-size:12px}
+.field:focus{border-color:#d7b57b;box-shadow:0 0 0 3px #d7b57b20}
+.auth-tabs{padding:4px;border:1px solid #ffffff12;border-radius:12px;background:#0a1019}
+.auth-tabs button{border:0;border-radius:9px;font-size:11px}
+.auth-tabs .active{background:linear-gradient(120deg,#e7c994,#a97b4e);color:#17131a}
+.reel{border-color:#d9b98040;background:radial-gradient(ellipse,#4a3424,#111722 70%);border-radius:16px}
+.reel-tile{border-color:#d7b57b40;background:linear-gradient(145deg,#323846,#151b26);border-radius:14px}
+.reel:after{background:#f1d7a2;box-shadow:0 0 16px #f1d7a2}
+.result{color:#f0d7a8}
+#toast{border:1px solid #d9b98055!important;background:#151d29!important;border-radius:12px!important;color:#f4e7d0;font-size:12px}
+@media(max-width:950px){.cases{grid-template-columns:repeat(2,minmax(0,1fr))}.hero{gap:15px}.hero h1{font-size:clamp(46px,7vw,68px)}}
+@media(max-width:720px){.nav{height:68px}.nav nav{display:none}.hero{min-height:auto;padding:56px 0 45px;grid-template-columns:1fr;gap:12px}.hero>div:first-child{text-align:center}.hero>div:first-child .eyebrow{justify-content:center}.hero h1{font-size:clamp(43px,12vw,65px);letter-spacing:-2.7px}.hero p{margin:0 auto 22px}.hero-art{min-height:285px}.case-emblem{width:176px;height:190px;font-size:73px}.hero-art:before{width:270px;height:270px}.float.one{right:0;top:25px}.float.two{left:0;bottom:28px}.section-head{gap:15px}.drop-journal{padding:18px;margin:35px 0}.how-grid{grid-template-columns:1fr}.right{gap:6px}.balance{padding:9px 10px;font-size:9px}.auth-open{padding:10px 13px;font-size:9px}.brand{font-size:10px}.brand-mark{width:35px;height:35px}}
+@media(max-width:430px){.cases{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.case-card{padding:11px;border-radius:15px}.case-visual{height:120px}.crate{width:82px;height:82px;font-size:42px}.case-info h3{font-size:13px}.case-info>p{font-size:10px;min-height:64px}.case-bottom{align-items:stretch;flex-direction:column}.open-btn{width:100%}.price{padding:3px}.tabs{width:100%;justify-content:space-between}.tab{padding:9px 12px}.section-head h2{font-size:25px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+
 </style>
 </head>
 <body>
@@ -76,5 +173,5 @@ footer{margin-top:20px}
 <div class="modal" id="authModal"><div class="box"><button class="x" data-close="authModal">×</button><div class="eyebrow">ЛИЧНЫЙ АККАУНТ</div><h2 id="authTitle">Вход в аккаунт</h2><p>Новые аккаунты создаются с балансом 0 ₽.</p><div class="auth-tabs"><button class="active" data-mode="login">Войти</button><button data-mode="register">Регистрация</button></div><form id="authForm"><input class="field" id="email" placeholder="Nick_Name" autocomplete="username" maxlength="32"><input class="field hidden" id="position" placeholder="Должность" maxlength="80"><input class="field" id="password" type="password" placeholder="Пароль (не менее 10 символов)" minlength="10" maxlength="128" required><button class="primary full" id="authSubmit">ВОЙТИ</button></form><div class="message" id="authMessage"></div><button class="secondary full hidden" id="logout">Выйти из аккаунта</button></div></div>
 <div class="modal" id="promoModal"><div class="box"><button class="x" data-close="promoModal">×</button><div class="eyebrow">BLACK CASES • DROP</div><h2 id="promoTitle">Открытие кейса</h2><p>Введи промокод, предназначенный для выбранного кейса.</p><input class="field" id="promoCode" placeholder="Промокод" maxlength="32"><button class="primary full" id="checkPromo">ПРОВЕРИТЬ ПРОМОКОД</button><div class="message" id="promoMessage"></div><button class="primary full hidden" id="openCase">ОТКРЫТЬ КЕЙС</button><div class="reel hidden" id="reel">🎁</div><div class="result" id="result"></div><div class="actions"><button class="secondary" data-close="promoModal">Закрыть</button></div></div></div>
 <div id="fxLayer" aria-hidden="true"></div><div class="message" id="toast" style="position:fixed;bottom:18px;left:50%;transform:translateX(-50%);z-index:50;background:#172333;padding:12px 18px;border-radius:10px;display:none"></div>
-<script src="./app.js" defer></script>
+<script src="./app.js?v=black-edition-signature-20261227" defer></script>
 </body></html>
