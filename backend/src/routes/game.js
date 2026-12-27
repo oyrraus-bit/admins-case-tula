@@ -47,7 +47,7 @@ router.post('/cases/:caseId/open',auth,async(req,res,next)=>{try{
    if(charged.count!==1)throw Object.assign(new Error('Недостаточно средств для открытия кейса'),{status:400});
   }
   const rewards=selected.rewards;const total=rewards.reduce((s,r)=>s+r.weight,0);
-  if(!rewards.length||rewards.some(r=>!Number.isSafeInteger(r.weight)||r.weight<0)||total<=0)throw Object.assign(new Error('У кейса пока нет корректно настроенных наград'),{status:503});
+  if(!rewards.length||rewards.some(r=>!Number.isSafeInteger(r.weight)||r.weight<0)||!Number.isSafeInteger(total)||total<=0||total>=2**48)throw Object.assign(new Error('У кейса пока нет корректно настроенных наград'),{status:503});
   let roll=randomInt(total),reward=rewards[rewards.length-1];for(const r of rewards){if(roll<r.weight){reward=r;break;}roll-=r.weight;}
   const rarity=rewardRarity(reward.weight,total,reward.isLoss);
   if(promo)await tx.promoRedemption.create({data:{promoId:promo.id,userId:req.user.id}});
