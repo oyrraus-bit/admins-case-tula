@@ -23,8 +23,10 @@ router.post('/register', async (req,res,next) => { try {
   await issue(user,res);
 } catch(e) { if(e.code==='P2002') return res.status(409).json({error:'Такой Nick_Name уже зарегистрирован'}); next(e); } });
 router.post('/login', async (req,res,next) => { try {
-  const data = z.object({gameNick:z.string().trim().min(1).max(32),password:passwordSchema}).parse(req.body);
-  const user = await prisma.user.findUnique({where:{gameNick:data.gameNick}});
+  const data = z.object({gameNick:z.string().trim().min(1).max(32).optional(),identifier:z.string().trim().min(1).max(254).optional(),password:passwordSchema}).refine(v=>Boolean(v.gameNick||v.identifier)).parse(req.body);
+  let user = data.gameNick ? await prisma.user.findUnique({where:{gameNick:data.gameNick}}) : null;
+  // Email sign-in is retained only for the separate administrator panel.
+  if(!user && data.identifier) user = await prisma.user.findFirst({where:{email:data.identifier.toLowerCase(),role:'admin'}});
   if(!user || !(await bcrypt.compare(data.password,user.passwordHash))) return res.status(401).json({error:'Неверный Nick_Name или пароль'});
   await issue(user,res);
 } catch(e){next(e)} });
