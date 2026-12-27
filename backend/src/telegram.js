@@ -32,19 +32,19 @@ export function startTelegramBot() {
     if (!message?.text || !message.chat?.id) return;
     const chatId = message.chat.id;
     const telegramId = String(message.from?.id || '');
-    const [command] = message.text.trim().split(/\\s+/, 1);
+    const [command] = message.text.trim().split(/\s+/, 1);
     const cmd = command.split('@')[0].toLowerCase();
 
     if (cmd === '/start') {
       return send(chatId,
-        '🌙 <b>NIGHTSHIFT CASE ARENA</b>\\n\\nБот проекта успешно запущен. Здесь будут доступны уведомления и полезные команды.\\n\\n/help — список команд\\n/id — ваш Telegram ID');
+        '🌙 <b>NIGHTSHIFT CASE ARENA</b>\n\nБот проекта успешно запущен. Здесь будут доступны уведомления и полезные команды.\n\n/help — список команд\n/id — ваш Telegram ID');
     }
     if (cmd === '/help') {
       return send(chatId,
-        '📡 <b>Команды NIGHTSHIFT</b>\\n/start — запуск бота\\n/help — помощь\\n/id — ваш Telegram ID\\n/cases — количество активных кейсов\\n/status — состояние сервера (только администраторам)');
+        '📡 <b>Команды NIGHTSHIFT</b>\n/start — запуск бота\n/help — помощь\n/id — ваш Telegram ID\n/cases — количество активных кейсов\n/status — состояние сервера (только администраторам)');
     }
     if (cmd === '/id') {
-      return send(chatId, `Ваш Telegram ID: <code>${escapeHtml(telegramId)}</code>\\nДля назначения администратором передайте этот ID владельцу проекта.`);
+      return send(chatId, `Ваш Telegram ID: <code>${escapeHtml(telegramId)}</code>\nДля назначения администратором передайте этот ID владельцу проекта.`);
     }
     if (cmd === '/cases') {
       const count = await prisma.case.count({ where: { active: true } });
@@ -56,7 +56,7 @@ export function startTelegramBot() {
       const [users, cases, openings] = await Promise.all([
         prisma.user.count(), prisma.case.count({ where: { active: true } }), prisma.opening.count()
       ]);
-      return send(chatId, `🟢 <b>Сервер работает</b>\\nБаза данных: подключена\\nПользователей: <b>${users}</b>\\nАктивных кейсов: <b>${cases}</b>\\nВсего открытий: <b>${openings}</b>`);
+      return send(chatId, `🟢 <b>Сервер работает</b>\nБаза данных: подключена\nПользователей: <b>${users}</b>\nАктивных кейсов: <b>${cases}</b>\nВсего открытий: <b>${openings}</b>`);
     }
     if (cmd.startsWith('/')) return send(chatId, 'Неизвестная команда. Отправьте /help.');
   }
