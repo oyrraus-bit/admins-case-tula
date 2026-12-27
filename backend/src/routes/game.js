@@ -8,7 +8,6 @@ const router = Router();
 // Express 4 does not forward rejected async handlers to error middleware by itself.
 const asyncRoute = handler => (req,res,next) => Promise.resolve(handler(req,res,next)).catch(next);
 const rewardRarity = (weight,total,isLoss=false) => isLoss?'bomb':weight/total<=0.01?'legendary':weight/total<=0.05?'epic':weight/total<=0.15?'rare':'common';
-const maskNickname = value => String(value||'Игрок').split('_').map(part=>part.length<3?(part[0]||'*')+'*':part.slice(0,2)+'***').join('_');
 const serializable = async work => { for(let attempt=0;;attempt++){try{return await prisma.$transaction(work,{isolationLevel:'Serializable'})}catch(error){if(error?.code!=='P2034'||attempt>=2)throw error;await new Promise(resolve=>setTimeout(resolve,40*(attempt+1)))}} };
 
 router.get('/cases', asyncRoute(async (_req,res) => {
