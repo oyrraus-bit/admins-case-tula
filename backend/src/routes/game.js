@@ -57,4 +57,31 @@ router.post('/cases/:caseId/open',auth,async(req,res,next)=>{try{
  });
  res.status(201).json(outcome);
 }catch(e){next(e)}});
+
+router.post('/cases/:caseId/open-batch',auth,async(req,res,next)=>{try{
+ const {count}=z.object({count:z.number().int().min(2).max(5)}).parse(req.body||{});
+ const outcome=await serializable(async tx=>{
+  const selected=await tx.case.findFirst({where:{id:req.params.caseId,active:true},include:{rewards:{where:{active:true}}}});
+  if(!selected)throw Object.assign(new Error('Кейс недоступен'),{status:404});
+  const unitPrice=Number(selected.price);const totalPrice=unitPrice*count;
+  if(!Number.isSafeInteger(unitPrice)||unitPrice<0||!Number.isSafeInteger(totalPrice))throw Object.assign(new Error('Некорректная стоимость кейса'),{status:503});
+  const rewards=selected.rewards;const totalWeight=rewards.reduce((sum,reward)=>sum+reward.weight,0);
+  if(!rewards.length||rewards.some(reward=>!Number.isSafeInteger(reward.weight)||reward.weight<0)||!Number.isSafeInteger(totalWeight)||totalWeight<=0||totalWeight>=2**48)throw Object.assign(new Error('У кейса пока нет корректно настроенных наград'),{status:503});
+  const charged=await tx.user.updateMany({where:{id:req.user.id,balance:{gte:totalPrice}},data:{balance:{decrement:totalPrice}}});
+  if(charged.count!==1)throw Object.assign(new Error('Недостаточно средств для пакетного открытия'),{status:400});
+  const results=[];
+  for(let index=0;index<count;index++){
+   let roll=randomInt(totalWeight),reward=rewards[rewards.length-1];
+   for(const candidate of rewards){if(roll<candidate.weight){reward=candidate;break}roll-=candidate.weight}
+   const rarity=rewardRarity(reward.weight,totalWeight,reward.isLoss);
+   const snapshot={id:reward.id,name:reward.name,icon:reward.icon,isLoss:reward.isLoss,rarity};
+   const opening=await tx.opening.create({data:{userId:req.user.id,caseId:selected.id,rewardSnapshot:snapshot}});
+   await tx.walletTransaction.create({data:{userId:req.user.id,amount:-unitPrice,type:'case_open',note:'Пакетное открытие: '+selected.name,openingId:opening.id}});
+   results.push({openingId:opening.id,...snapshot});
+  }
+  const user=await tx.user.findUnique({where:{id:req.user.id},select:{balance:true}});
+  return {rewards:results,caseName:selected.name,count,totalPrice,balance:user.balance};
+ });
+ res.status(201).json(outcome);
+}catch(error){next(error)}});
 export default router;
