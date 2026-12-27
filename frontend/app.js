@@ -1,7 +1,8 @@
 (() => {
   const API = (document.querySelector('meta[name="api-base"]')?.content || '').trim().replace(/\/$/, '') || location.origin;
   const $ = id => document.getElementById(id);
-  const s = { access: sessionStorage.getItem('act_access') || '', refresh: sessionStorage.getItem('act_refresh') || '', user: null, cases: [], selected: null, code: '', busy: false, mode: 'login' };
+  const savedFavorites=(()=>{try{return JSON.parse(localStorage.getItem('nightshift_case_favorites')||'[]')}catch(_){return []}})();
+  const s = { access: sessionStorage.getItem('act_access') || '', refresh: sessionStorage.getItem('act_refresh') || '', user: null, cases: [], selected: null, code: '', busy: false, mode: 'login', filter: 'all', search: '', sort: 'featured', favoritesOnly: false, favorites: new Set(Array.isArray(savedFavorites)?savedFavorites:[]) };
   let soundEnabled=true;let audioCtx=null;let masterGain=null;const themes = { 'ultimate-drop': ['APEX • LEGENDARY','#73552e','#302014'], bomb99: ['CHAOS • HIGH RISK','#8e2534','#260b12'] };
   const saveTokens = d => { s.access=d.accessToken||'';s.refresh=d.refreshToken||'';s.access?sessionStorage.setItem('act_access',s.access):sessionStorage.removeItem('act_access');s.refresh?sessionStorage.setItem('act_refresh',s.refresh):sessionStorage.removeItem('act_refresh'); };
   let refreshPromise=null;
@@ -42,7 +43,41 @@
   $('authOpen').onclick=()=>{mode('login');show('authModal')};document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>mode(b.dataset.mode));document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>hide(b.dataset.close));document.querySelectorAll('.modal').forEach(m=>m.onclick=e=>{if(e.target===m)hide(m.id)});
   $('authForm').onsubmit=async e=>{e.preventDefault();$('authSubmit').disabled=true;say('authMessage','Подождите…');const identity=$('email').value.trim();const body={password:$('password').value};if(s.mode==='register'){body.gameNick=identity;body.position=$('position').value.trim()}else body.gameNick=identity;try{const d=await raw('/api/auth/'+(s.mode==='register'?'register':'login'),{method:'POST',body:JSON.stringify(body)},'');saveTokens(d);s.user=d.user;updateUser();hide('authModal');$('password').value='';$('email').value='';$('position').value='';await history();toast(s.mode==='register'?'Аккаунт создан. Баланс 0 ₽':'Вход выполнен')}catch(x){say('authMessage',x.message)}finally{$('authSubmit').disabled=false}};
   $('logout').onclick=async()=>{try{if(s.refresh)await raw('/api/auth/logout',{method:'POST',body:JSON.stringify({refreshToken:s.refresh})},'')}catch(_){}logoutLocal();hide('authModal');toast('Вы вышли из аккаунта')};
-  function renderCases(){const host=$('caseGrid');host.replaceChildren();if(!s.cases.length){host.textContent='Кейсы пока не настроены.';return;}s.cases.forEach((c,i)=>{const theme=themes[c.slug]||['EXCLUSIVE DROP','#76533a','#251b17'];const card=document.createElement('article');card.className='case-card';card.dataset.category=c.category;card.style.setProperty('--glow',theme[1]);const head=document.createElement('div');head.className='case-card-head';const badge=document.createElement('span');badge.className='badge';badge.textContent=theme[0];const serial=document.createElement('span');serial.className='case-serial';serial.textContent='DROP / '+String(i+1).padStart(2,'0');head.append(badge,serial);const visual=document.createElement('div');visual.className='case-visual';const crate=document.createElement('div');crate.className='crate';crate.style.setProperty('--crate1',theme[1]);crate.style.setProperty('--crate2',theme[2]);crate.textContent=c.icon||'🎁';visual.append(crate);const info=document.createElement('div');info.className='case-info';const title=document.createElement('h3');title.textContent=c.name;const desc=document.createElement('p');desc.textContent=c.description||'';const prizeCount=document.createElement('div');prizeCount.className='case-prize-count';prizeCount.textContent='✦ '+(Array.isArray(c.rewards)?c.rewards.length:0)+' ПРИЗОВ ВНУТРИ';const bottom=document.createElement('div');bottom.className='case-bottom';const price=document.createElement('span');price.className='price';price.textContent=Number(c.price||0).toLocaleString('ru-RU')+' ₽';const actions=document.createElement('div');actions.className='case-bottom-actions';const preview=document.createElement('button');preview.type='button';preview.className='prize-preview-btn';preview.textContent='🎁 ПРИЗЫ';preview.dataset.index=String(i);const button=document.createElement('button');button.className='open-btn';button.textContent='ОТКРЫТЬ';button.dataset.index=String(i);actions.append(preview,button);bottom.append(price,actions);info.append(title,desc,prizeCount,bottom);card.append(head,visual,info);host.append(card)});}  async function cases(){
+  function renderCases(){
+    const host=$('caseGrid');host.replaceChildren();
+    const query=s.search.trim().toLocaleLowerCase('ru-RU');
+    const visible=s.cases.map((c,index)=>({c,index})).filter(({c})=>{
+      const categoryMatch=s.filter==='all'||c.category===s.filter;
+      const favoriteMatch=!s.favoritesOnly||s.favorites.has(String(c.id));
+      const searchMatch=!query||[c.name,c.description,c.slug].some(value=>String(value||'').toLocaleLowerCase('ru-RU').includes(query));
+      return categoryMatch&&favoriteMatch&&searchMatch;
+    });
+    if(s.sort==='price-low')visible.sort((a,b)=>Number(a.c.price||0)-Number(b.c.price||0));
+    if(s.sort==='price-high')visible.sort((a,b)=>Number(b.c.price||0)-Number(a.c.price||0));
+    if(s.sort==='rewards')visible.sort((a,b)=>(b.c.rewards?.length||0)-(a.c.rewards?.length||0));
+    const meta=$('caseCollectionMeta');
+    if(meta)meta.textContent='ПОКАЗАНО '+visible.length+' ИЗ '+s.cases.length+' КЕЙСОВ · В ИЗБРАННОМ '+s.favorites.size;
+    if(!s.cases.length){host.textContent='Кейсы пока не настроены.';return;}
+    if(!visible.length){const empty=document.createElement('div');empty.className='case-load-state';const title=document.createElement('b');title.textContent=s.favoritesOnly?'В ИЗБРАННОМ ПОКА ПУСТО':'НИЧЕГО НЕ НАЙДЕНО';const detail=document.createElement('span');detail.textContent=s.favoritesOnly?'Нажми ☆ на карточке кейса, чтобы сохранить его здесь.':'Измени запрос или выбери другую категорию.';empty.append(title,detail);host.append(empty);return;}
+    visible.forEach(({c,index},position)=>{
+      const theme=themes[c.slug]||['EXCLUSIVE DROP','#76533a','#251b17'];
+      const card=document.createElement('article');card.className='case-card';card.dataset.category=c.category;card.dataset.caseId=String(c.id);card.style.setProperty('--glow',theme[1]);
+      const head=document.createElement('div');head.className='case-card-head';
+      const badge=document.createElement('span');badge.className='badge';badge.textContent=theme[0];
+      const serial=document.createElement('span');serial.className='case-serial';serial.textContent='DROP / '+String(position+1).padStart(2,'0');
+      const favorite=document.createElement('button');favorite.type='button';favorite.className='case-fav';favorite.dataset.favIndex=String(index);favorite.setAttribute('aria-label',s.favorites.has(String(c.id))?'Убрать кейс из избранного':'Добавить кейс в избранное');favorite.setAttribute('aria-pressed',String(s.favorites.has(String(c.id))));favorite.textContent=s.favorites.has(String(c.id))?'★':'☆';
+      head.append(badge,serial,favorite);
+      const visual=document.createElement('div');visual.className='case-visual';const crate=document.createElement('div');crate.className='crate';crate.style.setProperty('--crate1',theme[1]);crate.style.setProperty('--crate2',theme[2]);crate.textContent=c.icon||'🎁';visual.append(crate);
+      const info=document.createElement('div');info.className='case-info';const title=document.createElement('h3');title.textContent=c.name;const desc=document.createElement('p');desc.textContent=c.description||'';
+      const prizeCount=document.createElement('div');prizeCount.className='case-prize-count';prizeCount.textContent='✦ '+(Array.isArray(c.rewards)?c.rewards.length:0)+' ПРИЗОВ ВНУТРИ';
+      const rarityStrip=document.createElement('div');rarityStrip.className='case-rarity-strip';const counts={};(Array.isArray(c.rewards)?c.rewards:[]).forEach(reward=>{const rarity=String(reward.rarity||'common').toLowerCase();counts[rarity]=(counts[rarity]||0)+1});
+      const rarityOrder=['legendary','epic','rare','common','bomb'];const rarityLabels={legendary:'LEGENDARY',epic:'EPIC',rare:'RARE',common:'COMMON',bomb:'BOMB'};
+      rarityOrder.filter(r=>counts[r]).slice(0,3).forEach(r=>{const chip=document.createElement('span');chip.className='case-rarity-chip rarity-'+r;chip.textContent=rarityLabels[r]+' · '+counts[r];rarityStrip.append(chip)});
+      const bottom=document.createElement('div');bottom.className='case-bottom';const price=document.createElement('span');price.className='price';price.textContent=Number(c.price||0).toLocaleString('ru-RU')+' ₽';
+      const actions=document.createElement('div');actions.className='case-bottom-actions';const preview=document.createElement('button');preview.type='button';preview.className='prize-preview-btn';preview.textContent='🎁 ПРИЗЫ';preview.dataset.index=String(index);const button=document.createElement('button');button.type='button';button.className='open-btn';button.textContent='ОТКРЫТЬ';button.dataset.index=String(index);actions.append(preview,button);bottom.append(price,actions);info.append(title,desc,prizeCount,rarityStrip,bottom);card.append(head,visual,info);host.append(card);
+    });
+  }
+  async function cases(){
     const host=$('caseGrid');
     host.setAttribute('aria-busy','true');
     if(!s.cases.length){host.replaceChildren();const loading=document.createElement('div');loading.className='case-load-state';loading.textContent='ЗАГРУЖАЕМ КОЛЛЕКЦИЮ КЕЙСОВ…';host.append(loading)}
@@ -59,7 +94,7 @@
       state.append(title,detail,retry);host.append(state);
     }finally{host.removeAttribute('aria-busy')}
   }
-  $('caseGrid').addEventListener('click',e=>{const preview=e.target.closest('.prize-preview-btn');if(preview){const index=Number(preview.dataset.index);if(Number.isInteger(index)&&s.cases[index])showPrizePreview(s.cases[index]);return}if(e.target.closest('[data-retry-cases]')){cases();return}const button=e.target.closest('.open-btn');if(!button)return;const index=Number(button.dataset.index);if(Number.isInteger(index)&&s.cases[index])choose(index)});
+  $('caseGrid').addEventListener('click',e=>{const favorite=e.target.closest('[data-fav-index]');if(favorite){const index=Number(favorite.dataset.favIndex);const item=s.cases[index];if(!item)return;const id=String(item.id);if(s.favorites.has(id))s.favorites.delete(id);else s.favorites.add(id);try{localStorage.setItem('nightshift_case_favorites',JSON.stringify([...s.favorites]))}catch(_){}renderCases();tapHaptic();return}const preview=e.target.closest('.prize-preview-btn');if(preview){const index=Number(preview.dataset.index);if(Number.isInteger(index)&&s.cases[index])showPrizePreview(s.cases[index]);return}if(e.target.closest('[data-retry-cases]')){cases();return}const button=e.target.closest('.open-btn');if(!button)return;const index=Number(button.dataset.index);if(Number.isInteger(index)&&s.cases[index])choose(index)});
   function showPrizePreview(c){
     const host=$('prizePreviewGrid');
     host.replaceChildren();
@@ -90,7 +125,10 @@
     show('prizePreviewModal');
   }
   
-  document.querySelectorAll('[data-filter]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-filter]').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.case-card').forEach(c=>c.classList.toggle('hidden',b.dataset.filter!=='all'&&c.dataset.category!==b.dataset.filter))});
+  document.querySelectorAll('[data-filter]').forEach(b=>b.onclick=()=>{s.filter=b.dataset.filter||'all';document.querySelectorAll('[data-filter]').forEach(x=>x.classList.toggle('active',x===b));renderCases()});
+  $('caseSearch').addEventListener('input',e=>{s.search=e.target.value||'';renderCases()});
+  $('caseSort').addEventListener('change',e=>{s.sort=e.target.value||'featured';renderCases()});
+  $('favoritesToggle').addEventListener('click',()=>{s.favoritesOnly=!s.favoritesOnly;$('favoritesToggle').setAttribute('aria-pressed',String(s.favoritesOnly));$('favoritesToggle').textContent=s.favoritesOnly?'★ ИЗБРАННОЕ':'☆ ИЗБРАННОЕ';renderCases()});
   function tapHaptic(){try{if(typeof navigator!=='undefined'&&typeof navigator.vibrate==='function')navigator.vibrate(12)}catch(_){}}
   function choose(i){tapHaptic();if(!s.user){mode('login');show('authModal');toast('Войди или зарегистрируй аккаунт');return}s.selected=s.cases[i];s.code='';$('promoTitle').textContent=s.selected.name;$('promoCode').value='';say('promoMessage','Стоимость открытия: '+Number(s.selected.price||0).toLocaleString('ru-RU')+' ₽');say('result','');$('result').classList.remove('win-result','lose-result');$('checkPromo').classList.remove('hidden');$('openCase').classList.remove('hidden');$('openCase').disabled=false;$('openCase').textContent='ОТКРЫТЬ ЗА '+Number(s.selected.price||0).toLocaleString('ru-RU')+' ₽';$('reel').classList.add('hidden');$('reel').classList.remove('win','lose','bomb-mode','rare-flash','reel-stopped');show('promoModal')}
   $('checkPromo').onclick=async()=>{const code=$('promoCode').value.trim().toUpperCase();if(!code){say('promoMessage','Введи промокод');return}$('checkPromo').disabled=true;say('promoMessage','Проверяем промокод…');try{await api('/api/promos/validate',{method:'POST',body:JSON.stringify({code,caseId:s.selected.id})});s.code=code;say('promoMessage','Промокод принят сервером');$('checkPromo').classList.add('hidden');$('openCase').classList.remove('hidden')}catch(e){say('promoMessage',e.message)}finally{$('checkPromo').disabled=false}};
