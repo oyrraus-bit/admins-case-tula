@@ -110,7 +110,7 @@
   .case-emblem{animation:none!important}
 }
 </style>
-\n<script src="./app.js?v=a-to-z-polish-20261227" defer></script>\n
+\n<script src="./app.js?v=prize-roulette-refined-20261227" defer></script>\n
 <style id="nightshift-premium-roulette-20261227">
 #reel{height:154px;position:relative;overflow:hidden;isolation:isolate;contain:layout paint style;padding:18px 0;border:1px solid #ffffff22;border-radius:14px;background:radial-gradient(ellipse at center,#25202a 0,#111722 66%,#0b1019 100%);box-shadow:inset 0 0 36px #0009,0 12px 30px #0005}
 #reel:before{content:"";position:absolute;z-index:4;top:0;bottom:0;left:50%;width:2px;transform:translateX(-50%);background:linear-gradient(180deg,transparent,#ffd27a 18%,#fff0b0 50%,#ffd27a 82%,transparent);box-shadow:0 0 12px #ffd27a,0 0 26px #e99c43;pointer-events:none}
@@ -248,4 +248,40 @@ button:focus-visible,a:focus-visible{outline:2px solid #f3cf91;outline-offset:3p
 #promoCode{text-transform:uppercase;letter-spacing:1px}
 @media(max-width:520px){.case-load-state{padding:22px 12px;font-size:9px}.case-load-state b{font-size:10px}}
 </style>
+
+<style id="nightshift-prize-cards-roulette-refined-20261227">
+/* Rich prize gallery: collectible-card treatment, clear rarity and compact mobile grid */
+.prize-preview-box{width:min(720px,100%);max-height:min(92dvh,900px);padding:24px;overflow:auto;background:radial-gradient(ellipse at 50% 0,#3b2730 0,transparent 42%),linear-gradient(155deg,#1a2331,#0b111a 76%);border:1px solid #d6b77a38;box-shadow:0 30px 90px #000d,inset 0 1px #ffffff18}
+.prize-preview-box h2{margin-bottom:5px;letter-spacing:-.7px}
+.prize-preview-meta{display:flex;align-items:center;gap:8px;color:#c5b18d;font-size:10px;letter-spacing:.35px}
+.prize-preview-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px;margin:17px 0 20px}
+.prize-preview-card{position:relative;display:flex;flex-direction:column;align-items:stretch;gap:9px;min-width:0;min-height:166px;padding:11px;border:1px solid #ffffff20;border-radius:14px;overflow:hidden;background:linear-gradient(155deg,#202c3d 0%,#131c2a 64%,#0d141f 100%);box-shadow:0 9px 22px #0006,inset 0 1px #ffffff16;isolation:isolate;transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease}
+.prize-preview-card:before{content:"";position:absolute;z-index:-1;inset:0;background:radial-gradient(ellipse at 50% 35%,var(--prize-glow,#8b9bb4) 0,transparent 67%);opacity:.16;pointer-events:none}
+.prize-preview-card:after{content:"";position:absolute;z-index:-1;inset:0;background:linear-gradient(130deg,#ffffff10,transparent 38%,transparent 68%,#ffffff08);pointer-events:none}
+.prize-preview-card:hover{transform:translateY(-3px);border-color:color-mix(in srgb,var(--prize-glow,#c6a46c) 65%,white 12%);box-shadow:0 14px 28px #0009,0 0 20px color-mix(in srgb,var(--prize-glow,#c6a46c) 18%,transparent)}
+.prize-preview-card.rarity-common,.prize-preview-card.rarity-standard{--prize-glow:#91a0b3}
+.prize-preview-card.rarity-uncommon{--prize-glow:#66c99b;border-color:#66c99b55}
+.prize-preview-card.rarity-rare{--prize-glow:#58aaf1;border-color:#58aaf177;background:linear-gradient(155deg,#1c3c59,#111b2b 75%)}
+.prize-preview-card.rarity-epic{--prize-glow:#bd82ff;border-color:#bd82ff88;background:linear-gradient(155deg,#392452,#17172a 75%)}
+.prize-preview-card.rarity-legendary{--prize-glow:#f0c46d;border-color:#f0c46d99;background:linear-gradient(155deg,#55401f,#211d18 75%);box-shadow:0 8px 26px #0008,0 0 17px #e6b95b20}
+.prize-preview-card.rarity-bomb,.prize-preview-card.rarity-loss{--prize-glow:#f05b6e;border-color:#f05b6e88;background:linear-gradient(155deg,#4a1e2b,#1b141e 75%)}
+.prize-preview-card-top{display:flex;align-items:center;justify-content:space-between;gap:5px}
+.prize-preview-number{color:#8190a4;font-size:8px;font-weight:900;letter-spacing:1px}
+.prize-preview-rarity{max-width:70%;padding:4px 6px;border:1px solid color-mix(in srgb,var(--prize-glow,#91a0b3) 50%,transparent);border-radius:5px;background:color-mix(in srgb,var(--prize-glow,#91a0b3) 13%,transparent);color:#e8edf5;font-size:7px;font-weight:900;letter-spacing:.8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.prize-preview-icon-wrap{display:grid;place-items:center;min-height:79px;border:1px solid #ffffff12;border-radius:10px;background:radial-gradient(ellipse at center,color-mix(in srgb,var(--prize-glow,#91a0b3) 17%,transparent),#080d1580 72%);box-shadow:inset 0 1px #ffffff12}
+.prize-preview-icon{display:grid;place-items:center;width:60px;height:60px;border-radius:16px;background:linear-gradient(145deg,#ffffff1b,#ffffff05);box-shadow:0 8px 18px #0006,inset 0 1px #ffffff28;font-size:34px;text-shadow:0 4px 13px #0009}
+.prize-preview-copy{display:grid;gap:4px;min-width:0;text-align:center}
+.prize-preview-copy b{display:block;color:#f4f6fb;font-size:11px;line-height:1.3;overflow-wrap:anywhere}
+.prize-preview-copy small{color:#b9a17a;font-size:7px;font-weight:900;letter-spacing:1px}
+#reel .reel-marker{position:absolute;z-index:5;left:50%;top:3px;bottom:3px;width:0;transform:translateX(-50%);pointer-events:none;border-left:2px solid #ffe2a0;filter:drop-shadow(0 0 5px #ffd27a)}
+#reel .reel-marker:before{content:"";position:absolute;top:0;left:-6px;width:10px;height:9px;background:#ffe0a0;clip-path:polygon(0 0,100% 0,50% 100%)}
+#reel .reel-marker:after{content:"";position:absolute;bottom:0;left:-6px;width:10px;height:9px;background:#ffe0a0;clip-path:polygon(0 100%,100% 100%,50% 0)}
+#reel.reel-stopped .reel-marker{animation:rouletteMarker .55s ease-out}
+#reel.reel-stopped .reel-winner{animation:winnerSettle .5s cubic-bezier(.2,.8,.2,1) both}
+@keyframes winnerSettle{0%{filter:brightness(1);transform:scale(1)}45%{filter:brightness(1.6);transform:scale(1.09)}100%{filter:brightness(1.15);transform:scale(1.035)}}
+@media(max-width:620px){.prize-preview-box{padding:19px 13px calc(15px + env(safe-area-inset-bottom));border-radius:19px 19px 13px 13px}.prize-preview-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:13px 0 16px}.prize-preview-card{min-height:145px;padding:9px;border-radius:12px;gap:7px}.prize-preview-icon-wrap{min-height:68px}.prize-preview-icon{width:53px;height:53px;font-size:30px}.prize-preview-copy b{font-size:10px}.prize-preview-rarity{font-size:6px}}
+@media(max-width:360px){.prize-preview-card{min-height:136px;padding:7px}.prize-preview-icon-wrap{min-height:61px}}
+@media(prefers-reduced-motion:reduce){.prize-preview-card{transition:none!important}#reel.reel-stopped .reel-winner{animation:none!important}}
+</style>
+
 </body></html>
