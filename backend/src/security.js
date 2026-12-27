@@ -9,7 +9,7 @@ export function signRefresh(user) {
   return jwt.sign({ sub: user.id, typ: 'refresh' }, process.env.JWT_REFRESH_SECRET, { expiresIn: `${Number(process.env.REFRESH_TOKEN_DAYS || 30)}d` });
 }
 export async function auth(req,res,next) {
-  const token = (req.headers.authorization || '').replace(/^Bearer\\s+/i,'');
+  const token = (req.headers.authorization || '').replace(/^Bearer\s+/i,'');
   if (!token) return res.status(401).json({ error: 'Требуется авторизация' });
   let payload;
   try { payload = jwt.verify(token, process.env.JWT_ACCESS_SECRET); }
