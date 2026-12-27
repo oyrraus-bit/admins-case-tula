@@ -13,8 +13,32 @@
   function updateUser(){ $('balance').textContent=s.user?Number(s.user.balance).toLocaleString('ru-RU')+' ₽':'Войдите';$('authOpen').textContent=s.user?(s.user.gameNick||'Аккаунт'):'Войти';$('adminLink').classList.toggle('hidden',s.user?.role!=='admin');if(s.user?.role==='admin')$('adminLink').href='/admin.html';$('logout').classList.toggle('hidden',!s.user); }
   function logoutLocal(){saveTokens({});s.user=null;updateUser();history();}
   function mode(m){s.mode=m;document.querySelectorAll('[data-mode]').forEach(b=>b.classList.toggle('active',b.dataset.mode===m));$('position').classList.toggle('hidden',m!=='register');$('email').placeholder='Nick_Name';$('email').type='text';$('email').required=true;$('authTitle').textContent=m==='register'?'Регистрация':'Вход в аккаунт';$('authSubmit').textContent=m==='register'?'СОЗДАТЬ АККАУНТ':'ВОЙТИ';say('authMessage','');}
-  function show(id){$(id).classList.add('show')}
-  function hide(id){$(id).classList.remove('show')}
+  let modalReturnFocus=null;
+  function syncModalScroll(){
+    const opened=!!document.querySelector('.modal.show');
+    document.documentElement.classList.toggle('modal-open',opened);
+    document.body.classList.toggle('modal-open',opened);
+  }
+  function show(id){
+    const modal=$(id);if(!modal)return;
+    if(!document.querySelector('.modal.show'))modalReturnFocus=document.activeElement;
+    modal.classList.add('show');modal.setAttribute('aria-hidden','false');syncModalScroll();
+    const focusTarget=modal.querySelector('input:not([type="hidden"]):not(.hidden),button:not(.hidden)');
+    if(focusTarget)requestAnimationFrame(()=>focusTarget.focus({preventScroll:true}));
+  }
+  function hide(id){
+    const modal=$(id);if(!modal)return;
+    modal.classList.remove('show');modal.setAttribute('aria-hidden','true');syncModalScroll();
+    if(!document.querySelector('.modal.show')&&modalReturnFocus&&typeof modalReturnFocus.focus==='function'){
+      const target=modalReturnFocus;modalReturnFocus=null;requestAnimationFrame(()=>target.focus({preventScroll:true}));
+    }
+  }
+  document.addEventListener('keydown',e=>{
+    if(e.key!=='Escape')return;
+    const opened=[...document.querySelectorAll('.modal.show')].pop();
+    if(opened){e.preventDefault();hide(opened.id)}
+  });
+  document.querySelectorAll('.modal').forEach(m=>m.setAttribute('aria-hidden','true'));
   $('authOpen').onclick=()=>{mode('login');show('authModal')};document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>mode(b.dataset.mode));document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>hide(b.dataset.close));document.querySelectorAll('.modal').forEach(m=>m.onclick=e=>{if(e.target===m)hide(m.id)});
   $('authForm').onsubmit=async e=>{e.preventDefault();$('authSubmit').disabled=true;say('authMessage','Подождите…');const identity=$('email').value.trim();const body={password:$('password').value};if(s.mode==='register'){body.gameNick=identity;body.position=$('position').value.trim()}else body.gameNick=identity;try{const d=await raw('/api/auth/'+(s.mode==='register'?'register':'login'),{method:'POST',body:JSON.stringify(body)},'');saveTokens(d);s.user=d.user;updateUser();hide('authModal');$('password').value='';$('email').value='';$('position').value='';await history();toast(s.mode==='register'?'Аккаунт создан. Баланс 0 ₽':'Вход выполнен')}catch(x){say('authMessage',x.message)}finally{$('authSubmit').disabled=false}};
   $('logout').onclick=async()=>{try{if(s.refresh)await raw('/api/auth/logout',{method:'POST',body:JSON.stringify({refreshToken:s.refresh})},'')}catch(_){}logoutLocal();hide('authModal');toast('Вы вышли из аккаунта')};
