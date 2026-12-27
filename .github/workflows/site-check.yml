@@ -23,6 +23,7 @@ jobs:
         run: |
           node --check frontend/app.js
           node --check frontend/admin.js
+          node --check frontend/sw.js
           node --check backend/src/routes/auth.js
           node --check backend/src/routes/game.js
           node --check backend/src/routes/admin.js
