@@ -110,7 +110,7 @@
   .case-emblem{animation:none!important}
 }
 </style>
-\n<script src="./app.js?v=prize-roulette-refined-20261227" defer></script>\n
+\n<script src="./app.js?v=nightshift-drop-experience-20261227" defer></script>\n
 <style id="nightshift-premium-roulette-20261227">
 #reel{height:154px;position:relative;overflow:hidden;isolation:isolate;contain:layout paint style;padding:18px 0;border:1px solid #ffffff22;border-radius:14px;background:radial-gradient(ellipse at center,#25202a 0,#111722 66%,#0b1019 100%);box-shadow:inset 0 0 36px #0009,0 12px 30px #0005}
 #reel:before{content:"";position:absolute;z-index:4;top:0;bottom:0;left:50%;width:2px;transform:translateX(-50%);background:linear-gradient(180deg,transparent,#ffd27a 18%,#fff0b0 50%,#ffd27a 82%,transparent);box-shadow:0 0 12px #ffd27a,0 0 26px #e99c43;pointer-events:none}
@@ -284,4 +284,33 @@ button:focus-visible,a:focus-visible{outline:2px solid #f3cf91;outline-offset:3p
 @media(prefers-reduced-motion:reduce){.prize-preview-card{transition:none!important}#reel.reel-stopped .reel-winner{animation:none!important}}
 </style>
 
-</body></html>
+
+<style id="nightshift-drop-experience-20261227">
+.prize-preview-grid{align-items:stretch}
+.prize-preview-card{animation:prizeCardEnter .42s cubic-bezier(.2,.8,.2,1) both}
+.prize-preview-card:nth-child(2n){animation-delay:.035s}
+.prize-preview-card:nth-child(3n){animation-delay:.07s}
+.prize-preview-card:nth-child(4n){animation-delay:.105s}
+.prize-preview-card .prize-preview-icon{transition:transform .28s cubic-bezier(.2,.8,.2,1),filter .28s ease}
+.prize-preview-card:hover .prize-preview-icon{transform:translateY(-2px) scale(1.07);filter:drop-shadow(0 0 9px var(--prize-glow,#aab4c4))}
+.prize-preview-card.rarity-legendary .prize-preview-icon-wrap{background:radial-gradient(ellipse at center,#e8b95535,#080d1580 72%)}
+.prize-preview-card.rarity-epic .prize-preview-icon-wrap{background:radial-gradient(ellipse at center,#bd82ff30,#080d1580 72%)}
+.prize-preview-card.rarity-rare .prize-preview-icon-wrap{background:radial-gradient(ellipse at center,#58aaf130,#080d1580 72%)}
+#reel{isolation:isolate;border:1px solid #d6b77a38;border-radius:15px;background:linear-gradient(180deg,#121b29,#080e17);box-shadow:inset 0 1px #ffffff12,0 12px 30px #0007}
+#reel:before,#reel:after{content:"";position:absolute;z-index:3;top:0;bottom:0;width:clamp(22px,8vw,72px);pointer-events:none}
+#reel:before{left:0;background:linear-gradient(90deg,#090f19 0%,#090f19dd 22%,transparent 100%)}
+#reel:after{right:0;background:linear-gradient(270deg,#090f19 0%,#090f19dd 22%,transparent 100%)}
+#reel .reel-track{gap:10px;padding:0 12px;will-change:transform;backface-visibility:hidden}
+#reel .reel-tile{flex:0 0 105px;width:105px;height:106px;border-radius:13px;border-color:#53627b88;background:linear-gradient(150deg,#2b374a,#151d2b 75%);box-shadow:inset 0 1px #ffffff19,0 8px 18px #0006;transition:border-color .2s,box-shadow .2s}
+#reel .reel-tile>span{filter:drop-shadow(0 4px 5px #0009)}
+#reel .reel-tile small{max-width:92%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:9px}
+#reel .reel-tile.rarity-rare{border-color:#58aaf1aa;background:linear-gradient(150deg,#244a69,#131e30)}
+#reel .reel-tile.rarity-epic{border-color:#bd82ffaa;background:linear-gradient(150deg,#472d60,#1a1b30)}
+#reel .reel-tile.rarity-legendary{border-color:#f0c46dcc;background:linear-gradient(150deg,#62491f,#241f18);box-shadow:0 0 18px #e8b95522,inset 0 1px #ffffff22}
+#reel .reel-winner{border-color:#ffe0a0!important;box-shadow:0 0 0 1px #ffe0a055,0 0 24px #ffd27a55,inset 0 1px #ffffff38}
+.case-card .open-btn:active,.case-card .prize-preview-btn:active,#prizePreviewOpen:active{transform:scale(.975);filter:brightness(1.18)}
+@keyframes prizeCardEnter{from{opacity:0;transform:translateY(8px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+@media(max-width:620px){#reel{height:132px}#reel .reel-tile{flex-basis:88px;width:88px;height:94px}#reel .reel-track{gap:8px}.prize-preview-card{animation-duration:.32s}}
+@media(prefers-reduced-motion:reduce){.prize-preview-card{animation:none!important}#reel .reel-tile,.prize-preview-card .prize-preview-icon{transition:none!important}}
+</style>
+\n</body></html>
