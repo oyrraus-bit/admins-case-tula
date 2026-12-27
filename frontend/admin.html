@@ -50,10 +50,67 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offse
 @media(max-width:600px){body{padding:16px 10px 30px}header{padding:16px;min-height:80px}header:before{width:40px;height:40px;margin-right:11px}header h1{font-size:13px}header .muted{font-size:11px}header a.btn{font-size:11px;padding:9px 10px}.panel{padding:18px;border-radius:16px}#loginPanel{margin:5vh auto 0;padding:22px}.user{grid-template-columns:1fr;gap:8px}.user .balance{justify-self:start}.row .field{min-width:100%;margin-bottom:0}.row .btn{width:100%}#balanceForm .btn{width:100%}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 
+
+/* BLACK EDITION — ADMIN SIGNATURE CONTROL ROOM */
+:root{--gold:#e9c98f;--gold2:#fff0c9;--red:#e84c63;--muted:#9ba8ba;--line:#ffffff16}
+html{scroll-behavior:smooth}
+body{padding:38px 18px 64px;background:radial-gradient(ellipse at 50% -15%,#39445b55,transparent 48%),radial-gradient(ellipse at 100% 25%,#8c26351c,transparent 35%),#080b12;color:#f6f3ed}
+body:after{content:"";position:fixed;right:-180px;bottom:-220px;width:460px;height:460px;border-radius:50%;background:#b4773b15;filter:blur(90px);pointer-events:none}
+.wrap{max-width:1120px}
+header,.panel{position:relative;border:1px solid #ffffff16;border-radius:21px;background:linear-gradient(145deg,#1a2331ed,#101722f5);box-shadow:0 24px 65px #0007,inset 0 1px #ffffff0b;backdrop-filter:blur(18px)}
+header{min-height:104px;padding:25px 28px;margin-bottom:24px;display:flex;align-items:center}
+header:before{content:"ACT";display:grid;place-items:center;float:none;flex:0 0 49px;width:49px;height:49px;margin-right:17px;border-radius:15px;background:linear-gradient(145deg,#f7dfb0,#b78750 58%,#6a3039);box-shadow:0 9px 28px #d5ad7040,inset 0 1px #fff9;color:#17131a;font-size:15px}
+header:after{content:"CONTROL CENTER  /  SECURE ACCESS";position:absolute;right:28px;top:50%;transform:translateY(-50%);color:#9e8d70;font-size:8px;letter-spacing:2px}
+header h1{font-size:16px;letter-spacing:2px;font-weight:900}
+header .muted{margin-top:7px;font-size:10px;letter-spacing:1px;text-transform:uppercase}
+header a.btn{margin-left:auto;position:relative;z-index:1}
+.panel{padding:28px;margin-bottom:20px;animation:adminEnter .65s both}
+h2{font-size:17px;letter-spacing:.1px}
+.panel h2:after{width:45px;height:2px;background:linear-gradient(90deg,#e9c98f,#a97b4e)}
+#loginPanel{max-width:490px;margin:10vh auto 0;padding:34px}
+#loginPanel:before{content:"SECURE ADMINISTRATOR ACCESS";display:block;margin-bottom:17px;color:#d8bd8d;font-size:8px;letter-spacing:2.5px}
+#loginPanel h2{font-size:22px;letter-spacing:-.5px}
+#loginForm{gap:6px}
+.field{min-height:49px;padding:14px 15px;border:1px solid #ffffff1b;border-radius:12px;background:#090f18;color:#f6f3ed;font-size:12px}
+.field::placeholder{color:#718096}
+.field:focus{border-color:#d7b57b;box-shadow:0 0 0 3px #d7b57b20}
+.btn{min-height:45px;padding:12px 19px;border-radius:11px;background:linear-gradient(115deg,#f0d7a8,#b98955);color:#17131a;font-size:10px;letter-spacing:.8px;box-shadow:0 9px 24px #c79d6433;transition:transform .2s,filter .2s,box-shadow .2s}
+.btn:hover{transform:translateY(-2px);filter:brightness(1.08);box-shadow:0 13px 30px #c79d6444}
+.btn.secondary{background:linear-gradient(145deg,#30394a,#192231);color:#e5d7bd;border:1px solid #d8bd8d2b;box-shadow:none}
+.row{gap:13px}
+#adminApp{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(290px,.7fr);gap:20px;align-items:start}
+#adminApp>.panel:first-child{grid-row:span 2}
+#adminApp .panel{min-width:0}
+#adminApp .panel:first-child .row:first-child{padding-bottom:18px;border-bottom:1px solid #ffffff13;margin-bottom:18px}
+#adminApp .panel:first-child .row:first-child h2{font-size:20px}
+#adminApp .panel:first-child .row:first-child .muted{font-size:11px;margin-top:5px}
+#adminApp .panel:first-child .row:nth-child(2){padding:12px;border:1px solid #ffffff12;border-radius:14px;background:#0a1019}
+#adminApp .panel:first-child .row:nth-child(2) .field{margin:0;background:#111925}
+#users{margin-top:17px}
+.user{grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:13px;padding:17px 13px;margin:0;border:1px solid transparent;border-top-color:#ffffff12;border-radius:13px;transition:background .22s,border-color .22s,transform .22s}
+.user:hover{background:#ffffff08;border-color:#d7b57b33;transform:translateX(3px)}
+.user b{font-size:13px;letter-spacing:.3px}
+.user small{font-size:10px;color:#8996a9;line-height:1.7}
+.user .balance{font-size:13px;color:#f0d7a8;white-space:nowrap}
+.user .btn{grid-column:2;grid-row:1 / span 2;padding:10px 12px;font-size:9px}
+#adminApp .panel:last-child{position:sticky;top:22px}
+#adminApp .panel:last-child h2{font-size:18px}
+#selected{margin:14px 0 17px;padding:15px;border:1px dashed #d7b57b45;border-radius:13px;background:#d7b57b0a;color:#d9d4c9;font-size:11px}
+#balanceForm{gap:4px}
+#balanceForm label{font-size:10px;letter-spacing:.5px;margin-top:9px}
+#balanceForm .btn{margin-top:10px;width:100%}
+.msg{font-size:11px;line-height:1.6;color:#e8a4a8}
+a{transition:filter .2s}
+button:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+@keyframes adminEnter{from{opacity:0;transform:translateY(17px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:760px){body{padding:17px 10px 32px}header{min-height:83px;padding:15px 16px}header:before{width:40px;height:40px;flex-basis:40px;margin-right:11px}header h1{font-size:12px;letter-spacing:1px}header .muted{font-size:9px}header:after{display:none}header a.btn{font-size:9px;padding:9px 10px}#adminApp{display:block}#adminApp>.panel:first-child{grid-row:auto}#adminApp .panel:last-child{position:static}.panel{padding:18px;border-radius:16px}#loginPanel{margin:6vh auto 0;padding:23px}.user{grid-template-columns:minmax(0,1fr) auto;gap:8px}.user .balance{justify-self:end}.user .btn{grid-column:1 / -1;grid-row:auto;width:100%}.row .field{min-width:100%;margin-bottom:0}.row .btn{width:100%}#balanceForm .btn{width:100%}}
+@media(max-width:420px){.user{grid-template-columns:1fr}.user .balance{justify-self:start}.user .btn{grid-column:1}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+
 </style></head><body><main class="wrap">
 <header><div><h1>ADMINS CASE TULA</h1><div class="muted">Панель управления балансами</div></div><a href="/" class="btn secondary">На сайт</a></header>
 <section class="panel" id="loginPanel"><h2>Вход администратора</h2><form id="loginForm"><input class="field" id="email" type="email" placeholder="Email администратора" required><input class="field" id="password" type="password" placeholder="Пароль" required><button class="btn" type="submit">Войти</button></form><div class="msg" id="loginMsg"></div></section>
 <div id="adminApp" class="hidden">
 <section class="panel"><div class="row" style="justify-content:space-between"><div><h2>Пользователи</h2><div class="muted">Найди аккаунт и задай ему новый баланс.</div></div><button class="btn secondary" id="logout">Выйти</button></div><div class="row"><input class="field" id="search" placeholder="Поиск по Nick_Name или email"><button class="btn" id="searchBtn">Найти</button></div><div class="msg" id="usersMsg"></div><div id="users"></div></section>
 <section class="panel"><h2>Изменить баланс</h2><div id="selected" class="muted">Выбери пользователя из списка.</div><form id="balanceForm" class="hidden"><label class="muted" for="newBalance">Новый баланс (₽)</label><input class="field" id="newBalance" type="number" min="0" max="1000000000" step="1" required><label class="muted" for="note">Причина изменения (обязательно)</label><input class="field" id="note" minlength="3" maxlength="200" placeholder="Например: начисление администратором" required><button class="btn" type="submit">Сохранить баланс</button></form><div class="msg" id="balanceMsg"></div></section>
-</div></main><script src="./admin.js" defer></script></body></html>
+</div></main><script src="./admin.js?v=black-edition-signature-20261227" defer></script></body></html>
