@@ -54,3 +54,21 @@ jobs:
             -o /tmp/cases.json
           grep -qi '^access-control-allow-origin: https://nightshift-case-arena.onrender.com' /tmp/cases-headers.txt
           node -e "const fs=require('fs');const d=JSON.parse(fs.readFileSync('/tmp/cases.json','utf8'));if(!Array.isArray(d.cases)||d.cases.length===0)process.exit(1);console.log('Active cases:',d.cases.length)"
+
+      - name: Check PWA assets and single frontend bootstrap
+        run: |
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs';
+          const html=fs.readFileSync('frontend/index.html','utf8');
+          const scripts=[...html.matchAll(/<script[^>]+src=["']([^"']*app\\.js[^"']*)["'][^>]*>/g)];
+          if(scripts.length!==1) throw new Error(`Expected one app.js include, found ${scripts.length}`);
+          const manifest=JSON.parse(fs.readFileSync('frontend/manifest.webmanifest','utf8'));
+          for(const icon of manifest.icons||[]){
+            const file='frontend/'+icon.src.replace(/^\\.\\//,'');
+            if(!fs.existsSync(file)) throw new Error('Missing PWA icon: '+file);
+          }
+          const sw=fs.readFileSync('frontend/sw.js','utf8');
+          if(!sw.includes(scripts[0][1])) throw new Error('Service worker shell does not cache the active app.js URL');
+          if(!sw.includes('nightshift-pwa-v4')) throw new Error('Service worker cache version was not bumped');
+          console.log('PWA manifest, icons, app bootstrap and cache: valid');
+          NODE
