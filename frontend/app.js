@@ -129,7 +129,8 @@
   $('caseSearch').addEventListener('input',e=>{s.search=e.target.value||'';renderCases()});
   $('caseSort').addEventListener('change',e=>{s.sort=e.target.value||'featured';renderCases()});
   $('favoritesToggle').addEventListener('click',()=>{s.favoritesOnly=!s.favoritesOnly;$('favoritesToggle').setAttribute('aria-pressed',String(s.favoritesOnly));$('favoritesToggle').textContent=s.favoritesOnly?'★ ИЗБРАННОЕ':'☆ ИЗБРАННОЕ';renderCases()});
-  function tapHaptic(){try{if(typeof navigator!=='undefined'&&typeof navigator.vibrate==='function')navigator.vibrate(12)}catch(_){}}
+  function tapHaptic(pattern=12){try{if(typeof navigator!=='undefined'&&typeof navigator.vibrate==='function')navigator.vibrate(pattern)}catch(_){}}
+  function resultHaptic(reward,lost=false){if(lost){tapHaptic([38,28,58]);return}const rarity=String(reward?.rarity||'common').toLowerCase();if(rarity==='legendary')tapHaptic([22,35,38,35,62]);else if(rarity==='epic')tapHaptic([20,28,38]);else if(rarity==='rare')tapHaptic([18,24,28]);else tapHaptic(16)}
   function setOpenCount(count){s.openCount=[1,2,3,5].includes(count)?count:1;document.querySelectorAll('[data-open-count]').forEach(button=>{const active=Number(button.dataset.openCount)===s.openCount;button.classList.toggle('active',active);button.setAttribute('aria-pressed',String(active))});const batch=s.openCount>1;$('promoCode').classList.toggle('hidden',batch);$('checkPromo').classList.toggle('hidden',batch);if(batch){s.code='';$('promoCode').value=''}const price=Number(s.selected?.price||0);const total=price*s.openCount;$('openCase').textContent=batch?'ОТКРЫТЬ ×'+s.openCount+' ЗА '+total.toLocaleString('ru-RU')+' ₽':'ОТКРЫТЬ ЗА '+price.toLocaleString('ru-RU')+' ₽';say('promoMessage',batch?'Пакет из '+s.openCount+' кейсов · всего '+total.toLocaleString('ru-RU')+' ₽. Списание выполняется одной операцией.':'Стоимость открытия: '+price.toLocaleString('ru-RU')+' ₽');}
   document.querySelectorAll('[data-open-count]').forEach(button=>button.addEventListener('click',()=>setOpenCount(Number(button.dataset.openCount))));
   function choose(i){tapHaptic();if(!s.user){mode('login');show('authModal');toast('Войди или зарегистрируй аккаунт');return}s.selected=s.cases[i];s.code='';$('promoTitle').textContent=s.selected.name;$('promoCode').value='';say('result','');$('result').classList.remove('win-result','lose-result');$('checkPromo').classList.remove('hidden');$('openCase').classList.remove('hidden');$('openCase').disabled=false;setOpenCount(1);$('reel').classList.add('hidden');$('reel').classList.remove('win','lose','bomb-mode','rare-flash','reel-stopped','batch-mode');$('promoModal').classList.remove('batch-active');show('promoModal')}
@@ -140,6 +141,7 @@ function celebrateBomb(){document.body.classList.remove('result-win');document.b
   $('openCase').onclick=async()=>{
     if(s.busy||!s.selected)return;
     s.busy=true;
+    tapHaptic(16);
     $('openCase').disabled=true;
     unlockAudio();
     playSpinSound();
@@ -179,7 +181,7 @@ function celebrateBomb(){document.body.classList.remove('result-win');document.b
         });
         reel.append(grid);reel.classList.add('reel-stopped');
         const hasBomb=rewards.some(item=>item.isLoss===true||item.is_loss===true||String(item.rarity||'').toLowerCase()==='bomb');
-        if(hasBomb){reel.classList.add('bomb-mode');celebrateBomb();playBombSound()}else{celebrateWin();playRewardSound(rewards.some(x=>x.rarity==='legendary')?'legendary':rewards.some(x=>x.rarity==='epic')?'epic':'rare')}
+        if(hasBomb){reel.classList.add('bomb-mode');celebrateBomb();playBombSound();resultHaptic({},true)}else{celebrateWin();playRewardSound(rewards.some(x=>x.rarity==='legendary')?'legendary':rewards.some(x=>x.rarity==='epic')?'epic':'rare');const topReward=rewards.find(x=>x.rarity==='legendary')||rewards.find(x=>x.rarity==='epic')||rewards.find(x=>x.rarity==='rare')||rewards[0]||{};resultHaptic(topReward)}
         say('result','✦ ОТКРЫТО КЕЙСОВ: '+rewards.length+' · ПОЛУЧЕНО ПРИЗОВ: '+rewards.length);
         if(d.balance!==undefined&&s.user){s.user.balance=d.balance;updateUser()}
         $('result').classList.toggle('lose-result',hasBomb);$('result').classList.toggle('win-result',!hasBomb);
@@ -245,6 +247,7 @@ function celebrateBomb(){document.body.classList.remove('result-win');document.b
       reel.classList.add(lost?'lose':'win');
       if(!lost&&['rare','epic','legendary'].includes(reward.rarity))reel.classList.add('rare-flash');
       if(lost){reel.classList.add('bomb-mode');celebrateBomb()}else celebrateWin();
+      resultHaptic(reward,lost);
       say('result',(lost?'💥 БОМБА • ПРОИГРЫШ: ':'✦ ПОБЕДА • НАГРАДА: ')+(reward.name||'Награда'));
       if(d.balance!==undefined&&s.user){s.user.balance=d.balance;updateUser()}
       if(lost)playBombSound();else playRewardSound(reward.rarity);
