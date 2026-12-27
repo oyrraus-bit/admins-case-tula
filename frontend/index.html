@@ -110,7 +110,7 @@
   .case-emblem{animation:none!important}
 }
 </style>
-\n<script src="./app.js?v=nightshift-drop-experience-20261227" defer></script>\n
+\n<script src="./app.js?v=nightshift-case-modal-fix-20261227" defer></script>\n
 <style id="nightshift-premium-roulette-20261227">
 #reel{height:154px;position:relative;overflow:hidden;isolation:isolate;contain:layout paint style;padding:18px 0;border:1px solid #ffffff22;border-radius:14px;background:radial-gradient(ellipse at center,#25202a 0,#111722 66%,#0b1019 100%);box-shadow:inset 0 0 36px #0009,0 12px 30px #0005}
 #reel:before{content:"";position:absolute;z-index:4;top:0;bottom:0;left:50%;width:2px;transform:translateX(-50%);background:linear-gradient(180deg,transparent,#ffd27a 18%,#fff0b0 50%,#ffd27a 82%,transparent);box-shadow:0 0 12px #ffd27a,0 0 26px #e99c43;pointer-events:none}
@@ -463,4 +463,62 @@ button:focus-visible,a:focus-visible{outline:2px solid #f3cf91;outline-offset:3p
   #reel .reel-loading{animation:none!important}
 }
 </style>
+
+<style id="nightshift-case-modal-polish-20261227">
+/* Case opening dialog: stable scroll, safe-area spacing and a proper mobile sheet */
+html.modal-open,body.modal-open{overflow:hidden!important;overscroll-behavior:none}
+#promoModal{
+  display:none;
+  align-items:center;
+  justify-items:center;
+  overflow-x:hidden;
+  overflow-y:auto;
+  padding: max(14px,env(safe-area-inset-top)) 12px max(14px,env(safe-area-inset-bottom));
+  overscroll-behavior:contain;
+  -webkit-overflow-scrolling:touch;
+}
+#promoModal.show{display:grid}
+#promoModal .box{
+  position:relative;
+  width:min(540px,100%);
+  max-width:100%;
+  max-height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 28px);
+  margin:auto;
+  overflow-x:hidden;
+  overflow-y:auto;
+  overscroll-behavior:contain;
+  -webkit-overflow-scrolling:touch;
+  scrollbar-width:thin;
+  padding:clamp(17px,4vw,24px);
+}
+#promoModal .box .x{z-index:8;position:sticky;float:right;top:0;margin:-7px -5px 0 8px;padding:2px 7px;background:#111925d9;border:1px solid #ffffff20;border-radius:9px;line-height:1.15}
+#promoModal .box h2{clear:both;padding-top:2px;max-width:100%;overflow-wrap:anywhere}
+#promoModal .field,#promoModal button{max-width:100%}
+#promoModal .actions{position:sticky;bottom:calc(-1 * env(safe-area-inset-bottom));padding:9px 0 max(2px,env(safe-area-inset-bottom));background:linear-gradient(180deg,transparent,#101722 24%);z-index:4}
+#reel{width:100%;max-width:100%;min-width:0;touch-action:pan-y;contain:layout paint}
+#reel .reel-track{pointer-events:none}
+@media(max-width:620px){
+  #promoModal{align-items:end;justify-items:stretch;padding:0; padding-top:env(safe-area-inset-top)}
+  #promoModal .box{
+    width:100%;
+    max-height:calc(94dvh - env(safe-area-inset-top));
+    margin:0;
+    padding:21px 15px calc(15px + env(safe-area-inset-bottom));
+    border-radius:21px 21px 0 0;
+    border-bottom:0;
+  }
+  #promoModal .box:after{content:"";position:absolute;top:7px;left:50%;width:36px;height:4px;transform:translateX(-50%);border-radius:8px;background:#ffffff42;pointer-events:none}
+  #promoModal .box .x{margin-top:0}
+  #promoModal .actions{bottom:calc(-1 * env(safe-area-inset-bottom));}
+  #reel{height:124px;min-height:124px;margin:13px 0}
+}
+@media(max-height:560px) and (orientation:landscape){
+  #promoModal{align-items:start;padding:8px}
+  #promoModal .box{max-height:calc(100dvh - 16px);margin:auto;padding:13px 16px;border-radius:16px}
+  #promoModal .box:after{display:none}
+  #reel{height:104px;min-height:104px;margin:8px 0}
+}
+@media(prefers-reduced-motion:reduce){#promoModal .box{scroll-behavior:auto}}
+</style>
+
 </body></html>
