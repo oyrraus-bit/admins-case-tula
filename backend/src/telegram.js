@@ -83,7 +83,7 @@ export function startTelegramBot() {
       const activePromos = promoRows.filter(p => p.uses < p.maxUses).length;
       return send(chatId,
         '📊 <b>NIGHTSHIFT — СТАТИСТИКА</b>\n\n' +
-        `👥 Пользователей всего: <b>${users}</b>\n🆕 Регистраций за 24 ч: <b>${dayUsers}</b>\n🎁 Активных кейсов: <b>${activeCases}</b>\n\n' +
+        `👥 Пользователей всего: <b>${users}</b>\n🆕 Регистраций за 24 ч: <b>${dayUsers}</b>\n🎁 Активных кейсов: <b>${activeCases}</b>\n\n` +
         `🎰 Открытий за 24 ч: <b>${dayOpenings}</b>\n📦 Открытий всего: <b>${allOpenings}</b>\n🎟 Активных промокодов: <b>${activePromos}</b>`
       );
     }
