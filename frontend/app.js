@@ -36,7 +36,31 @@
     }finally{host.removeAttribute('aria-busy')}
   }
   $('caseGrid').addEventListener('click',e=>{const preview=e.target.closest('.prize-preview-btn');if(preview){const index=Number(preview.dataset.index);if(Number.isInteger(index)&&s.cases[index])showPrizePreview(s.cases[index]);return}if(e.target.closest('[data-retry-cases]')){cases();return}const button=e.target.closest('.open-btn');if(!button)return;const index=Number(button.dataset.index);if(Number.isInteger(index)&&s.cases[index])choose(index)});
-  function showPrizePreview(c){const host=$('prizePreviewGrid');host.replaceChildren();$('prizePreviewTitle').textContent=c.name;$('prizePreviewMeta').textContent=(c.rewards||[]).length+' наград · стоимость кейса '+Number(c.price||0).toLocaleString('ru-RU')+' ₽';const rewards=Array.isArray(c.rewards)?c.rewards:[];if(!rewards.length){const empty=document.createElement('p');empty.className='muted';empty.textContent='Список наград пока пуст.';host.append(empty)}rewards.forEach((r,index)=>{const item=document.createElement('article');item.className='prize-preview-card';const icon=document.createElement('div');icon.className='prize-preview-icon';icon.textContent=r.icon||'🎁';const copy=document.createElement('div');copy.className='prize-preview-copy';const name=document.createElement('b');name.textContent=r.name||'Награда';const rarity=document.createElement('small');rarity.textContent=(r.rarity||r.type||'НАГРАДА').toString().replace(/[-_]/g,' ').toUpperCase();copy.append(name,rarity);const number=document.createElement('span');number.className='prize-preview-number';number.textContent=String(index+1).padStart(2,'0');item.append(icon,copy,number);host.append(item)});$('prizePreviewOpen').onclick=()=>{hide('prizePreviewModal');const index=s.cases.indexOf(c);if(index>=0)choose(index)};show('prizePreviewModal')}
+  function showPrizePreview(c){
+    const host=$('prizePreviewGrid');
+    host.replaceChildren();
+    const rewards=Array.isArray(c.rewards)?c.rewards:[];
+    $('prizePreviewTitle').textContent=c.name||'Состав кейса';
+    $('prizePreviewMeta').textContent=rewards.length+' '+(rewards.length===1?'награда':rewards.length>1&&rewards.length<5?'награды':'наград')+' · кейс '+Number(c.price||0).toLocaleString('ru-RU')+' ₽';
+    if(!rewards.length){const empty=document.createElement('p');empty.className='muted';empty.textContent='Список наград пока пуст.';host.append(empty)}
+    rewards.forEach((r,index)=>{
+      const rarity=String(r.rarity||r.type||'standard').toLowerCase().replace(/[^a-z0-9_-]/g,'');
+      const rarityLabel=String(r.rarity||r.type||'ОБЫЧНЫЙ').replace(/[-_]/g,' ').toUpperCase();
+      const item=document.createElement('article');item.className='prize-preview-card rarity-'+rarity;
+      const top=document.createElement('div');top.className='prize-preview-card-top';
+      const number=document.createElement('span');number.className='prize-preview-number';number.textContent='DROP / '+String(index+1).padStart(2,'0');
+      const tag=document.createElement('span');tag.className='prize-preview-rarity';tag.textContent=rarityLabel;top.append(number,tag);
+      const iconWrap=document.createElement('div');iconWrap.className='prize-preview-icon-wrap';
+      const icon=document.createElement('div');icon.className='prize-preview-icon';icon.textContent=r.icon||'🎁';iconWrap.append(icon);
+      const copy=document.createElement('div');copy.className='prize-preview-copy';
+      const name=document.createElement('b');name.textContent=r.name||'Награда';
+      const detail=document.createElement('small');detail.textContent='ВОЗМОЖНАЯ НАГРАДА';
+      copy.append(name,detail);
+      item.append(top,iconWrap,copy);host.append(item);
+    });
+    $('prizePreviewOpen').onclick=()=>{hide('prizePreviewModal');const index=s.cases.indexOf(c);if(index>=0)choose(index)};
+    show('prizePreviewModal');
+  }
   
   document.querySelectorAll('[data-filter]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-filter]').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.case-card').forEach(c=>c.classList.toggle('hidden',b.dataset.filter!=='all'&&c.dataset.category!==b.dataset.filter))});
   function choose(i){if(!s.user){mode('login');show('authModal');toast('Войди или зарегистрируй аккаунт');return}s.selected=s.cases[i];s.code='';$('promoTitle').textContent=s.selected.name;$('promoCode').value='';say('promoMessage','Стоимость открытия: '+Number(s.selected.price||0).toLocaleString('ru-RU')+' ₽');say('result','');$('result').classList.remove('win-result','lose-result');$('checkPromo').classList.remove('hidden');$('openCase').classList.remove('hidden');$('openCase').disabled=false;$('openCase').textContent='ОТКРЫТЬ ЗА '+Number(s.selected.price||0).toLocaleString('ru-RU')+' ₽';$('reel').classList.add('hidden');$('reel').classList.remove('win','lose','bomb-mode','rare-flash','reel-stopped');show('promoModal')}
@@ -75,7 +99,7 @@ function celebrateBomb(){document.body.classList.remove('result-win');document.b
       const track=document.createElement('div');
       track.className='reel-track reel-final';
       const fragment=document.createDocumentFragment();
-      const winnerIndex=34;
+      const winnerIndex=42;
       const makeTile=(item,isWinner=false)=>{
         const tile=document.createElement('div');
         tile.className='reel-tile'+(['rare','epic','legendary'].includes(item.rarity)?' rarity-'+item.rarity:'')+(isWinner?' reel-winner':'');
@@ -99,12 +123,18 @@ function celebrateBomb(){document.body.classList.remove('result-win');document.b
       }
       track.append(fragment);
       loadingTrack.replaceWith(track);
+      const marker=document.createElement('div');
+      marker.className='reel-marker';
+      marker.setAttribute('aria-hidden','true');
+      reel.append(marker);
       track.style.transition='none';
       track.style.transform='translate3d(0,-50%,0)';
       track.getBoundingClientRect();
-      const center=reel.clientWidth/2;
-      const targetX=center-(winner.offsetLeft+winner.offsetWidth/2);
-      const duration=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches?1200:6500;
+      const reelRect=reel.getBoundingClientRect();
+      const winnerRect=winner.getBoundingClientRect();
+      const targetX=(reelRect.left+reelRect.width/2)-(winnerRect.left+winnerRect.width/2);
+      const reduced=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const duration=reduced?900:7400;
       await new Promise(resolve=>{
         let finished=false;
         const finish=()=>{if(finished)return;finished=true;track.removeEventListener('transitionend',onEnd);resolve()};
