@@ -27,6 +27,7 @@ jobs:
           node --check backend/src/routes/auth.js
           node --check backend/src/routes/game.js
           node --check backend/src/routes/admin.js
+          node --check backend/src/telegram.js
           node --check backend/src/security.js
           node --check backend/src/db.js
           node --check backend/src/server.js
@@ -83,7 +84,13 @@ jobs:
           for(const route of ["/profile/progression","/inventory","/daily/claim"]) if(!routes.includes(route)) throw new Error('Missing progression API route: '+route);
           const schema=fs.readFileSync('backend/prisma/schema.prisma','utf8');
           for(const model of ['DailyClaim','InventoryItem','UserAchievement']) if(!schema.includes('model '+model)) throw new Error('Missing Prisma model: '+model);
-          console.log('PWA, progression, inventory, daily rewards and cinematic UI: valid');
+          const admin=fs.readFileSync('backend/src/routes/admin.js','utf8');
+          for(const marker of ["router.get('/audit'",'admin_audit_logs','balance.set']) if(!admin.includes(marker)) throw new Error('Admin audit trail missing: '+marker);
+          const adminHtml=fs.readFileSync('frontend/admin.html','utf8');
+          if(!adminHtml.includes('id="auditPanel"')||!adminHtml.includes('id="auditList"')) throw new Error('Admin audit panel is missing');
+          const adminJs=fs.readFileSync('frontend/admin.js','utf8');
+          if(!adminJs.includes("authRequest('/api/admin/audit')")) throw new Error('Admin audit loader is missing');
+          console.log('PWA, progression, inventory, daily rewards, admin audit and cinematic UI: valid');
           NODE
 
       - name: Check public live feed privacy
