@@ -316,7 +316,7 @@ function celebrateBomb(){document.body.classList.remove('result-win');document.b
       resultHaptic(reward,lost);
       say('result',(lost?'💥 БОМБА • ПРОИГРЫШ: ':'✦ ПОБЕДА • НАГРАДА: ')+(reward.name||'Награда'));
       if(d.balance!==undefined&&s.user){s.user.balance=d.balance;updateUser()}
-      if(s.selected.daily){s.dailyCaseNextAt=d.nextAvailableAt||new Date(Date.now()+DAILY_CASE_COOLDOWN_MS).toISOString();s.dailyCaseAvailable=false;updateDailyCaseCard();toast('DAILY JACKPOT: +'+Number(d.amount||0).toLocaleString('ru-RU')+' ИВ · следующий через 24 часа');await loadDailyCaseStatus();await loadProgression()}
+      if(s.selected.daily){s.dailyCaseNextAt=d.nextAvailableAt||new Date(Date.now()+DAILY_CASE_COOLDOWN_MS).toISOString();s.dailyCaseAvailable=false;updateDailyCaseCard();toast('DAILY JACKPOT: выигрыш '+Number(d.amount||0).toLocaleString('ru-RU')+' ИВ · без зачисления на баланс');await loadDailyCaseStatus();await loadProgression()}
       if(lost)playBombSound();else playRewardSound(reward.rarity);
       $('result').classList.toggle('lose-result',lost);
       $('result').classList.toggle('win-result',!lost);
