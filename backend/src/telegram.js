@@ -57,7 +57,27 @@ export function startTelegramBot() {
     const command = parts[0];
     const cmd = command.split('@')[0].toLowerCase();
 
-    if (cmd === '/start') return sendWelcome(chatId);
+    if (cmd === '/start') {
+      if (message.chat.type === 'private' && telegramId) {
+        const firstName = String(message.from?.first_name || '').slice(0, 128);
+        const lastName = String(message.from?.last_name || '').slice(0, 128);
+        const username = String(message.from?.username || '').slice(0, 128);
+        const inserted = await prisma.$queryRaw`INSERT INTO bot_visitors (telegram_id, username, first_name, last_name) VALUES (${telegramId}, ${username || null}, ${firstName}, ${lastName}) ON CONFLICT (telegram_id) DO NOTHING RETURNING telegram_id`;
+        if (inserted.length) {
+          const displayName = [firstName, lastName].filter(Boolean).join(' ') || 'Без имени';
+          const profile = username ? '@' + escapeHtml(username) : '<a href="tg://user?id=' + encodeURIComponent(telegramId) + '">Открыть профиль</a>';
+          const notice = '👤 <b>НОВЫЙ ПОСЕТИТЕЛЬ БОТА</b>\\n\\n' +
+            'Имя: <b>' + escapeHtml(displayName) + '</b>\\n' +
+            'Профиль: ' + profile + '\\n' +
+            'Telegram ID: <code>' + escapeHtml(telegramId) + '</code>';
+          await Promise.all([...admins].filter(id => id !== telegramId).map(async adminId => {
+            try { await send(adminId, notice); }
+            catch (error) { console.error('Telegram admin visitor notification failed:', error.message); }
+          }));
+        }
+      }
+      return sendWelcome(chatId);
+    }
     if (cmd === '/welcome') {
       if (!await adminOnly(chatId, telegramId)) return;
       const settings = await getWelcomeSettings();
@@ -156,22 +176,6 @@ export function startTelegramBot() {
       });
       return send(chatId, `🕘 <b>ПОСЛЕДНИЕ 5 ОТКРЫТИЙ</b>\n\n${lines.join('\n\n')}`);
     }
-    if (cmd === '/promos') {
-      if (!await adminOnly(chatId, telegramId)) return;
-      const now = new Date();
-      const promoRows = await prisma.promoCode.findMany({
-        where: { active: true, OR: [{ expiresAt: null }, { expiresAt: { gt: now } }] },
-        include: { case: { select: { name: true } } },
-        orderBy: { createdAt: 'desc' }, take: 50
-      });
-      const promos = promoRows.filter(p => p.uses < p.maxUses).slice(0, 20);
-      if (!promos.length) return send(chatId, '🎟 Активных промокодов нет.');
-      const lines = promos.map(p => {
-        const expiry = p.expiresAt ? new Date(p.expiresAt).toLocaleDateString('ru-RU', { timeZone: 'Europe/Warsaw' }) : 'без срока';
-        return `<code>${escapeHtml(p.code)}</code> — ${p.uses}/${p.maxUses}\n   ${escapeHtml(p.case.name)} · до ${expiry}`;
-      });
-      return send(chatId, `🎟 <b>АКТИВНЫЕ ПРОМОКОДЫ (${promos.length})</b>\n\n${lines.join('\n\n')}`);
-    }
     if (cmd === '/users') {
       if (!await adminOnly(chatId, telegramId)) return;
       const pageSize = 12;
@@ -229,6 +233,7 @@ export function startTelegramBot() {
   }
 
   prisma.$executeRaw`CREATE TABLE IF NOT EXISTS bot_settings (key TEXT PRIMARY KEY, value TEXT NOT NULL, updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW())`
+    .then(() => prisma.$executeRaw`CREATE TABLE IF NOT EXISTS bot_visitors (telegram_id TEXT PRIMARY KEY, username TEXT, first_name TEXT NOT NULL DEFAULT '', last_name TEXT NOT NULL DEFAULT '', first_seen_at TIMESTAMPTZ NOT NULL DEFAULT NOW())`)
     .then(() => call('deleteWebhook', { drop_pending_updates: false }))
     .then(() => call('deleteMyCommands'))
     .then(() => call('getMe'))
