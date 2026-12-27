@@ -722,4 +722,31 @@ html.modal-open,body.modal-open{overflow:hidden!important;overscroll-behavior:no
   #reel .reel-tile{transition:none}
 }
 </style>
+
+<style id="nightshift-roulette-edge-alignment-20261227">
+/* Keep both vignette masks exactly inside the roulette frame.
+   The modal-scoped rules override the older, more-specific centered pseudo-element. */
+#promoModal #reel{position:relative;overflow:hidden;isolation:isolate;clip-path:inset(0 round 15px)}
+#promoModal #reel:before{
+  left:1px!important;right:auto!important;top:1px!important;bottom:1px!important;
+  width:clamp(34px,8vw,62px)!important;height:auto!important;inset-block:1px!important;
+  transform:none!important;border-radius:14px 0 0 14px;
+  background:linear-gradient(90deg,#080e17 0%,rgba(8,14,23,.94) 27%,rgba(8,14,23,.62) 62%,transparent 100%)!important;
+  box-shadow:none!important;opacity:1;z-index:4
+}
+#promoModal #reel:after{
+  left:auto!important;right:1px!important;top:1px!important;bottom:1px!important;
+  width:clamp(34px,8vw,62px)!important;height:auto!important;inset-block:1px!important;
+  border-radius:0 14px 14px 0;
+  background:linear-gradient(270deg,#080e17 0%,rgba(8,14,23,.94) 27%,rgba(8,14,23,.62) 62%,transparent 100%)!important;
+  box-shadow:none!important;z-index:4
+}
+#promoModal #reel .reel-track{z-index:1}
+#promoModal #reel .reel-marker{z-index:6}
+@media(max-width:480px){
+  #promoModal #reel{clip-path:inset(0 round 13px)}
+  #promoModal #reel:before,#promoModal #reel:after{width:clamp(30px,9vw,44px)!important}
+}
+</style>
+
 </body></html>
