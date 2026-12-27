@@ -38,7 +38,8 @@ export function startTelegramBot() {
     if (!message?.text || !message.chat?.id) return;
     const chatId = message.chat.id;
     const telegramId = String(message.from?.id || '');
-    const [command] = message.text.trim().split(/\s+/, 1);
+    const parts = message.text.trim().split(/\s+/);
+    const command = parts[0];
     const cmd = command.split('@')[0].toLowerCase();
 
     if (cmd === '/start') {
@@ -47,7 +48,7 @@ export function startTelegramBot() {
     }
     if (cmd === '/help') {
       return send(chatId,
-        '📡 <b>КОМАНДЫ NIGHTSHIFT</b>\n\n/start — запуск бота\n/help — помощь\n/id — ваш Telegram ID\n/cases — список активных кейсов\n\n<b>АДМИНИСТРАТОРУ</b>\n/status — состояние сервера и БД\n/stats — расширенная статистика за 24 часа\n/recent — последние 5 открытий\n/promos — активные промокоды');
+        '📡 <b>КОМАНДЫ NIGHTSHIFT</b>\n\n/start — запуск бота\n/help — помощь\n/id — ваш Telegram ID\n/cases — список активных кейсов\n\n<b>АДМИНИСТРАТОРУ</b>\n/status — состояние сервера и БД\n/stats — расширенная статистика за 24 часа\n/recent — последние 5 открытий\n/promos — активные промокоды\n/users — список зарегистрированных игроков\n/users 2 — следующая страница');
     }
     if (cmd === '/id') {
       return send(chatId, `Ваш Telegram ID: <code>${escapeHtml(telegramId)}</code>\nДля назначения администратором передайте этот ID владельцу проекта.`);
@@ -121,6 +122,38 @@ export function startTelegramBot() {
         return `<code>${escapeHtml(p.code)}</code> — ${p.uses}/${p.maxUses}\n   ${escapeHtml(p.case.name)} · до ${expiry}`;
       });
       return send(chatId, `🎟 <b>АКТИВНЫЕ ПРОМОКОДЫ (${promos.length})</b>\n\n${lines.join('\n\n')}`);
+    }
+    if (cmd === '/users') {
+      if (!await adminOnly(chatId, telegramId)) return;
+      const pageSize = 12;
+      const requestedPage = Number.parseInt(parts[1] || '1', 10);
+      const page = Number.isFinite(requestedPage) ? Math.max(1, Math.min(100000, requestedPage)) : 1;
+      const [total, users] = await Promise.all([
+        prisma.user.count(),
+        prisma.user.findMany({
+          orderBy: { createdAt: 'desc' },
+          skip: (page - 1) * pageSize,
+          take: pageSize,
+          select: { gameNick: true, position: true, createdAt: true }
+        })
+      ]);
+      const pages = Math.max(1, Math.ceil(total / pageSize));
+      if (!total) return send(chatId, '👥 Пока никто не зарегистрировался.');
+      if (!users.length) return send(chatId, `Такой страницы нет. Всего страниц: ${pages}. Используй /users ${pages}`);
+      const lines = users.map((user, i) => {
+        const nick = user.gameNick || 'Без ника';
+        const position = user.position ? ` · ${escapeHtml(user.position)}` : '';
+        const date = new Date(user.createdAt).toLocaleString('ru-RU', {
+          timeZone: 'Europe/Warsaw', day: '2-digit', month: '2-digit',
+          year: 'numeric', hour: '2-digit', minute: '2-digit'
+        });
+        return `<b>${(page - 1) * pageSize + i + 1}.</b> ${escapeHtml(nick)}${position}\n   <i>Регистрация: ${date}</i>`;
+      });
+      return send(chatId,
+        `👥 <b>ЗАРЕГИСТРИРОВАННЫЕ ИГРОКИ</b>\nВсего: <b>${total}</b> · Страница <b>${page}/${pages}</b>\n\n${lines.join('\n\n')}\n\n` +
+        (page < pages ? `Следующая: /users ${page + 1}` : 'Это последняя страница.') +
+        (page > 1 ? `\nПредыдущая: /users ${page - 1}` : '')
+      );
     }
     if (cmd.startsWith('/')) return send(chatId, 'Неизвестная команда. Отправьте /help.');
   }
