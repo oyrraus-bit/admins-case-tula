@@ -116,7 +116,7 @@ export function startTelegramBot() {
     }
     if (cmd === '/help') {
       return send(chatId, isAdmin(telegramId)
-        ? '⚙️ <b>Панель администратора</b>\nКоманды управления доступны только администраторам.'
+        ? '⚙️ <b>Панель администратора</b>\nКоманды: /status, /stats, /users, /recent, /top, /welcome.'
         : '🌙 <b>NIGHTSHIFT CASE ARENA</b>\nДобро пожаловать! Используйте кнопку ниже, чтобы открыть арену.');
     }
     if (cmd === '/id') {
@@ -131,6 +131,12 @@ export function startTelegramBot() {
       const lines = cases.map(c => `${escapeHtml(c.icon)} <b>${escapeHtml(c.name)}</b> — ${Number(c.price).toLocaleString('ru-RU')} 🪙`);
       return send(chatId, `🎁 <b>АКТИВНЫЕ КЕЙСЫ (${cases.length})</b>\n\n${lines.join('\n')}`);
     }
+    if (cmd === '/top' || cmd === '/leaderboard') {
+      const leaders=await prisma.user.findMany({where:{role:'user'},select:{gameNick:true,xp:true},orderBy:{xp:'desc'},take:10});
+      if(!leaders.length)return send(chatId,'🏆 Пока нет участников рейтинга.');
+      const rows=leaders.map((u,i)=>String(i+1)+'. <b>'+escapeHtml(u.gameNick||'Игрок')+'</b> — '+Number(u.xp||0).toLocaleString('ru-RU')+' XP');
+      return send(chatId,'🏆 <b>NIGHTSHIFT • ТОП ПО ОПЫТУ</b>\\n\\n'+rows.join('\\n'));
+    }
     if (cmd === '/status') {
       if (!await adminOnly(chatId, telegramId)) return;
       await prisma.$queryRaw`SELECT 1`;
@@ -142,19 +148,19 @@ export function startTelegramBot() {
     if (cmd === '/stats') {
       if (!await adminOnly(chatId, telegramId)) return;
       const since = new Date(Date.now() - 24 * 60 * 60 * 1000);
-      const [users, activeCases, allOpenings, dayOpenings, dayUsers, promoRows] = await Promise.all([
+      const [users, activeCases, allOpenings, dayOpenings, dayUsers, promoRows, xpTotal, inventoryTotal, dailyClaims] = await Promise.all([
         prisma.user.count(),
         prisma.case.count({ where: { active: true } }),
         prisma.opening.count(),
         prisma.opening.count({ where: { createdAt: { gte: since } } }),
         prisma.user.count({ where: { createdAt: { gte: since } } }),
-        prisma.promoCode.findMany({ where: { active: true, OR: [{ expiresAt: null }, { expiresAt: { gt: new Date() } }] }, select: { uses: true, maxUses: true } })
+        prisma.promoCode.findMany({ where: { active: true, OR: [{ expiresAt: null }, { expiresAt: { gt: new Date() } }] }, select: { uses: true, maxUses: true } }),\n        prisma.user.aggregate({ _sum: { xp: true } }), prisma.inventoryItem.count(), prisma.dailyClaim.count({ where: { createdAt: { gte: since } } })
       ]);
       const activePromos = promoRows.filter(p => p.uses < p.maxUses).length;
       return send(chatId,
         '📊 <b>NIGHTSHIFT — СТАТИСТИКА</b>\n\n' +
         `👥 Пользователей всего: <b>${users}</b>\n🆕 Регистраций за 24 ч: <b>${dayUsers}</b>\n🎁 Активных кейсов: <b>${activeCases}</b>\n\n` +
-        `🎰 Открытий за 24 ч: <b>${dayOpenings}</b>\n📦 Открытий всего: <b>${allOpenings}</b>\n🎟 Активных промокодов: <b>${activePromos}</b>`
+        `🎰 Открытий за 24 ч: <b>${dayOpenings}</b>\n📦 Открытий всего: <b>${allOpenings}</b>\n🎟 Активных промокодов: <b>${activePromos}</b>\\nОпыт игроков: <b>${Number(xpTotal._sum.xp||0).toLocaleString('ru-RU')} XP</b>\\nПризов в инвентарях: <b>${inventoryTotal}</b>\\nЕжедневных бонусов за 24ч: <b>${dailyClaims}</b>\\nРейтинг: /top`
       );
     }
     if (cmd === '/recent') {

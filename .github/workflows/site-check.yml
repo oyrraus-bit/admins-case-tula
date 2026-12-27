@@ -60,7 +60,7 @@ jobs:
           node --input-type=module <<'NODE'
           import fs from 'node:fs';
           const html=fs.readFileSync('frontend/index.html','utf8');
-          const appSrc='./app.js?v=nightshift-case-batch-v4-20261227';
+          const appSrc='./app.js?v=nightshift-overdrive-v1-20261228';
           const include='<script src="'+appSrc+'"';
           if(html.split(include).length-1!==1) throw new Error('Expected exactly one app.js include');
           for(const id of ['caseSearch','caseSort','favoritesToggle','caseCollectionMeta']){
@@ -77,8 +77,13 @@ jobs:
           }
           const sw=fs.readFileSync('frontend/sw.js','utf8');
           if(!sw.includes(appSrc.slice(2))) throw new Error('Service worker shell does not cache the active app.js URL');
-          if(!sw.includes('nightshift-pwa-v16')) throw new Error('Service worker cache version was not bumped');
-          console.log('PWA manifest, icons, app bootstrap and cache: valid');
+          if(!sw.includes('nightshift-pwa-v17')) throw new Error('Service worker cache version was not bumped');
+          for(const id of ['progression','xpLevel','dailyClaimBtn','achievementList','inventoryList','cinematicBanner']) if(!html.includes('id="'+id+'"')) throw new Error('Missing OVERDRIVE UI: '+id);
+          const routes=fs.readFileSync('backend/src/routes/game.js','utf8');
+          for(const route of ["/profile/progression","/inventory","/daily/claim"]) if(!routes.includes(route)) throw new Error('Missing progression API route: '+route);
+          const schema=fs.readFileSync('backend/prisma/schema.prisma','utf8');
+          for(const model of ['DailyClaim','InventoryItem','UserAchievement']) if(!schema.includes('model '+model)) throw new Error('Missing Prisma model: '+model);
+          console.log('PWA, progression, inventory, daily rewards and cinematic UI: valid');
           NODE
 
       - name: Check public live feed privacy

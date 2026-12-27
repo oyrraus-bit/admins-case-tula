@@ -15,12 +15,18 @@ model User {
   position      String?
   role          String             @default("user")
   balance       Int                @default(0)
+  xp            Int                @default(0)
+  dailyStreak   Int                @default(0)
+  lastDailyClaimDay String?
   createdAt     DateTime           @default(now())
   updatedAt     DateTime           @updatedAt
   refreshTokens RefreshToken[]
   redemptions   PromoRedemption[]
   openings      Opening[]
   transactions  WalletTransaction[]
+  dailyClaims   DailyClaim[]
+  inventory     InventoryItem[]
+  achievements  UserAchievement[]
 }
 
 model RefreshToken {
@@ -107,4 +113,36 @@ model WalletTransaction {
   createdAt DateTime @default(now())
   user      User     @relation(fields: [userId], references: [id], onDelete: Restrict)
   @@index([userId, createdAt])
+}
+
+model DailyClaim {
+  id String @id @default(cuid())
+  userId String
+  day String @db.VarChar(10)
+  bonus Int
+  createdAt DateTime @default(now())
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@unique([userId, day])
+  @@index([day])
+}
+model InventoryItem {
+  id String @id @default(cuid())
+  userId String
+  openingId String @unique
+  rewardSnapshot Json
+  status String @default("available")
+  createdAt DateTime @default(now())
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@index([userId, status, createdAt])
+}
+model UserAchievement {
+  id String @id @default(cuid())
+  userId String
+  code String
+  title String
+  description String
+  awardedAt DateTime @default(now())
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@unique([userId, code])
+  @@index([userId, awardedAt])
 }
