@@ -8,7 +8,7 @@
   async function api(path,opts={}){try{return await raw(path,opts)}catch(e){if(e.status===401&&s.refresh&&!path.startsWith('/api/auth/')){try{const d=await raw('/api/auth/refresh',{method:'POST',body:JSON.stringify({refreshToken:s.refresh})},'');saveTokens(d);return await raw(path,opts)}catch(x){logoutLocal();throw x}}throw e}}
   function say(id,msg){$(id).textContent=msg}
   function toast(msg){const el=$('toast');el.textContent=msg;el.style.display='block';setTimeout(()=>el.style.display='none',2600)}
-  function updateUser(){ $('balance').textContent=s.user?Number(s.user.balance).toLocaleString('ru-RU')+' ₽':'Войдите';$('authOpen').textContent=s.user?(s.user.gameNick||'Аккаунт'):'Войти';$('adminLink').classList.toggle('hidden',s.user?.role!=='admin');if(s.user?.role==='admin')$('adminLink').href=API+'/admin.html';$('logout').classList.toggle('hidden',!s.user); }
+  function updateUser(){ $('balance').textContent=s.user?Number(s.user.balance).toLocaleString('ru-RU')+' ₽':'Войдите';$('authOpen').textContent=s.user?(s.user.gameNick||'Аккаунт'):'Войти';$('adminLink').classList.toggle('hidden',s.user?.role!=='admin');if(s.user?.role==='admin')$('adminLink').href='/admin.html';$('logout').classList.toggle('hidden',!s.user); }
   function logoutLocal(){saveTokens({});s.user=null;updateUser();history();}
   function mode(m){s.mode=m;document.querySelectorAll('[data-mode]').forEach(b=>b.classList.toggle('active',b.dataset.mode===m));$('nick').classList.toggle('hidden',m!=='register');$('nick').required=m==='register';$('authTitle').textContent=m==='register'?'Регистрация':'Вход в аккаунт';$('authSubmit').textContent=m==='register'?'СОЗДАТЬ АККАУНТ':'ВОЙТИ';say('authMessage','');}
   function show(id){$(id).classList.add('show')}
