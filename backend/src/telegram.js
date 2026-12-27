@@ -28,7 +28,7 @@ export function startTelegramBot() {
   const send = (chatId, text, extra = {}) => call('sendMessage', {
     chat_id: chatId, text, parse_mode: 'HTML', disable_web_page_preview: true, ...extra
   });
-  const defaultWelcome = '🌙 <b>NIGHTSHIFT CASE ARENA</b>\\n\\nБот проекта подключён. Получай статистику и следи за активностью прямо здесь.';
+  const defaultWelcome = '🌙 <b>NIGHTSHIFT CASE ARENA</b>\n\nБот проекта подключён. Получай статистику и следи за активностью прямо здесь.';
   async function getWelcomeSettings() {
     const rows = await prisma.$queryRaw`SELECT key, value FROM bot_settings WHERE key IN ('welcome_text', 'welcome_button_text', 'welcome_button_url')`;
     return Object.fromEntries(rows.map(row => [row.key, row.value]));
@@ -36,12 +36,12 @@ export function startTelegramBot() {
   async function sendWelcome(chatId) {
     const settings = await getWelcomeSettings();
     const text = settings.welcome_text
-      ? '🌙 <b>NIGHTSHIFT CASE ARENA</b>\\n\\n' + escapeHtml(settings.welcome_text)
+      ? '🌙 <b>NIGHTSHIFT CASE ARENA</b>\n\n' + escapeHtml(settings.welcome_text)
       : defaultWelcome;
     const reply_markup = settings.welcome_button_text && settings.welcome_button_url
       ? { inline_keyboard: [[{ text: settings.welcome_button_text, url: settings.welcome_button_url }]] }
       : undefined;
-    return send(chatId, text + '\\n\\n/help — все команды\\n/id — ваш Telegram ID\\n/cases — доступные кейсы', reply_markup ? { reply_markup } : {});
+    return send(chatId, text + '\n\n/help — все команды\n/id — ваш Telegram ID\n/cases — доступные кейсы', reply_markup ? { reply_markup } : {});
   }
   const adminOnly = async (chatId, telegramId) => {
     if (isAdmin(telegramId)) return true;
@@ -75,8 +75,8 @@ export function startTelegramBot() {
           return send(chatId, '✅ Нижняя кнопка отключена.');
         }
         const [label, url] = value.split('|').map(x => x.trim());
-        if (!label || !url || label.length > 64 || !/^https:\\/\\//i.test(url)) {
-          return send(chatId, 'Формат: <code>/welcome button Текст кнопки | https://example.com</code>\\nОтключить: <code>/welcome button off</code>');
+        if (!label || !url || label.length > 64 || !/^https:\/\//i.test(url)) {
+          return send(chatId, 'Формат: <code>/welcome button Текст кнопки | https://example.com</code>\nОтключить: <code>/welcome button off</code>');
         }
         await prisma.$transaction([
           prisma.$executeRaw`INSERT INTO bot_settings (key, value) VALUES ('welcome_button_text', ${label}) ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value`,
@@ -85,18 +85,18 @@ export function startTelegramBot() {
         return send(chatId, '✅ Нижняя кнопка сохранена. Проверь: /start');
       }
       const buttonInfo = settings.welcome_button_text && settings.welcome_button_url
-        ? `\\nКнопка: <b>${escapeHtml(settings.welcome_button_text)}</b> → ${escapeHtml(settings.welcome_button_url)}`
-        : '\\nКнопка: не настроена';
-      return send(chatId, '⚙️ <b>НАСТРОЙКА ПРИВЕТСТВИЯ</b>\\n\\n' +
-        `Текст: ${settings.welcome_text ? escapeHtml(settings.welcome_text) : 'стандартный'}${buttonInfo}\\n\\n` +
-        '<code>/welcome text Ваш текст</code> — изменить приветствие\\n' +
-        '<code>/welcome button Играть | https://site.example</code> — добавить нижнюю кнопку\\n' +
-        '<code>/welcome button off</code> — убрать кнопку\\n' +
+        ? `\nКнопка: <b>${escapeHtml(settings.welcome_button_text)}</b> → ${escapeHtml(settings.welcome_button_url)}`
+        : '\nКнопка: не настроена';
+      return send(chatId, '⚙️ <b>НАСТРОЙКА ПРИВЕТСТВИЯ</b>\n\n' +
+        `Текст: ${settings.welcome_text ? escapeHtml(settings.welcome_text) : 'стандартный'}${buttonInfo}\n\n` +
+        '<code>/welcome text Ваш текст</code> — изменить приветствие\n' +
+        '<code>/welcome button Играть | https://site.example</code> — добавить нижнюю кнопку\n' +
+        '<code>/welcome button off</code> — убрать кнопку\n' +
         '/start — посмотреть результат');
     }
     if (cmd === '/help') {
       return send(chatId,
-        '📡 <b>КОМАНДЫ NIGHTSHIFT</b>\n\n/start — запуск бота\n/help — помощь\n/id — ваш Telegram ID\n/cases — список активных кейсов\n\n<b>АДМИНИСТРАТОРУ</b>\n/status — состояние сервера и БД\n/stats — расширенная статистика за 24 часа\n/recent — последние 5 открытий\n/promos — активные промокоды\n/users — список зарегистрированных игроков\n/users 2 — следующая страница\\n/welcome — настройка приветствия и кнопки');
+        '📡 <b>КОМАНДЫ NIGHTSHIFT</b>\n\n/start — запуск бота\n/help — помощь\n/id — ваш Telegram ID\n/cases — список активных кейсов\n\n<b>АДМИНИСТРАТОРУ</b>\n/status — состояние сервера и БД\n/stats — расширенная статистика за 24 часа\n/recent — последние 5 открытий\n/promos — активные промокоды\n/users — список зарегистрированных игроков\n/users 2 — следующая страница\n/welcome — настройка приветствия и кнопки');
     }
     if (cmd === '/id') {
       return send(chatId, `Ваш Telegram ID: <code>${escapeHtml(telegramId)}</code>\nДля назначения администратором передайте этот ID владельцу проекта.`);
