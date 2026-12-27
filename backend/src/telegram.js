@@ -3,6 +3,7 @@ import { prisma } from './db.js';
 const API = 'https://api.telegram.org';
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
 const escapeHtml = value => String(value ?? '').replace(/[&<>"]/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]));
+const isAdmin = id => admins.has(String(id || ''));
 
 export function startTelegramBot() {
   const token = process.env.TELEGRAM_BOT_TOKEN;
@@ -27,6 +28,11 @@ export function startTelegramBot() {
   const send = (chatId, text) => call('sendMessage', {
     chat_id: chatId, text, parse_mode: 'HTML', disable_web_page_preview: true
   });
+  const adminOnly = async (chatId, telegramId) => {
+    if (isAdmin(telegramId)) return true;
+    await send(chatId, '⛔ Эта команда доступна только администраторам.');
+    return false;
+  };
 
   async function handle(message) {
     if (!message?.text || !message.chat?.id) return;
@@ -37,26 +43,82 @@ export function startTelegramBot() {
 
     if (cmd === '/start') {
       return send(chatId,
-        '🌙 <b>NIGHTSHIFT CASE ARENA</b>\n\nБот проекта успешно запущен. Здесь будут доступны уведомления и полезные команды.\n\n/help — список команд\n/id — ваш Telegram ID');
+        '🌙 <b>NIGHTSHIFT CASE ARENA</b>\n\nБот проекта подключён. Получай статистику и следи за активностью прямо здесь.\n\n/help — все команды\n/id — ваш Telegram ID\n/cases — доступные кейсы');
     }
     if (cmd === '/help') {
       return send(chatId,
-        '📡 <b>Команды NIGHTSHIFT</b>\n/start — запуск бота\n/help — помощь\n/id — ваш Telegram ID\n/cases — количество активных кейсов\n/status — состояние сервера (только администраторам)');
+        '📡 <b>КОМАНДЫ NIGHTSHIFT</b>\n\n/start — запуск бота\n/help — помощь\n/id — ваш Telegram ID\n/cases — список активных кейсов\n\n<b>АДМИНИСТРАТОРУ</b>\n/status — состояние сервера и БД\n/stats — расширенная статистика за 24 часа\n/recent — последние 5 открытий\n/promos — активные промокоды');
     }
     if (cmd === '/id') {
       return send(chatId, `Ваш Telegram ID: <code>${escapeHtml(telegramId)}</code>\nДля назначения администратором передайте этот ID владельцу проекта.`);
     }
     if (cmd === '/cases') {
-      const count = await prisma.case.count({ where: { active: true } });
-      return send(chatId, `🎁 Сейчас доступно активных кейсов: <b>${count}</b>`);
+      const cases = await prisma.case.findMany({
+        where: { active: true }, select: { name: true, icon: true, price: true },
+        orderBy: { createdAt: 'asc' }, take: 30
+      });
+      if (!cases.length) return send(chatId, '🎁 Сейчас нет активных кейсов.');
+      const lines = cases.map(c => `${escapeHtml(c.icon)} <b>${escapeHtml(c.name)}</b> — ${Number(c.price).toLocaleString('ru-RU')} 🪙`);
+      return send(chatId, `🎁 <b>АКТИВНЫЕ КЕЙСЫ (${cases.length})</b>\n\n${lines.join('\n')}`);
     }
     if (cmd === '/status') {
-      if (!admins.has(telegramId)) return send(chatId, '⛔ Эта команда доступна только администраторам.');
+      if (!await adminOnly(chatId, telegramId)) return;
       await prisma.$queryRaw`SELECT 1`;
       const [users, cases, openings] = await Promise.all([
         prisma.user.count(), prisma.case.count({ where: { active: true } }), prisma.opening.count()
       ]);
-      return send(chatId, `🟢 <b>Сервер работает</b>\nБаза данных: подключена\nПользователей: <b>${users}</b>\nАктивных кейсов: <b>${cases}</b>\nВсего открытий: <b>${openings}</b>`);
+      return send(chatId, `🟢 <b>СЕРВЕР РАБОТАЕТ</b>\nБаза данных: подключена\nПользователей: <b>${users}</b>\nАктивных кейсов: <b>${cases}</b>\nВсего открытий: <b>${openings}</b>`);
+    }
+    if (cmd === '/stats') {
+      if (!await adminOnly(chatId, telegramId)) return;
+      const since = new Date(Date.now() - 24 * 60 * 60 * 1000);
+      const [users, activeCases, allOpenings, dayOpenings, dayUsers, activePromos] = await Promise.all([
+        prisma.user.count(),
+        prisma.case.count({ where: { active: true } }),
+        prisma.opening.count(),
+        prisma.opening.count({ where: { createdAt: { gte: since } } }),
+        prisma.user.count({ where: { createdAt: { gte: since } } }),
+        prisma.promoCode.count({ where: { active: true, uses: { lt: 1000000000 }, OR: [{ expiresAt: null }, { expiresAt: { gt: new Date() } }] } })
+      ]);
+      return send(chatId,
+        '📊 <b>NIGHTSHIFT — СТАТИСТИКА</b>\n\n' +
+        `👥 Пользователей всего: <b>${users}</b>\n🆕 Регистраций за 24 ч: <b>${dayUsers}</b>\n🎁 Активных кейсов: <b>${activeCases}</b>\n\n' +
+        `🎰 Открытий за 24 ч: <b>${dayOpenings}</b>\n📦 Открытий всего: <b>${allOpenings}</b>\n🎟 Активных промокодов: <b>${activePromos}</b>`
+      );
+    }
+    if (cmd === '/recent') {
+      if (!await adminOnly(chatId, telegramId)) return;
+      const rows = await prisma.opening.findMany({
+        take: 5, orderBy: { createdAt: 'desc' },
+        select: {
+          createdAt: true, rewardSnapshot: true,
+          user: { select: { gameNick: true } },
+          case: { select: { name: true } }
+        }
+      });
+      if (!rows.length) return send(chatId, '📭 Открытий пока нет.');
+      const lines = rows.map((row, i) => {
+        const reward = row.rewardSnapshot || {};
+        const nick = row.user?.gameNick || 'Игрок';
+        const date = new Date(row.createdAt).toLocaleString('ru-RU', { timeZone: 'Europe/Warsaw', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+        return `${i + 1}. ${escapeHtml(nick)} — ${escapeHtml(row.case.name)}\n   ${escapeHtml(reward.icon || '🎁')} ${escapeHtml(reward.name || 'Приз')} · <i>${date}</i>`;
+      });
+      return send(chatId, `🕘 <b>ПОСЛЕДНИЕ 5 ОТКРЫТИЙ</b>\n\n${lines.join('\n\n')}`);
+    }
+    if (cmd === '/promos') {
+      if (!await adminOnly(chatId, telegramId)) return;
+      const now = new Date();
+      const promos = await prisma.promoCode.findMany({
+        where: { active: true, uses: { lt: 1000000000 }, OR: [{ expiresAt: null }, { expiresAt: { gt: now } }] },
+        include: { case: { select: { name: true } } },
+        orderBy: { createdAt: 'desc' }, take: 20
+      });
+      if (!promos.length) return send(chatId, '🎟 Активных промокодов нет.');
+      const lines = promos.map(p => {
+        const expiry = p.expiresAt ? new Date(p.expiresAt).toLocaleDateString('ru-RU', { timeZone: 'Europe/Warsaw' }) : 'без срока';
+        return `<code>${escapeHtml(p.code)}</code> — ${p.uses}/${p.maxUses}\n   ${escapeHtml(p.case.name)} · до ${expiry}`;
+      });
+      return send(chatId, `🎟 <b>АКТИВНЫЕ ПРОМОКОДЫ (${promos.length})</b>\n\n${lines.join('\n\n')}`);
     }
     if (cmd.startsWith('/')) return send(chatId, 'Неизвестная команда. Отправьте /help.');
   }
