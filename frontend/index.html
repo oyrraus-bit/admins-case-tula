@@ -272,6 +272,31 @@ body.result-lose #promoModal .box{border-color:#ed435a99;box-shadow:0 30px 100px
 body.bomb-flash{animation:bombFlash .65s ease}
 @media(prefers-reduced-motion:reduce){.fx-spark,.fx-shard{display:none!important}#reel.win,#reel.lose,#result.win-result,#result.lose-result{animation:none!important}}
 
+
+/* LIVE FEED — PREMIUM DROP TICKER */
+.live-ticker{position:relative;height:58px;gap:0;border-bottom:1px solid #d9b98025;background:linear-gradient(90deg,#0b1019 0%,#151b27 48%,#0b1019 100%);box-shadow:0 10px 28px #0003;isolation:isolate}
+.live-ticker:after{content:"";position:absolute;inset:0;pointer-events:none;z-index:2;background:linear-gradient(90deg,#0b1019 0%,transparent 7%,transparent 93%,#0b1019 100%)}
+.live-label{height:100%;display:flex;align-items:center;gap:8px;padding:0 20px;border-right:1px solid #ffffff12;background:linear-gradient(90deg,#171e2b,#111722);font-size:9px;letter-spacing:1.8px;color:#f5dfb7;white-space:nowrap}
+.live-label:after{content:"АКТИВНО";font-size:7px;letter-spacing:.8px;color:#8de2b5;border:1px solid #8de2b544;border-radius:20px;padding:3px 6px}
+.live-dot{width:7px;height:7px;margin:0;border-radius:50%;background:#76e3a8;box-shadow:0 0 0 4px #76e3a81a,0 0 13px #76e3a8;animation:livePulse 1.5s ease-in-out infinite}
+.live-track{height:100%;flex:1;min-width:0;display:flex;align-items:center;gap:13px;padding:0 18px;animation:liveMarquee 42s linear infinite;will-change:transform}
+.live-ticker:hover .live-track{animation-play-state:paused}
+.live-item{position:relative;display:inline-flex;align-items:center;gap:9px;min-height:40px;padding:5px 11px 5px 7px;border:1px solid #ffffff12;border-radius:12px;background:linear-gradient(145deg,#202a39cc,#111824dd);color:#aeb9ca;font-size:9px;box-shadow:0 5px 15px #0003;transition:border-color .2s,transform .2s,background .2s}
+.live-item:hover{transform:translateY(-2px);border-color:#e9c98f66;background:#202a39}
+.live-item>b{color:#f1d8a8;font-size:10px;letter-spacing:.2px}
+.live-item .live-action{display:grid;gap:2px;line-height:1.1}
+.live-item .live-action small{font-size:7px;letter-spacing:1px;color:#77869b;text-transform:uppercase}
+.live-item .live-case{color:#dbe2ec;font-size:9px}
+.live-prize-icon{width:34px;height:34px;flex:0 0 34px;border-radius:10px;font-size:20px;border:1px solid #e9c98f55;background:radial-gradient(circle at 30% 20%,#e9c98f35,#ffffff06 70%);box-shadow:inset 0 1px #ffffff18,0 4px 14px #0005}
+.live-prize-icon.rarity-rare{border-color:#72c9ff99;background:linear-gradient(145deg,#24729b55,#121d2b);box-shadow:0 0 16px #42a5f533}
+.live-prize-icon.rarity-epic{border-color:#c28cff99;background:linear-gradient(145deg,#693b9855,#1c1629);box-shadow:0 0 18px #a35bff44}
+.live-prize-icon.rarity-legendary{border-color:#f4d28bcc;background:linear-gradient(145deg,#8b672e77,#251d16);box-shadow:0 0 20px #f4d28b55}
+.live-item-new{animation:liveArrival .65s cubic-bezier(.16,1,.3,1) both}
+.live-separator{color:#b7955d;font-size:10px;opacity:.5;padding:0 1px}
+@keyframes liveArrival{from{opacity:0;transform:translateY(9px) scale(.96);filter:blur(3px)}to{opacity:1;transform:translateY(0) scale(1);filter:blur(0)}}
+@media(max-width:720px){.live-ticker{height:52px}.live-label{padding:0 10px;font-size:8px;letter-spacing:1px;gap:6px}.live-label:after{display:none}.live-track{gap:9px;padding:0 10px}.live-item{gap:7px;padding:4px 8px 4px 5px}.live-prize-icon{width:30px;height:30px;flex-basis:30px;font-size:18px}}
+@media(prefers-reduced-motion:reduce){.live-track{animation:none}.live-dot{animation:none}.live-item-new{animation:none}}
+
 </style>
 </head>
 <body>
