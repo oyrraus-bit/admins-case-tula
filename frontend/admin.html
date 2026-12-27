@@ -108,6 +108,16 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offse
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 
 
+/* WALLET AUDIT TRAIL */
+.history-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:24px;padding-top:20px;border-top:1px solid #ffffff18}
+.history-head h2{font-size:14px;margin:0}.history-head h2:after{display:none}
+.history-head .btn{font-size:9px;padding:9px 11px}
+.history-list{margin-top:12px;display:grid;gap:8px}
+.history-item{padding:12px;border:1px solid #ffffff14;border-radius:12px;background:#090f18}
+.history-item-top{display:flex;justify-content:space-between;gap:10px;align-items:center}
+.history-item strong{font-size:12px;color:#f0d7a4}.history-item small{font-size:10px;color:#8996a9;line-height:1.6}
+.history-empty{font-size:11px;color:#9ba8ba}
+@media(max-width:420px){.history-head{align-items:stretch;flex-direction:column}.history-head .btn{width:100%}}
 /* NIGHTSHIFT OPERATIONS — matching arena identity */
 :root{--gold:#f0d7a4;--red:#ff4966}
 body{background:radial-gradient(ellipse at 15% 0%,#263d5a55,transparent 38%),radial-gradient(ellipse at 100% 25%,#7d18331f,transparent 36%),#070a11}
@@ -124,5 +134,5 @@ header h1{letter-spacing:2px}header:after{content:"NIGHTSHIFT / OPERATIONS"}
 <section class="panel" id="loginPanel"><h2>Вход администратора</h2><form id="loginForm"><input class="field" id="email" type="email" placeholder="Email администратора" required><input class="field" id="password" type="password" placeholder="Пароль" required><button class="btn" type="submit">Войти</button></form><div class="msg" id="loginMsg"></div></section>
 <div id="adminApp" class="hidden">
 <section class="panel"><div class="row" style="justify-content:space-between"><div><h2>Игроки арены</h2><div class="muted">Поиск аккаунта и управление персональным балансом.</div></div><button class="btn secondary" id="logout">Выйти</button></div><div class="row"><input class="field" id="search" placeholder="Поиск по Nick_Name или email"><button class="btn" id="searchBtn">Найти</button></div><div class="msg" id="usersMsg"></div><div id="users"></div></section>
-<section class="panel"><h2>Настройка баланса</h2><div id="selected" class="muted">Выбери пользователя из списка.</div><form id="balanceForm" class="hidden"><label class="muted" for="newBalance">Новый баланс (₽)</label><input class="field" id="newBalance" type="number" min="0" max="1000000000" step="1" required><label class="muted" for="note">Причина изменения (обязательно)</label><input class="field" id="note" minlength="3" maxlength="200" placeholder="Например: начисление администратором" required><button class="btn" type="submit">Сохранить баланс</button></form><div class="msg" id="balanceMsg"></div></section>
+<section class="panel"><h2>Настройка баланса</h2><div id="selected" class="muted">Выбери пользователя из списка.</div><form id="balanceForm" class="hidden"><label class="muted" for="newBalance">Новый баланс (₽)</label><input class="field" id="newBalance" type="number" min="0" max="1000000000" step="1" required><label class="muted" for="note">Причина изменения (обязательно)</label><input class="field" id="note" minlength="3" maxlength="200" placeholder="Например: начисление администратором" required><button class="btn" type="submit">Сохранить баланс</button></form><div class="msg" id="balanceMsg"></div><div class="history-head"><h2>История операций</h2><button class="btn secondary" id="historyBtn" type="button" disabled>Загрузить историю</button></div><div id="history" class="history-list"><div class="muted">Выбери пользователя, чтобы посмотреть его операции.</div></div></section>
 </div></main><script src="./admin.js?v=nightshift-ops-20261227" defer></script></body></html>
