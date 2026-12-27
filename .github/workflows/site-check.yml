@@ -28,7 +28,7 @@ jobs:
 
       - name: Check Netlify site
         run: |
-          curl --fail --silent --show-error --retry 5 --retry-delay 5 --retry-connrefused https://stellular-daifuku-29b360.netlify.app/ | grep -q 'ADMINS CASE TULA'
+          curl --fail --silent --show-error --retry 5 --retry-delay 5 --retry-connrefused https://stellular-daifuku-29b360.netlify.app/ | grep -q 'LIMITED DROP'
 
       - name: Check backend health
         run: |
