@@ -25,10 +25,85 @@
   document.querySelectorAll('[data-filter]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-filter]').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.case-card').forEach(c=>c.classList.toggle('hidden',b.dataset.filter!=='all'&&c.dataset.category!==b.dataset.filter))});
   function choose(i){if(!s.user){mode('login');show('authModal');toast('Войди или зарегистрируй аккаунт');return}s.selected=s.cases[i];s.code='';$('promoTitle').textContent=s.selected.name;$('promoCode').value='';say('promoMessage','Стоимость открытия: '+Number(s.selected.price||0).toLocaleString('ru-RU')+' ₽');say('result','');$('checkPromo').classList.remove('hidden');$('openCase').classList.remove('hidden');$('openCase').textContent='ОТКРЫТЬ ЗА '+Number(s.selected.price||0).toLocaleString('ru-RU')+' ₽';$('reel').classList.add('hidden');show('promoModal')}
   $('checkPromo').onclick=async()=>{const code=$('promoCode').value.trim().toUpperCase();if(!code){say('promoMessage','Введи промокод');return}$('checkPromo').disabled=true;say('promoMessage','Проверяем промокод…');try{await api('/api/promos/validate',{method:'POST',body:JSON.stringify({code,caseId:s.selected.id})});s.code=code;say('promoMessage','Промокод принят сервером');$('checkPromo').classList.add('hidden');$('openCase').classList.remove('hidden')}catch(e){say('promoMessage',e.message)}finally{$('checkPromo').disabled=false}};
-  function burstFx(kind){const layer=$('fxLayer');if(!layer)return;const win=kind==='win',palette=win?['#ffe8b5','#e9c98f','#fff7df','#f3d49a']:['#ff435d','#c51f3b','#ff9aa5','#7c172b'];const count=win?46:34;for(let i=0;i<count;i++){const el=document.createElement('i');el.className=win?'fx-spark':'fx-shard';el.style.setProperty('--x',(win?50:50)+(Math.random()-.5)*12+'vw');el.style.setProperty('--y',(win?43:43)+(Math.random()-.5)*10+'vh');el.style.setProperty('--size',(win?2+Math.random()*5:4+Math.random()*7)+'px');el.style.setProperty('--tone',palette[i%palette.length]);el.style.setProperty('--dx',((Math.random()-.5)*(win?560:430))+'px');el.style.setProperty('--dy',((Math.random()-.65)*(win?500:420))+'px');el.style.setProperty('--life',(win?'.75':' .55').trim()+(Math.random()*.65)+'s');el.style.setProperty('--spin',((Math.random()-.5)*900)+'deg');layer.append(el);setTimeout(()=>el.remove(),1700)}if(win){const confetti=['#ffd17a','#f04b61','#8de2b5','#e7efff','#b99cff'];for(let i=0;i<72;i++){const piece=document.createElement('i');piece.className='confetti-piece';piece.style.left=(Math.random()*100)+'%';piece.style.setProperty('--piece',confetti[i%confetti.length]);piece.style.setProperty('--drift',((Math.random()-.5)*330)+'px');piece.style.setProperty('--duration',(2.1+Math.random()*1.8)+'s');piece.style.animationDelay=(Math.random()*.25)+'s';layer.append(piece);setTimeout(()=>piece.remove(),4400)}}}
+  function burstFx(kind){const layer=$('fxLayer');if(!layer)return;const win=kind==='win',palette=win?['#ffe8b5','#e9c98f','#fff7df','#f3d49a']:['#ff435d','#c51f3b','#ff9aa5','#7c172b'];const count=win?(matchMedia('(max-width: 600px)').matches?18:30):(matchMedia('(max-width: 600px)').matches?14:22);for(let i=0;i<count;i++){const el=document.createElement('i');el.className=win?'fx-spark':'fx-shard';el.style.setProperty('--x',(win?50:50)+(Math.random()-.5)*12+'vw');el.style.setProperty('--y',(win?43:43)+(Math.random()-.5)*10+'vh');el.style.setProperty('--size',(win?2+Math.random()*5:4+Math.random()*7)+'px');el.style.setProperty('--tone',palette[i%palette.length]);el.style.setProperty('--dx',((Math.random()-.5)*(win?560:430))+'px');el.style.setProperty('--dy',((Math.random()-.65)*(win?500:420))+'px');el.style.setProperty('--life',(win?'.75':' .55').trim()+(Math.random()*.65)+'s');el.style.setProperty('--spin',((Math.random()-.5)*900)+'deg');layer.append(el);setTimeout(()=>el.remove(),1700)}if(win){const confetti=['#ffd17a','#f04b61','#8de2b5','#e7efff','#b99cff'];for(let i=0;i<(matchMedia('(max-width: 600px)').matches?18:32);i++){const piece=document.createElement('i');piece.className='confetti-piece';piece.style.left=(Math.random()*100)+'%';piece.style.setProperty('--piece',confetti[i%confetti.length]);piece.style.setProperty('--drift',((Math.random()-.5)*330)+'px');piece.style.setProperty('--duration',(2.1+Math.random()*1.8)+'s');piece.style.animationDelay=(Math.random()*.25)+'s';layer.append(piece);setTimeout(()=>piece.remove(),4400)}}}
 function celebrateWin(){document.body.classList.remove('result-lose');document.body.classList.add('result-win');burstFx('win');setTimeout(()=>document.body.classList.remove('result-win'),2600)}
 function celebrateBomb(){document.body.classList.remove('result-win');document.body.classList.add('result-lose');document.body.classList.remove('bomb-flash');void document.body.offsetWidth;document.body.classList.add('bomb-flash');burstFx('lose');setTimeout(()=>{document.body.classList.remove('bomb-flash','result-lose')},900)}
-  $('openCase').onclick=async()=>{if(s.busy||!s.selected)return;s.busy=true;$('openCase').disabled=true;unlockAudio();playSpinSound();const reel=$('reel');reel.classList.remove('hidden','win','lose','bomb-mode','rare-flash');reel.replaceChildren();say('result','Сервер определяет результат…');const loadingTrack=document.createElement('div');loadingTrack.className='reel-track reel-loading';const loadingFragment=document.createDocumentFragment();for(let i=0;i<12;i++){const tile=document.createElement('div');tile.className='reel-tile';tile.append(document.createTextNode(['🎁','✨','◆','🎲'][i%4]));const small=document.createElement('small');small.textContent='DROP';tile.append(small);loadingFragment.append(tile)}loadingTrack.append(loadingFragment);reel.append(loadingTrack);try{const request=api('/api/cases/'+encodeURIComponent(s.selected.id)+'/open',{method:'POST',body:JSON.stringify(s.code?{code:s.code}:{})});const d=await request;const reward=d.reward||{};const options=Array.isArray(s.selected.rewards)&&s.selected.rewards.length?s.selected.rewards:[reward];const track=document.createElement('div');track.className='reel-track reel-final';const fragment=document.createDocumentFragment();for(let i=0;i<20;i++){const item=options[(i*5+2)%options.length]||reward;const tile=document.createElement('div');tile.className='reel-tile'+(['rare','epic','legendary'].includes(item.rarity)?' rarity-'+item.rarity:'');tile.append(document.createTextNode(item.icon||'🎁'));const small=document.createElement('small');small.textContent=item.name||'Награда';tile.append(small);fragment.append(tile)}const winner=document.createElement('div');winner.className='reel-tile'+(['rare','epic','legendary'].includes(reward.rarity)?' rarity-'+reward.rarity:'');winner.append(document.createTextNode(reward.icon||'🎁'));const winnerName=document.createElement('small');winnerName.textContent=reward.name||'Награда';winner.append(winnerName);fragment.append(winner);track.append(fragment);loadingTrack.replaceWith(track);track.style.transition='none';track.style.transform='translate3d(0,-50%,0)';track.getBoundingClientRect();const offset=reel.clientWidth/2-(winner.offsetLeft+winner.offsetWidth/2);requestAnimationFrame(()=>{track.style.transition='transform 3.8s cubic-bezier(.08,.72,.12,1)';track.style.transform='translate3d('+offset+'px,-50%,0)'});await new Promise(resolve=>setTimeout(resolve,3900));const lossText=[reward.name,reward.type,reward.kind,reward.slug,reward.icon].filter(Boolean).join(' ').toLowerCase();const lost=reward.isLoss===true||reward.is_loss===true||reward.isBomb===true||reward.is_bomb===true||String(reward.rarity||'').toLowerCase()==='bomb'||['bomb','loss','mine'].includes(String(reward.type||reward.kind||'').toLowerCase())||/(бомб|bomb|мина|mine)/i.test(lossText);reel.classList.add(lost?'lose':'win');if(!lost&&['rare','epic','legendary'].includes(reward.rarity))reel.classList.add('rare-flash');if(lost){reel.classList.add('bomb-mode');celebrateBomb()}else celebrateWin();say('result',(lost?'💥 БОМБА • ПРОИГРЫШ: ':'✦ ПОБЕДА • НАГРАДА: ')+(reward.name||'Награда'));if(d.balance!==undefined&&s.user){s.user.balance=d.balance;updateUser()}if(lost)playBombSound();else playRewardSound(reward.rarity);$('result').classList.toggle('lose-result',lost);$('result').classList.toggle('win-result',!lost);s.code='';await history()}catch(e){say('result',e.message)}finally{s.busy=false;$('openCase').disabled=false}};
+  $('openCase').onclick=async()=>{
+    if(s.busy||!s.selected)return;
+    s.busy=true;
+    $('openCase').disabled=true;
+    unlockAudio();
+    playSpinSound();
+    const reel=$('reel');
+    reel.classList.remove('hidden','win','lose','bomb-mode','rare-flash');
+    reel.replaceChildren();
+    say('result','Сервер определяет результат…');
+    const loadingTrack=document.createElement('div');
+    loadingTrack.className='reel-track reel-loading';
+    const loadingFragment=document.createDocumentFragment();
+    for(let i=0;i<6;i++){
+      const tile=document.createElement('div');
+      tile.className='reel-tile';
+      tile.append(document.createTextNode(['🎁','✨','◆'][i%3]));
+      const small=document.createElement('small');
+      small.textContent='DROP';
+      tile.append(small);
+      loadingFragment.append(tile);
+    }
+    loadingTrack.append(loadingFragment);
+    reel.append(loadingTrack);
+    try{
+      const d=await api('/api/cases/'+encodeURIComponent(s.selected.id)+'/open',{method:'POST',body:JSON.stringify(s.code?{code:s.code}:{})});
+      const reward=d.reward||{};
+      const options=Array.isArray(s.selected.rewards)&&s.selected.rewards.length?s.selected.rewards:[reward];
+      const track=document.createElement('div');
+      track.className='reel-track reel-final';
+      const fragment=document.createDocumentFragment();
+      const fillerCount=13;
+      for(let i=0;i<fillerCount;i++){
+        const item=options[(i*5+2)%options.length]||reward;
+        const tile=document.createElement('div');
+        tile.className='reel-tile'+(['rare','epic','legendary'].includes(item.rarity)?' rarity-'+item.rarity:'');
+        tile.append(document.createTextNode(item.icon||'🎁'));
+        const small=document.createElement('small');
+        small.textContent=item.name||'Награда';
+        tile.append(small);
+        fragment.append(tile);
+      }
+      const winner=document.createElement('div');
+      winner.className='reel-tile'+(['rare','epic','legendary'].includes(reward.rarity)?' rarity-'+reward.rarity:'');
+      winner.append(document.createTextNode(reward.icon||'🎁'));
+      const winnerName=document.createElement('small');
+      winnerName.textContent=reward.name||'Награда';
+      winner.append(winnerName);
+      fragment.append(winner);
+      track.append(fragment);
+      loadingTrack.replaceWith(track);
+      track.style.transition='none';
+      track.style.transform='translate3d(0,-50%,0)';
+      const offset=reel.clientWidth/2-(winner.offsetLeft+winner.offsetWidth/2);
+      requestAnimationFrame(()=>{
+        requestAnimationFrame(()=>{
+          track.style.transition='transform 3.25s cubic-bezier(.12,.72,.12,1)';
+          track.style.transform='translate3d('+offset+'px,-50%,0)';
+        });
+      });
+      await new Promise(resolve=>setTimeout(resolve,3380));
+      const lossText=[reward.name,reward.type,reward.kind,reward.slug,reward.icon].filter(Boolean).join(' ').toLowerCase();
+      const lost=reward.isLoss===true||reward.is_loss===true||reward.isBomb===true||reward.is_bomb===true||String(reward.rarity||'').toLowerCase()==='bomb'||['bomb','loss','mine'].includes(String(reward.type||reward.kind||'').toLowerCase())||/(бомб|bomb|мина|mine)/i.test(lossText);
+      reel.classList.add(lost?'lose':'win');
+      if(!lost&&['rare','epic','legendary'].includes(reward.rarity))reel.classList.add('rare-flash');
+      if(lost){reel.classList.add('bomb-mode');celebrateBomb()}else celebrateWin();
+      say('result',(lost?'💥 БОМБА • ПРОИГРЫШ: ':'✦ ПОБЕДА • НАГРАДА: ')+(reward.name||'Награда'));
+      if(d.balance!==undefined&&s.user){s.user.balance=d.balance;updateUser()}
+      if(lost)playBombSound();else playRewardSound(reward.rarity);
+      $('result').classList.toggle('lose-result',lost);
+      $('result').classList.toggle('win-result',!lost);
+      s.code='';
+      await history();
+    }catch(e){say('result',e.message)}
+    finally{s.busy=false;$('openCase').disabled=false}
+  }
   async function history(){const host=$('journalList');host.replaceChildren();if(!s.user){const p=document.createElement('p');p.className='muted';p.textContent='Войди в аккаунт, чтобы видеть историю.';host.append(p);return}try{const d=await api('/api/history');if(!d.history?.length){const p=document.createElement('p');p.className='muted';p.textContent='История пока пуста.';host.append(p);return}d.history.forEach(x=>{const row=document.createElement('div');row.className='journal-entry';const r=x.rewardSnapshot||{};const icon=document.createElement('span');icon.className='j-icon';icon.textContent=r.icon||'🎁';const copy=document.createElement('div');copy.className='j-copy';const b=document.createElement('b');b.textContent=r.name||'Награда';const small=document.createElement('small');small.textContent=(x.case?.name||'Кейс')+' · '+new Date(x.createdAt).toLocaleString('ru-RU');copy.append(b,small);const status=document.createElement('span');status.className='j-status';status.textContent=r.isLoss?'BOMB':'DROP';row.append(icon,copy,status);host.append(row)})}catch(e){const p=document.createElement('p');p.className='muted';p.textContent='Не удалось загрузить историю: '+e.message;host.append(p)}}
   $('refreshHistory').onclick=history;
   async function restore(){if(s.refresh){try{const d=await raw('/api/auth/refresh',{method:'POST',body:JSON.stringify({refreshToken:s.refresh})},'');saveTokens(d);s.user=d.user}catch(_){logoutLocal()}}else if(s.access){try{s.user=(await raw('/api/auth/me')).user}catch(_){logoutLocal()}}updateUser();await cases();await history()}
