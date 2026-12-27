@@ -2,7 +2,7 @@
   const API = (document.querySelector('meta[name="api-base"]')?.content || '').trim().replace(/\/$/, '') || location.origin;
   const $ = id => document.getElementById(id);
   const s = { access: sessionStorage.getItem('act_access') || '', refresh: sessionStorage.getItem('act_refresh') || '', user: null, cases: [], selected: null, code: '', busy: false, mode: 'login' };
-  const themes = { 'ultimate-drop': ['ULTIMATE DROP','#73552e','#302014'], bomb99: ['99% BOMB • 1% JACKPOT','#8e2534','#260b12'] };
+  const themes = { 'ultimate-drop': ['APEX • LEGENDARY','#73552e','#302014'], bomb99: ['CHAOS • HIGH RISK','#8e2534','#260b12'] };
   const saveTokens = d => { s.access=d.accessToken||'';s.refresh=d.refreshToken||'';s.access?sessionStorage.setItem('act_access',s.access):sessionStorage.removeItem('act_access');s.refresh?sessionStorage.setItem('act_refresh',s.refresh):sessionStorage.removeItem('act_refresh'); };
   async function raw(path,opts={},token=s.access){const h={'Content-Type':'application/json',...(opts.headers||{})};if(token)h.Authorization='Bearer '+token;const r=await fetch(API+path,{...opts,headers:h});const d=await r.json().catch(()=>({}));if(!r.ok)throw Object.assign(new Error(d.error||'Ошибка запроса'),{status:r.status});return d;}
   async function api(path,opts={}){try{return await raw(path,opts)}catch(e){if(e.status===401&&s.refresh&&!path.startsWith('/api/auth/')){try{const d=await raw('/api/auth/refresh',{method:'POST',body:JSON.stringify({refreshToken:s.refresh})},'');saveTokens(d);return await raw(path,opts)}catch(x){logoutLocal();throw x}}throw e}}
