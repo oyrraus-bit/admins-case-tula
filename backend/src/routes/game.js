@@ -4,12 +4,22 @@ import { randomInt } from 'node:crypto';
 import { prisma } from '../db.js';
 import { auth } from '../security.js';
 const router = Router();
-router.get('/cases', async (_req,res) => {
+
+// Express 4 does not forward rejected async handlers to error middleware by itself.
+const asyncRoute = handler => (req,res,next) => Promise.resolve(handler(req,res,next)).catch(next);
+
+router.get('/cases', asyncRoute(async (_req,res) => {
   const cases=await prisma.case.findMany({where:{active:true},include:{rewards:{where:{active:true},select:{id:true,name:true,icon:true,weight:true,isLoss:true}}},orderBy:{createdAt:'asc'}});
   res.json({cases:cases.map(c=>({...c,rewards:c.rewards.map(r=>({...r,weight:undefined}))}))});
-});
-router.get('/live-drops',async(_req,res)=>{const rows=await prisma.opening.findMany({include:{user:{select:{gameNick:true}},case:{select:{name:true}}},orderBy:{createdAt:'desc'},take:25});res.json({drops:rows.map(x=>({id:x.id,nick:x.user.gameNick||'Игрок',caseName:x.case.name,reward:x.rewardSnapshot,createdAt:x.createdAt}))});});
-router.get('/history',auth,async(req,res)=>{const history=await prisma.opening.findMany({where:{userId:req.user.id},include:{case:{select:{name:true}}},orderBy:{createdAt:'desc'},take:50});res.json({history});});
+}));
+router.get('/live-drops',asyncRoute(async(_req,res)=>{
+  const rows=await prisma.opening.findMany({include:{user:{select:{gameNick:true}},case:{select:{name:true}}},orderBy:{createdAt:'desc'},take:25});
+  res.json({drops:rows.map(x=>({id:x.id,nick:x.user.gameNick||'Игрок',caseName:x.case.name,reward:x.rewardSnapshot,createdAt:x.createdAt}))});
+}));
+router.get('/history',auth,asyncRoute(async(req,res)=>{
+  const history=await prisma.opening.findMany({where:{userId:req.user.id},include:{case:{select:{name:true}}},orderBy:{createdAt:'desc'},take:50});
+  res.json({history});
+}));
 router.post('/promos/validate',auth,async(req,res,next)=>{try{
  const {code,caseId}=z.object({code:z.string().trim().min(3).max(32),caseId:z.string().min(1)}).parse(req.body);
  const promo=await prisma.promoCode.findUnique({where:{code:code.toUpperCase()},include:{case:true}});
