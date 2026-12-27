@@ -9,9 +9,10 @@ datasource db {
 
 model User {
   id            String             @id @default(cuid())
-  email         String             @unique
+  email         String?            @unique
   passwordHash  String
   gameNick      String?            @unique
+  position      String?
   role          String             @default("user")
   balance       Int                @default(0)
   createdAt     DateTime           @default(now())
