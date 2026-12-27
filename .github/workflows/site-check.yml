@@ -25,7 +25,12 @@ jobs:
           node --check frontend/admin.js
           node --check backend/src/routes/auth.js
           node --check backend/src/routes/game.js
+          node --check backend/src/routes/admin.js
+          node --check backend/src/security.js
+          node --check backend/src/db.js
           node --check backend/src/server.js
+          node --check backend/prisma/seed.js
+          node -e "JSON.parse(require('fs').readFileSync('frontend/manifest.webmanifest','utf8')); console.log('PWA manifest: valid')"
 
       - name: Check published Render frontend
         run: |
