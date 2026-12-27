@@ -35,13 +35,16 @@ export function startTelegramBot() {
     const rows = await prisma.$queryRaw`SELECT key, value FROM bot_settings WHERE key IN ('welcome_text', 'welcome_button_text', 'welcome_button_url')`;
     return Object.fromEntries(rows.map(row => [row.key, row.value]));
   }
-  async function sendWelcome(chatId) {
+  async function sendWelcome(chatId, isPrivate = true) {
     const settings = await getWelcomeSettings();
     const text = settings.welcome_text
       ? '🌙 <b>NIGHTSHIFT CASE ARENA</b>\n\n' + escapeHtml(settings.welcome_text)
       : defaultWelcome;
     const reply_markup = settings.welcome_button_text && settings.welcome_button_url
-      ? { inline_keyboard: [[{ text: settings.welcome_button_text, url: settings.welcome_button_url }]] }
+      ? { inline_keyboard: [[isPrivate
+          ? { text: settings.welcome_button_text, web_app: { url: settings.welcome_button_url } }
+          : { text: settings.welcome_button_text, url: settings.welcome_button_url }
+        ]] }
       : undefined;
     return send(chatId, text, reply_markup ? { reply_markup } : {});
   }
@@ -85,7 +88,7 @@ export function startTelegramBot() {
           }
         }
       }
-      return sendWelcome(chatId);
+      return sendWelcome(chatId, message.chat.type === 'private');
     }
     if (cmd === '/welcome') {
       if (!await adminOnly(chatId, telegramId)) return;
@@ -119,7 +122,7 @@ export function startTelegramBot() {
       return send(chatId, '⚙️ <b>НАСТРОЙКА ПРИВЕТСТВИЯ</b>\n\n' +
         `Текст: ${settings.welcome_text ? escapeHtml(settings.welcome_text) : 'стандартный'}${buttonInfo}\n\n` +
         '<code>/welcome text Ваш текст</code> — изменить приветствие\n' +
-        '<code>/welcome button Играть | https://site.example</code> — добавить нижнюю кнопку\n' +
+        '<code>/welcome button Играть | https://site.example</code> — добавить кнопку Mini App (личный чат)\n' +
         '<code>/welcome button off</code> — убрать кнопку\n' +
         '/start — посмотреть результат');
     }
