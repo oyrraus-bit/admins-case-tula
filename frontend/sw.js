@@ -1,4 +1,4 @@
-const CACHE='nightshift-pwa-v17';
+const CACHE='nightshift-pwa-v18';
 const SHELL=['./','./index.html','./admin.html','./manifest.webmanifest','./icon.svg','./icon-192.png','./app.js?v=nightshift-overdrive-v1-20261228','./admin.js?v=case-studio-v3-20261227'];
 self.addEventListener('install',event=>{event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(SHELL)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',event=>{event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(key=>key!==CACHE).map(key=>caches.delete(key)))).then(()=>self.clients.claim()))});
