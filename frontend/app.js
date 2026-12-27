@@ -52,5 +52,18 @@ function celebrateBomb(){document.body.classList.remove('result-win');document.b
     window.addEventListener('appinstalled',()=>{installButton.classList.remove('ready');toast('NIGHTSHIFT добавлен на главный экран')});
   }
   if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}))}
+  const mobileAccountButton=$('mobileAccountButton');
+  if(mobileAccountButton)mobileAccountButton.addEventListener('click',()=>{mode('login');show('authModal')});
+  const dockLinks=[...document.querySelectorAll('[data-dock]')];
+  dockLinks.forEach(link=>link.addEventListener('click',()=>{dockLinks.forEach(item=>item.classList.toggle('active',item===link))}));
+  if('IntersectionObserver' in window){
+    const dockObserver=new IntersectionObserver(entries=>{
+      const visible=entries.filter(entry=>entry.isIntersecting).sort((x,y)=>y.intersectionRatio-x.intersectionRatio)[0];
+      if(!visible)return;
+      const activeId=visible.target.id==='journalTitle'?'journalTitle':visible.target.id;
+      dockLinks.forEach(link=>link.classList.toggle('active',link.dataset.dock===activeId));
+    },{rootMargin:'-25% 0px -58% 0px',threshold:[0,.15,.4]});
+    ['cases','journalTitle','how'].forEach(id=>{const target=$(id);if(target)dockObserver.observe(target)});
+  }
   mode('login');updateUser();restore();
 })();
