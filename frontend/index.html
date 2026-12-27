@@ -31,6 +31,61 @@
 @media(max-width:600px){.progression-panel{padding:13px;margin:12px 0 24px}.progression-grid,.progression-lower{grid-template-columns:1fr;gap:9px}.progress-card{padding:13px}.level-pill{padding:8px 11px;font-size:10px}.achievement-list,.inventory-list{gap:6px}}
 @media(prefers-reduced-motion:reduce){#promoModal.cinematic-active .cinematic-banner{animation:none}}
 </style>
+
+<style id="nightshift-horizontal-overflow-fix-20261228">
+/* Horizontal overflow hardening — keep all page content inside the viewport. */
+html{width:100%;max-width:100%;overflow-x:clip}
+body{width:100%;max-width:100%;min-width:0;overflow-x:clip}
+*,*::before,*::after{box-sizing:border-box}
+.wrap,main,header,section,footer{min-width:0;max-width:100%}
+img,video,canvas,iframe,svg{max-width:100%}
+.hero>* , .section-head>* , .progression-panel>*,
+.progression-grid>*,.progression-lower>*,.case-card>*,
+.journal-entry>*{min-width:0}
+.hero,.cases,.progression-grid,.progression-lower,
+.case-tools,.prize-preview-grid,.batch-result-grid{min-width:0}
+.case-card,.progress-card,.journal,.drop-journal,.modal .box,
+.prize-preview-box,.prize-preview-card,.batch-result-card{min-width:0;max-width:100%}
+.case-card h3,.case-card p,.prizes,.progress-card,
+.j-copy,.prize-preview-copy,.batch-result-card b,
+.modal .box p,.modal .box h2{overflow-wrap:anywhere;word-break:normal}
+.right{min-width:0;max-width:100%;flex-wrap:wrap;justify-content:flex-end}
+.nav{min-width:0;max-width:100%}
+.live-ticker{min-width:0;max-width:100%;overflow:hidden}
+.live-track{min-width:0;max-width:100%;overflow:hidden}
+#caseGrid{min-width:0;max-width:100%}
+#reel{min-width:0;max-width:100%;overflow:hidden}
+.modal{min-width:0;max-width:100%;overflow-x:hidden}
+.modal .box{width:min(440px,100%);max-height:calc(100dvh - 32px);overflow-y:auto;overflow-x:hidden}
+.prize-preview-box{width:min(720px,100%);overflow-x:hidden}
+.prize-preview-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(max-width:720px){
+  .wrap{width:calc(100% - 24px)}
+  .nav{height:auto;min-height:65px;padding:9px 0;gap:8px;flex-wrap:wrap}
+  .nav>.brand{flex:1 1 130px;min-width:0}
+  .nav>.right{flex:1 1 100%;justify-content:flex-end;gap:6px}
+  .right>*{min-width:0;max-width:100%}
+  .balance{white-space:normal}
+  .hero{grid-template-columns:minmax(0,1fr);gap:12px}
+  .section-head{min-width:0}
+  .case-tools{grid-template-columns:minmax(0,1fr) auto}
+  .progression-grid,.progression-lower{grid-template-columns:minmax(0,1fr)}
+  .modal{padding:12px}
+  .modal .box{padding:19px 15px}
+  .prize-preview-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:380px){
+  .wrap{width:calc(100% - 20px)}
+  .nav>.right{justify-content:stretch}
+  .nav>.right>*{flex:1 1 auto}
+  .nav .balance{flex:0 1 auto}
+  .case-tools{grid-template-columns:minmax(0,1fr)}
+  .case-search,.case-sort-label,.case-favorites-toggle{grid-column:1;grid-row:auto}
+  .prize-preview-grid{grid-template-columns:minmax(0,1fr)}
+  .prize-preview-card{min-height:0}
+  .actions{flex-wrap:wrap}
+}
+</style>
 </head>
 <body>
 <header><div class="wrap nav"><a class="brand" href="#"><span class="brand-mark">B</span><span>ADMINS <span style="color:#f04a5e">CASE TULA</span></span></a><nav><a href="#cases">Кейсы</a><a href="#how">Как это работает</a><a href="#journalTitle">История</a></nav><div class="right"><button id="installApp" type="button" aria-label="Установить приложение">＋ УСТАНОВИТЬ</button><button class="sound-toggle" id="soundToggle" type="button" aria-pressed="true">🔊 ЗВУК ВКЛ</button><button class="presentation-toggle" id="presentationToggle" type="button">⛶ <span>Презентация</span></button><a class="admin hidden" id="adminLink" href="#">⚙ Управление</a><div class="balance">Баланс <b id="balance">Войдите</b></div><button class="auth-open" id="authOpen">Войти</button></div></div></header>
