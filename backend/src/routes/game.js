@@ -13,6 +13,15 @@ await prisma.$executeRawUnsafe(`CREATE TABLE IF NOT EXISTS daily_case_claims (
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   PRIMARY KEY (user_id, day)
 )`);
+await prisma.$executeRawUnsafe(`CREATE TABLE IF NOT EXISTS daily_case_cooldowns (
+  user_id TEXT PRIMARY KEY REFERENCES "User"(id) ON DELETE CASCADE,
+  claimed_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  reward_amount INTEGER NOT NULL
+)`);
+await prisma.$executeRawUnsafe(`INSERT INTO daily_case_cooldowns (user_id, claimed_at, reward_amount)
+  SELECT DISTINCT ON (user_id) user_id, created_at, reward_amount
+  FROM daily_case_claims ORDER BY user_id, created_at DESC
+  ON CONFLICT (user_id) DO NOTHING`);
 const DAILY_CASE_REWARDS = [
  {amount:100000,weight:28,rarity:'common'},{amount:150000,weight:22,rarity:'common'},
  {amount:200000,weight:18,rarity:'common'},{amount:250000,weight:12,rarity:'rare'},
@@ -80,17 +89,29 @@ router.get('/cases', asyncRoute(async (_req,res) => {
   const cases=await prisma.case.findMany({where:{active:true},include:{rewards:{where:{active:true},select:{id:true,name:true,icon:true,weight:true,isLoss:true}}},orderBy:{createdAt:'asc'}});
   res.json({cases:[...cases.map(c=>{const total=c.rewards.reduce((sum,r)=>sum+r.weight,0);return {...c,rewards:c.rewards.map(r=>({...r,weight:undefined,rarity:total>0?rewardRarity(r.weight,total,r.isLoss):'common'}))}}),{id:'daily-jackpot',slug:'daily-jackpot',name:'DAILY JACKPOT',description:'Бесплатный шанс каждый день. Забери от 100 000 до 1 000 000 ₽ на баланс.',category:'daily',icon:'💰',price:0,daily:true,rewards:dailyCaseRewardCards}]});
 }));
+router.get('/daily-case/status',auth,asyncRoute(async(req,res)=>{
+ const rows=await prisma.$queryRaw`SELECT claimed_at + INTERVAL '24 hours' AS next_available_at
+  FROM daily_case_cooldowns WHERE user_id=${req.user.id} AND claimed_at > NOW()-INTERVAL '24 hours' LIMIT 1`;
+ const nextAvailableAt=rows[0]?.next_available_at||null;
+ res.json({available:!nextAvailableAt,nextAvailableAt:nextAvailableAt?new Date(nextAvailableAt).toISOString():null});
+}));
 router.post('/daily-case/open',auth,asyncRoute(async(req,res)=>{
- const today=new Date().toISOString().slice(0,10);
  const total=DAILY_CASE_REWARDS.reduce((sum,item)=>sum+item.weight,0);
  let roll=randomInt(total),picked=DAILY_CASE_REWARDS[DAILY_CASE_REWARDS.length-1];
  for(const item of DAILY_CASE_REWARDS){if(roll<item.weight){picked=item;break}roll-=item.weight}
  const result=await serializable(async tx=>{
-  const claimed=await tx.$queryRaw`INSERT INTO daily_case_claims (user_id,day,reward_amount) VALUES (${req.user.id},${today},${picked.amount}) ON CONFLICT (user_id,day) DO NOTHING RETURNING reward_amount`;
-  if(!claimed.length)throw Object.assign(new Error('Ежедневный кейс уже забран. Возвращайся завтра!'),{status:409});
+  const claimed=await tx.$queryRaw`INSERT INTO daily_case_cooldowns (user_id,claimed_at,reward_amount)
+   VALUES (${req.user.id},NOW(),${picked.amount})
+   ON CONFLICT (user_id) DO UPDATE SET claimed_at=NOW(),reward_amount=EXCLUDED.reward_amount
+   WHERE daily_case_cooldowns.claimed_at <= NOW()-INTERVAL '24 hours'
+   RETURNING reward_amount, claimed_at + INTERVAL '24 hours' AS next_available_at`;
+  if(!claimed.length){
+   const current=await tx.$queryRaw`SELECT claimed_at + INTERVAL '24 hours' AS next_available_at FROM daily_case_cooldowns WHERE user_id=${req.user.id}`;
+   throw Object.assign(new Error('DAILY JACKPOT перезаряжается. Возвращайся после окончания таймера.'),{status:409,nextAvailableAt:current[0]?.next_available_at?new Date(current[0].next_available_at).toISOString():null});
+  }
   const user=await tx.user.update({where:{id:req.user.id},data:{balance:{increment:picked.amount},xp:{increment:20}},select:{balance:true,xp:true}});
   await tx.walletTransaction.create({data:{userId:req.user.id,amount:picked.amount,type:'daily_case',note:'DAILY JACKPOT · '+picked.amount.toLocaleString('ru-RU')+' ₽'}});
-  return {reward:{name:picked.amount.toLocaleString('ru-RU')+' ₽',icon:'💰',rarity:picked.rarity,isLoss:false},caseName:'DAILY JACKPOT',balance:user.balance,xp:user.xp,amount:picked.amount};
+  return {reward:{name:picked.amount.toLocaleString('ru-RU')+' ₽',icon:'💰',rarity:picked.rarity,isLoss:false},caseName:'DAILY JACKPOT',balance:user.balance,xp:user.xp,amount:picked.amount,nextAvailableAt:new Date(claimed[0].next_available_at).toISOString()};
  });
  res.status(201).json(result);
 }));
