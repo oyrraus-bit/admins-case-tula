@@ -114,6 +114,37 @@ img,video,canvas,iframe,svg{max-width:100%}
 }
 </style>
 
+
+<style id="nightshift-overflow-guard-v2">
+/* Final responsive guard: prevent flex/grid children and long content from widening the viewport. */
+html,body{inline-size:100%;max-inline-size:100%;overflow-x:clip}
+body{min-inline-size:0}
+main,.wrap,.container,.page,.content,.panel,.section,.card,.modal,.modal .box{min-inline-size:0;max-inline-size:100%}
+:where(main,section,article,aside,header,footer,nav,form,fieldset,details){min-inline-size:0}
+:where(.row,.nav,.right,.toolbar,.actions,.studio-head,.studio-grid,.studio-create,.history-list,.case-studio-list,.case-tools,.progression-grid,.progression-lower){min-inline-size:0;max-inline-size:100%}
+:where(.row,.toolbar,.actions,.studio-head){flex-wrap:wrap}
+:where(.row>*,.toolbar>*,.actions>*,.studio-grid>*,.studio-create>*,.history-list>*,.case-studio-list>*,.panel>*,.card>*){min-inline-size:0;max-inline-size:100%}
+:where(input,select,textarea,button){max-inline-size:100%}
+:where(input,select,textarea){min-inline-size:0}
+:where(img,video,canvas,iframe,svg){max-inline-size:100%;height:auto}
+:where(h1,h2,h3,h4,p,a,b,strong,small,code,pre,.muted,.message,.msg,.case-name,.prize-name){overflow-wrap:anywhere}
+:where(table){max-inline-size:100%;border-collapse:collapse}
+:where(pre,.table-wrap,.table-scroll,.history-list,.audit-list){overflow-x:auto;overscroll-behavior-inline:contain}
+@media(max-width:720px){
+  .wrap,.container{width:calc(100% - 24px);margin-inline:auto}
+  .studio-grid{grid-template-columns:minmax(0,1fr)!important}
+  .studio-wide{grid-column:1/-1;min-inline-size:0}
+  .studio-head{align-items:flex-start;gap:10px}
+  .panel{padding-inline:clamp(12px,3vw,18px)}
+  .modal{padding:10px;overflow-x:clip}
+  .modal .box{width:min(100%,440px);max-height:calc(100dvh - 20px);overflow-y:auto;overflow-x:clip}
+}
+@media(max-width:380px){
+  .wrap,.container{width:calc(100% - 20px)}
+  .actions>*{flex:1 1 100%}
+  .row{gap:8px}
+}
+</style>
 </head>
 <body>
 <header><div class="wrap nav"><a class="brand" href="#"><span class="brand-mark">B</span><span>ADMINS <span style="color:#f04a5e">CASE TULA</span></span></a><nav><a href="#cases">Кейсы</a><a href="#how">Как это работает</a><a href="#journalTitle">История</a></nav><div class="right"><button id="installApp" type="button" aria-label="Установить приложение">＋ УСТАНОВИТЬ</button><button class="sound-toggle" id="soundToggle" type="button" aria-pressed="true">🔊 ЗВУК ВКЛ</button><button class="presentation-toggle" id="presentationToggle" type="button">⛶ <span>Презентация</span></button><a class="admin hidden" id="adminLink" href="#">⚙ Управление</a><div class="balance">Баланс <b id="balance">Войдите</b></div><button class="auth-open" id="authOpen">Войти</button></div></div></header>
