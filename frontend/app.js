@@ -204,14 +204,14 @@ function celebrateBomb(){document.body.classList.remove('result-win');document.b
   $('openCase').onclick=async()=>{
     if(s.busy||!s.selected)return;
     s.busy=true;
-    $('promoModal').classList.add('cinematic-active');$('cinematicBanner').querySelector('b').textContent='СИСТЕМА ПОДГОТАВЛИВАЕТ ОТКРЫТИЕ';setTimeout(()=>{if($('promoModal').classList.contains('cinematic-active'))$('cinematicBanner').querySelector('b').textContent='РЕЗУЛЬТАТ ЗАФИКСИРОВАН СЕРВЕРОМ'},900);
+    $('promoModal').classList.remove('cinematic-reveal-rare','cinematic-reveal-epic','cinematic-reveal-legendary','cinematic-bomb');$('promoModal').classList.add('cinematic-active','cinematic-prep');$('cinematicBanner').querySelector('b').textContent='СИСТЕМА ПОДГОТАВЛИВАЕТ ОТКРЫТИЕ';setTimeout(()=>{$('promoModal').classList.remove('cinematic-prep');if($('promoModal').classList.contains('cinematic-active'))$('cinematicBanner').querySelector('b').textContent='РЕЗУЛЬТАТ ЗАФИКСИРОВАН СЕРВЕРОМ'},760);
     tapHaptic(16);
     $('openCase').disabled=true;
     unlockAudio();
     playSpinSound();
     const reel=$('reel');
-    reel.classList.remove('hidden','win','lose','bomb-mode','rare-flash','reel-stopped','batch-mode');
-    reel.replaceChildren();
+    reel.classList.remove('hidden','win','lose','bomb-mode','rare-flash','reel-stopped','batch-mode','reel-spinning','reel-impact');
+    reel.classList.add('reel-spinning');reel.replaceChildren();
     say('result','Сервер определяет результат…');
     const loadingTrack=document.createElement('div');
     loadingTrack.className='reel-track reel-loading';
@@ -245,9 +245,9 @@ function celebrateBomb(){document.body.classList.remove('result-win');document.b
           const tier=document.createElement('small');tier.textContent=rarity.toUpperCase()+' · '+String(index+1).padStart(2,'0');
           card.append(icon,name,tier);grid.append(card);
         });
-        reel.append(grid);reel.classList.add('reel-stopped');
+        reel.append(grid);reel.classList.remove('reel-spinning');reel.classList.add('reel-stopped','reel-impact');
         const hasBomb=rewards.some(item=>item.isLoss===true||item.is_loss===true||String(item.rarity||'').toLowerCase()==='bomb');
-        if(hasBomb){reel.classList.add('bomb-mode');celebrateBomb();playBombSound();resultHaptic({},true)}else{celebrateWin();playRewardSound(rewards.some(x=>x.rarity==='legendary')?'legendary':rewards.some(x=>x.rarity==='epic')?'epic':'rare');const topReward=rewards.find(x=>x.rarity==='legendary')||rewards.find(x=>x.rarity==='epic')||rewards.find(x=>x.rarity==='rare')||rewards[0]||{};resultHaptic(topReward)}
+        const topReward=rewards.find(x=>x.rarity==='legendary')||rewards.find(x=>x.rarity==='epic')||rewards.find(x=>x.rarity==='rare')||rewards[0]||{};if(hasBomb){reel.classList.add('bomb-mode');$('promoModal').classList.add('cinematic-bomb');celebrateBomb();playBombSound();resultHaptic({},true)}else{$('promoModal').classList.add('cinematic-reveal-'+String(topReward.rarity||'rare').toLowerCase());celebrateWin();playRewardSound(topReward.rarity||'rare');resultHaptic(topReward)}
         say('result','✦ ОТКРЫТО КЕЙСОВ: '+rewards.length+' · ПОЛУЧЕНО ПРИЗОВ: '+rewards.length);
         if(d.balance!==undefined&&s.user){s.user.balance=d.balance;updateUser()}if(d.xp!==undefined)await loadProgression()
         $('result').classList.toggle('lose-result',hasBomb);$('result').classList.toggle('win-result',!hasBomb);
@@ -307,23 +307,23 @@ function celebrateBomb(){document.body.classList.remove('result-win');document.b
       });
       track.style.transition='none';
       track.style.transform='translate3d('+targetX+'px,-50%,0)';
-      reel.classList.add('reel-stopped');
+      reel.classList.remove('reel-spinning');reel.classList.add('reel-stopped','reel-impact');tapHaptic([9,13,9]);
       const lossText=[reward.name,reward.type,reward.kind,reward.slug,reward.icon].filter(Boolean).join(' ').toLowerCase();
       const lost=reward.isLoss===true||reward.is_loss===true||reward.isBomb===true||reward.is_bomb===true||String(reward.rarity||'').toLowerCase()==='bomb'||['bomb','loss','mine'].includes(String(reward.type||reward.kind||'').toLowerCase())||/(бомб|bomb|мина|mine)/i.test(lossText);
       reel.classList.add(lost?'lose':'win');
       if(!lost&&['rare','epic','legendary'].includes(reward.rarity))reel.classList.add('rare-flash');
-      if(lost){reel.classList.add('bomb-mode');celebrateBomb()}else celebrateWin();
+      if(lost){reel.classList.add('bomb-mode');$('promoModal').classList.add('cinematic-bomb');celebrateBomb()}else{$('promoModal').classList.add('cinematic-reveal-'+String(reward.rarity||'rare').toLowerCase());celebrateWin()}
       resultHaptic(reward,lost);
       say('result',(lost?'💥 БОМБА • ПРОИГРЫШ: ':'✦ ПОБЕДА • НАГРАДА: ')+(reward.name||'Награда'));
       if(d.balance!==undefined&&s.user){s.user.balance=d.balance;updateUser()}
-      if(s.selected.daily){s.dailyCaseNextAt=d.nextAvailableAt||new Date(Date.now()+DAILY_CASE_COOLDOWN_MS).toISOString();s.dailyCaseAvailable=false;updateDailyCaseCard();toast('DAILY JACKPOT: +'+Number(d.amount||0).toLocaleString('ru-RU')+' ИВ · следующий через 24 часа');await loadDailyCaseStatus();await loadProgression()}
+      if(s.selected.daily){s.dailyCaseNextAt=d.nextAvailableAt||new Date(Date.now()+DAILY_CASE_COOLDOWN_MS).toISOString();s.dailyCaseAvailable=false;updateDailyCaseCard();toast('DAILY JACKPOT: выигрыш '+Number(d.amount||0).toLocaleString('ru-RU')+' ИВ · без зачисления на баланс');await loadDailyCaseStatus();await loadProgression()}
       if(lost)playBombSound();else playRewardSound(reward.rarity);
       $('result').classList.toggle('lose-result',lost);
       $('result').classList.toggle('win-result',!lost);
       s.code='';
       await history();
-    }catch(e){if(s.selected?.daily&&e.status===409){try{const status=await api('/api/daily-case/status');s.dailyCaseNextAt=status.nextAvailableAt||e.nextAvailableAt||null;updateDailyCaseCard()}catch(_){}}reel.classList.remove('reel-loading','reel-stopped','win','lose','bomb-mode','rare-flash');reel.replaceChildren();reel.classList.add('hidden');say('result','Не удалось открыть кейс: '+e.message);$('result').classList.remove('win-result','lose-result');toast('Связь прервалась. Перед повтором проверь баланс и историю открытий.');}
-    finally{s.busy=false;$('openCase').disabled=false;setTimeout(()=>$('promoModal').classList.remove('cinematic-active'),900)}
+    }catch(e){if(s.selected?.daily&&e.status===409){try{const status=await api('/api/daily-case/status');s.dailyCaseNextAt=status.nextAvailableAt||e.nextAvailableAt||null;updateDailyCaseCard()}catch(_){}}reel.classList.remove('reel-loading','reel-stopped','win','lose','bomb-mode','rare-flash','reel-spinning','reel-impact');$('promoModal').classList.remove('cinematic-prep','cinematic-reveal-rare','cinematic-reveal-epic','cinematic-reveal-legendary','cinematic-bomb');reel.replaceChildren();reel.classList.add('hidden');say('result','Не удалось открыть кейс: '+e.message);$('result').classList.remove('win-result','lose-result');toast('Связь прервалась. Перед повтором проверь баланс и историю открытий.');}
+    finally{s.busy=false;$('openCase').disabled=false;setTimeout(()=>$('promoModal').classList.remove('cinematic-active','cinematic-prep','cinematic-reveal-rare','cinematic-reveal-epic','cinematic-reveal-legendary','cinematic-bomb'),2400)}
   };
   async function history(){const host=$('journalList');host.replaceChildren();if(!s.user){const p=document.createElement('p');p.className='muted';p.textContent='Войди в аккаунт, чтобы видеть историю.';host.append(p);return}try{const d=await api('/api/history');if(!d.history?.length){const p=document.createElement('p');p.className='muted';p.textContent='История пока пуста.';host.append(p);return}d.history.forEach(x=>{const row=document.createElement('div');row.className='journal-entry';const r=x.rewardSnapshot||{};const icon=document.createElement('span');icon.className='j-icon';icon.textContent=r.icon||'🎁';const copy=document.createElement('div');copy.className='j-copy';const b=document.createElement('b');b.textContent=r.name||'Награда';const small=document.createElement('small');small.textContent=(x.case?.name||'Кейс')+' · '+new Date(x.createdAt).toLocaleString('ru-RU');copy.append(b,small);const status=document.createElement('span');status.className='j-status';status.textContent=(r.isLoss||r.is_loss||r.isBomb||r.is_bomb||String(r.rarity||'').toLowerCase()==='bomb')?'BOMB':'DROP';row.append(icon,copy,status);host.append(row)})}catch(e){const p=document.createElement('p');p.className='muted';p.textContent='Не удалось загрузить историю: '+e.message;host.append(p)}await loadProgression()}
   $('refreshHistory').onclick=history;

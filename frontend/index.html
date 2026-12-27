@@ -134,7 +134,7 @@
   .case-emblem{animation:none!important}
 }
 </style>
-\n<script src="./app.js?v=nightshift-persistent-auth-v1-20261228" defer></script>\n
+\n<script src="./app.js?v=nightshift-overdrive-3-v1-20261228" defer></script>\n
 <style id="nightshift-premium-roulette-20261227">
 #reel{height:154px;position:relative;overflow:hidden;isolation:isolate;contain:layout paint style;padding:18px 0;border:1px solid #ffffff22;border-radius:14px;background:radial-gradient(ellipse at center,#25202a 0,#111722 66%,#0b1019 100%);box-shadow:inset 0 0 36px #0009,0 12px 30px #0005}
 #reel:before{content:"";position:absolute;z-index:4;top:0;bottom:0;left:50%;width:2px;transform:translateX(-50%);background:linear-gradient(180deg,transparent,#ffd27a 18%,#fff0b0 50%,#ffd27a 82%,transparent);box-shadow:0 0 12px #ffd27a,0 0 26px #e99c43;pointer-events:none}
@@ -914,4 +914,27 @@ html{scroll-behavior:smooth}
 @media(max-width:520px){.daily-countdown{padding:7px;gap:7px}.daily-countdown-orbit{width:29px;height:29px}.daily-countdown-copy small{font-size:6px}.daily-countdown-copy b{font-size:11px}}
 @media(prefers-reduced-motion:reduce){.daily-countdown-orbit{animation:none!important}}
 </style>
+
+<style id="nightshift-overdrive-3-cinematic">
+#promoModal.cinematic-prep .box{animation:nsIntroImpact .76s cubic-bezier(.16,.84,.2,1) both;box-shadow:0 0 0 1px #f4d49a66,0 0 55px #e9a94a35,0 24px 80px #000b}
+#promoModal.cinematic-prep .cinematic-banner{border-color:#ffe0a0;box-shadow:0 0 28px #f0bf5a55,inset 0 0 22px #e6b45a18}
+#promoModal.cinematic-prep .cinematic-banner span{animation:nsSignal 1s ease-in-out infinite}
+#promoModal.cinematic-reveal-rare .box{box-shadow:0 0 0 1px #58aaf188,0 0 32px #328edc45,0 24px 80px #000b}
+#promoModal.cinematic-reveal-epic .box{box-shadow:0 0 0 1px #bd82ffbb,0 0 42px #9a5be966,0 24px 80px #000b}
+#promoModal.cinematic-reveal-legendary .box{border-color:#ffe2a0!important;box-shadow:0 0 0 1px #ffe2a0,0 0 22px #ffe2a0aa,0 0 75px #dca64277,0 24px 80px #000b;animation:nsLegendaryImpact .8s cubic-bezier(.16,.84,.2,1) both}
+#promoModal.cinematic-bomb .box{border-color:#f04b61!important;box-shadow:0 0 0 1px #f04b6188,0 0 45px #f04b6166,0 24px 80px #000b;animation:nsBombImpact .48s ease both}
+#promoModal #reel.reel-spinning{filter:saturate(1.18) brightness(1.08);box-shadow:inset 0 0 46px #000c,0 0 28px #d7ad6330}
+#promoModal #reel.reel-spinning .reel-track{filter:blur(.18px)}
+#promoModal #reel.reel-impact .reel-winner{animation:nsWinnerImpact .62s cubic-bezier(.16,.84,.2,1) both}
+#promoModal.cinematic-reveal-legendary #reel .reel-winner{border-color:#fff0bf!important;box-shadow:0 0 0 2px #ffe2a088,0 0 38px #ffd27acc,inset 0 0 25px #fff0bf44}
+#promoModal.cinematic-bomb #reel{border-color:#f04b61;box-shadow:inset 0 0 45px #000,0 0 35px #f04b6177}
+@keyframes nsIntroImpact{0%{opacity:.68;transform:translateY(14px) scale(.965);filter:brightness(.65) blur(3px)}58%{transform:translateY(-3px) scale(1.012);filter:brightness(1.28)}100%{opacity:1;transform:none;filter:none}}
+@keyframes nsSignal{50%{opacity:.45;text-shadow:0 0 14px #ffe2a0}}
+@keyframes nsLegendaryImpact{0%{transform:scale(.975);filter:brightness(.7)}45%{transform:scale(1.018);filter:brightness(1.35)}100%{transform:scale(1);filter:brightness(1)}}
+@keyframes nsBombImpact{0%,100%{transform:translateX(0)}20%,60%{transform:translateX(-5px)}40%,80%{transform:translateX(5px)}}
+@keyframes nsWinnerImpact{0%{transform:scale(1);filter:brightness(1)}42%{transform:scale(1.12);filter:brightness(1.8)}100%{transform:scale(1.04);filter:brightness(1.22)}}
+@media(max-width:600px){#promoModal.cinematic-reveal-legendary .box{box-shadow:0 0 0 1px #ffe2a0,0 0 42px #dca64266,0 18px 48px #000c}}
+@media(prefers-reduced-motion:reduce){#promoModal.cinematic-prep .box,#promoModal.cinematic-reveal-legendary .box,#promoModal.cinematic-bomb .box,#promoModal #reel.reel-impact .reel-winner{animation:none!important}#promoModal.cinematic-prep .cinematic-banner span{animation:none!important}}
+</style>
+
 </body></html>
