@@ -5,6 +5,25 @@ import { prisma } from '../db.js';
 import { auth } from '../security.js';
 const router = Router();
 
+// Daily jackpot claims are stored separately from the daily login bonus.
+await prisma.$executeRawUnsafe(`CREATE TABLE IF NOT EXISTS daily_case_claims (
+  user_id TEXT NOT NULL REFERENCES "User"(id) ON DELETE CASCADE,
+  day VARCHAR(10) NOT NULL,
+  reward_amount INTEGER NOT NULL,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  PRIMARY KEY (user_id, day)
+)`);
+const DAILY_CASE_REWARDS = [
+ {amount:100000,weight:28,rarity:'common'},{amount:150000,weight:22,rarity:'common'},
+ {amount:200000,weight:18,rarity:'common'},{amount:250000,weight:12,rarity:'rare'},
+ {amount:300000,weight:8,rarity:'rare'},{amount:400000,weight:5,rarity:'rare'},
+ {amount:500000,weight:3,rarity:'epic'},{amount:650000,weight:2,rarity:'epic'},
+ {amount:800000,weight:1,rarity:'legendary'},{amount:1000000,weight:1,rarity:'legendary'}
+];
+const dailyCaseRewardCards = DAILY_CASE_REWARDS.map((item,index)=>({
+ id:'daily-'+index,name:item.amount.toLocaleString('ru-RU')+' ₽',icon:'💰',rarity:item.rarity
+}));
+
 // Express 4 does not forward rejected async handlers to error middleware by itself.
 const asyncRoute = handler => (req,res,next) => Promise.resolve(handler(req,res,next)).catch(next);
 const rewardRarity = (weight,total,isLoss=false) => isLoss?'bomb':weight/total<=0.01?'legendary':weight/total<=0.05?'epic':weight/total<=0.15?'rare':'common';
@@ -59,7 +78,21 @@ router.post('/daily/claim',auth,asyncRoute(async(req,res)=>{
 }));
 router.get('/cases', asyncRoute(async (_req,res) => {
   const cases=await prisma.case.findMany({where:{active:true},include:{rewards:{where:{active:true},select:{id:true,name:true,icon:true,weight:true,isLoss:true}}},orderBy:{createdAt:'asc'}});
-  res.json({cases:cases.map(c=>{const total=c.rewards.reduce((sum,r)=>sum+r.weight,0);return {...c,rewards:c.rewards.map(r=>({...r,weight:undefined,rarity:total>0?rewardRarity(r.weight,total,r.isLoss):'common'}))}})});
+  res.json({cases:[...cases.map(c=>{const total=c.rewards.reduce((sum,r)=>sum+r.weight,0);return {...c,rewards:c.rewards.map(r=>({...r,weight:undefined,rarity:total>0?rewardRarity(r.weight,total,r.isLoss):'common'}))}}),{id:'daily-jackpot',slug:'daily-jackpot',name:'DAILY JACKPOT',description:'Бесплатный шанс каждый день. Забери от 100 000 до 1 000 000 ₽ на баланс.',category:'daily',icon:'💰',price:0,daily:true,rewards:dailyCaseRewardCards}]});
+}));
+router.post('/daily-case/open',auth,asyncRoute(async(req,res)=>{
+ const today=new Date().toISOString().slice(0,10);
+ const total=DAILY_CASE_REWARDS.reduce((sum,item)=>sum+item.weight,0);
+ let roll=randomInt(total),picked=DAILY_CASE_REWARDS[DAILY_CASE_REWARDS.length-1];
+ for(const item of DAILY_CASE_REWARDS){if(roll<item.weight){picked=item;break}roll-=item.weight}
+ const result=await serializable(async tx=>{
+  const claimed=await tx.$queryRaw`INSERT INTO daily_case_claims (user_id,day,reward_amount) VALUES (${req.user.id},${today},${picked.amount}) ON CONFLICT (user_id,day) DO NOTHING RETURNING reward_amount`;
+  if(!claimed.length)throw Object.assign(new Error('Ежедневный кейс уже забран. Возвращайся завтра!'),{status:409});
+  const user=await tx.user.update({where:{id:req.user.id},data:{balance:{increment:picked.amount},xp:{increment:20}},select:{balance:true,xp:true}});
+  await tx.walletTransaction.create({data:{userId:req.user.id,amount:picked.amount,type:'daily_case',note:'DAILY JACKPOT · '+picked.amount.toLocaleString('ru-RU')+' ₽'}});
+  return {reward:{name:picked.amount.toLocaleString('ru-RU')+' ₽',icon:'💰',rarity:picked.rarity,isLoss:false},caseName:'DAILY JACKPOT',balance:user.balance,xp:user.xp,amount:picked.amount};
+ });
+ res.status(201).json(result);
 }));
 router.get('/live-drops',asyncRoute(async(_req,res)=>{
   const rows=await prisma.opening.findMany({select:{id:true,rewardSnapshot:true,createdAt:true},orderBy:{createdAt:'desc'},take:25});
