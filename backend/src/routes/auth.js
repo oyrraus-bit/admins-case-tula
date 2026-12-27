@@ -35,7 +35,9 @@ router.post('/refresh', async (req,res,next) => { try {
   const payload = jwt.verify(token,process.env.JWT_REFRESH_SECRET);
   const saved = await prisma.refreshToken.findUnique({where:{tokenHash:hashToken(token)},include:{user:true}});
   if(!saved || saved.userId!==payload.sub || saved.expiresAt < new Date()) return res.status(401).json({error:'Refresh token недействителен'});
-  await prisma.refreshToken.delete({where:{id:saved.id}}); await issue(saved.user,res);
+  const consumed = await prisma.refreshToken.deleteMany({where:{id:saved.id,tokenHash:hashToken(token)}});
+  if(consumed.count!==1) return res.status(401).json({error:'Refresh token уже использован'});
+  await issue(saved.user,res);
 } catch(e){ if(e.name==='JsonWebTokenError'||e.name==='TokenExpiredError') return res.status(401).json({error:'Refresh token недействителен'}); next(e); } });
 router.post('/logout', async (req,res) => { const token=req.body?.refreshToken; if(token) await prisma.refreshToken.deleteMany({where:{tokenHash:hashToken(String(token))}}); res.json({ok:true}); });
 router.get('/me',auth,(req,res)=>res.json({user:req.user}));
