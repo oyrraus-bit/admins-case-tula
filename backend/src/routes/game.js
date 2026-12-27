@@ -7,10 +7,11 @@ const router = Router();
 
 // Express 4 does not forward rejected async handlers to error middleware by itself.
 const asyncRoute = handler => (req,res,next) => Promise.resolve(handler(req,res,next)).catch(next);
+const rewardRarity = (weight,total,isLoss=false) => isLoss?'bomb':weight/total<=0.01?'legendary':weight/total<=0.05?'epic':weight/total<=0.15?'rare':'common';
 
 router.get('/cases', asyncRoute(async (_req,res) => {
   const cases=await prisma.case.findMany({where:{active:true},include:{rewards:{where:{active:true},select:{id:true,name:true,icon:true,weight:true,isLoss:true}}},orderBy:{createdAt:'asc'}});
-  res.json({cases:cases.map(c=>({...c,rewards:c.rewards.map(r=>({...r,weight:undefined}))}))});
+  res.json({cases:cases.map(c=>{const total=c.rewards.reduce((sum,r)=>sum+r.weight,0);return {...c,rewards:c.rewards.map(r=>({...r,weight:undefined,rarity:total>0?rewardRarity(r.weight,total,r.isLoss):'common'}))}})});
 }));
 router.get('/live-drops',asyncRoute(async(_req,res)=>{
   const rows=await prisma.opening.findMany({include:{user:{select:{gameNick:true}},case:{select:{name:true}}},orderBy:{createdAt:'desc'},take:25});
@@ -46,11 +47,12 @@ router.post('/cases/:caseId/open',auth,async(req,res,next)=>{try{
   const rewards=selected.rewards;const total=rewards.reduce((s,r)=>s+r.weight,0);
   if(!rewards.length||rewards.some(r=>!Number.isSafeInteger(r.weight)||r.weight<0)||total<=0)throw Object.assign(new Error('У кейса пока нет корректно настроенных наград'),{status:503});
   let roll=randomInt(total),reward=rewards[rewards.length-1];for(const r of rewards){if(roll<r.weight){reward=r;break;}roll-=r.weight;}
+  const rarity=rewardRarity(reward.weight,total,reward.isLoss);
   if(promo)await tx.promoRedemption.create({data:{promoId:promo.id,userId:req.user.id}});
-  const opening=await tx.opening.create({data:{userId:req.user.id,caseId:selected.id,promoCode:promo?.code??null,rewardSnapshot:{id:reward.id,name:reward.name,icon:reward.icon,isLoss:reward.isLoss}}});
+  const opening=await tx.opening.create({data:{userId:req.user.id,caseId:selected.id,promoCode:promo?.code??null,rewardSnapshot:{id:reward.id,name:reward.name,icon:reward.icon,isLoss:reward.isLoss,rarity}}});
   if(!promo)await tx.walletTransaction.create({data:{userId:req.user.id,amount:-selected.price,type:'case_open',note:'Открытие кейса: '+selected.name,openingId:opening.id}});
   const user=await tx.user.findUnique({where:{id:req.user.id},select:{balance:true}});
-  return {opening,reward:{name:reward.name,icon:reward.icon,isLoss:reward.isLoss},caseName:selected.name,price:promo?0:selected.price,balance:user.balance};
+  return {opening,reward:{name:reward.name,icon:reward.icon,isLoss:reward.isLoss,rarity},caseName:selected.name,price:promo?0:selected.price,balance:user.balance};
  },{isolationLevel:'Serializable'});
  res.status(201).json(outcome);
 }catch(e){next(e)}});
