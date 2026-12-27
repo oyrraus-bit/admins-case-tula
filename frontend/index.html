@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ru">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="api-base" content="https://admins-case-tula-api.onrender.com">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#080b12"><meta name="color-scheme" content="dark"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="NIGHTSHIFT"><link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="./icon.svg"><meta name="api-base" content="https://admins-case-tula-api.onrender.com">
 <title>NIGHTSHIFT — CASE ARENA</title>
 <style>
 :root{color-scheme:dark;--bg:#0b0f16;--panel:#151d29;--line:#ffffff20;--muted:#9ba8ba;--gold:#ffd27a;--red:#e7475e;font-family:Manrope,Arial,sans-serif}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 75% 5%,#32121d 0,transparent 35%),var(--bg);color:#f4f6fa}button,input{font:inherit}button{cursor:pointer}.wrap{width:min(1160px,calc(100% - 32px));margin:auto}header{position:sticky;top:0;z-index:10;background:#0b0f16eF;border-bottom:1px solid var(--line);backdrop-filter:blur(16px)}.nav{height:76px;display:flex;align-items:center;justify-content:space-between;gap:14px}.brand{font-weight:1000;letter-spacing:1.2px;color:#fff;text-decoration:none}.brand span{color:var(--red)}.right{display:flex;align-items:center;gap:12px}.balance,.auth-open,.admin{border:1px solid var(--line);border-radius:10px;padding:10px 13px;background:#151d29;color:#e5eaf2;font-size:12px}.balance b{color:var(--gold)}.auth-open{background:#812238;color:white;font-weight:800}.admin{color:var(--gold);text-decoration:none}.hero{padding:68px 0 52px;display:grid;grid-template-columns:1.1fr .9fr;gap:30px;align-items:center}.eyebrow{color:#ff8793;font-size:11px;font-weight:900;letter-spacing:2px}.hero h1{font-size:clamp(38px,6vw,68px);line-height:1.02;letter-spacing:-3px;margin:14px 0}.hero h1 span{color:var(--red)}.hero p{color:var(--muted);max-width:520px;line-height:1.7}.hero-art{min-height:250px;display:grid;place-items:center}.case-emblem{width:205px;height:220px;border-radius:22px;border:1px solid #ff879355;background:linear-gradient(145deg,#34313a,#11151d 58%,#571323);box-shadow:0 25px 90px #000b,0 0 60px #e72b4520;display:grid;place-items:center;font-size:90px;color:var(--gold);transform:rotate(-7deg)}section{padding:25px 0}.section-head{display:flex;justify-content:space-between;align-items:end;gap:16px;margin-bottom:20px}.section-head h2{font-size:30px;margin:8px 0}.section-head p{color:var(--muted);font-size:13px}.cases{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.case-card{border:1px solid var(--line);border-radius:17px;padding:20px;background:linear-gradient(150deg,#1b2432,#101620);box-shadow:0 18px 45px #0005}.case-top{display:flex;justify-content:space-between;align-items:center}.tag{color:var(--gold);font-size:10px;font-weight:900;letter-spacing:1px}.case-icon{font-size:58px;text-align:center;padding:24px}.case-card h3{margin:5px 0}.case-card p{color:var(--muted);font-size:12px;line-height:1.5;min-height:38px}.prizes{border-top:1px solid var(--line);padding-top:12px;color:#cbd4e1;font-size:12px;line-height:1.9}.case-bottom{display:flex;justify-content:space-between;align-items:center;margin-top:18px}.price{color:var(--gold);font-weight:900;font-size:12px}.open-btn,.primary{border:0;border-radius:9px;padding:11px 15px;background:linear-gradient(135deg,#d83d56,#7e1d32);color:white;font-weight:900;font-size:11px}.tabs{display:flex;gap:8px;flex-wrap:wrap}.tab{border:1px solid var(--line);background:#121a25;color:#b9c3d2;border-radius:8px;padding:9px 12px}.tab.active{border-color:#b73b50;color:white;background:#602033}.journal{border:1px solid var(--line);background:#111925;border-radius:14px;padding:18px}.journal-entry{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}.journal-entry:last-child{border:0}.j-icon{font-size:25px}.j-copy{flex:1}.j-copy b{display:block;font-size:13px}.j-copy small{color:var(--muted);font-size:10px}.j-status{font-size:10px;color:var(--gold)}.muted{color:var(--muted);font-size:12px}footer{border-top:1px solid var(--line);padding:24px 0;color:#7f8a9b;font-size:11px}.modal{position:fixed;inset:0;z-index:20;display:none;place-items:center;padding:16px;background:#02050ae8;backdrop-filter:blur(10px)}.modal.show{display:grid}.box{position:relative;width:min(440px,100%);background:linear-gradient(145deg,#1b2533,#0d131d);border:1px solid #ffffff2b;border-radius:17px;padding:24px;box-shadow:0 30px 90px #000}.box h2{margin:8px 0}.box p{color:var(--muted);font-size:12px;line-height:1.5}.x{position:absolute;right:13px;top:9px;background:none;border:0;color:white;font-size:25px}.field{display:block;width:100%;margin:9px 0;padding:12px;border:1px solid #3a485c;border-radius:9px;background:#0b111a;color:#fff}.auth-tabs{display:flex;gap:8px;margin:14px 0}.auth-tabs button{flex:1;border:1px solid var(--line);background:#101722;color:#bdc7d6;padding:10px;border-radius:8px}.auth-tabs .active{background:#692237;color:#fff}.message{min-height:20px;color:#ff8793;font-size:11px;margin-top:10px}.full{width:100%;margin-top:8px}.hidden{display:none!important}.reel{margin:20px 0;padding:18px;border:1px solid var(--line);border-radius:12px;text-align:center;font-size:38px}.result{font-weight:900;text-align:center;color:var(--gold);min-height:24px}.actions{display:flex;justify-content:flex-end;gap:8px;margin-top:15px}.secondary{border:1px solid var(--line);background:#182231;color:#e3eaf3;border-radius:9px;padding:10px 13px;font-size:11px;font-weight:800}@media(max-width:720px){.hero{grid-template-columns:1fr;padding:42px 0 25px}.hero-art{min-height:190px}.case-emblem{width:150px;height:160px;font-size:65px}.section-head{align-items:start;flex-direction:column}.cases{grid-template-columns:1fr}.nav{height:65px}.balance{font-size:10px;padding:8px}.right{gap:6px}.brand{font-size:12px}}
@@ -312,10 +312,98 @@ body.bomb-flash{animation:bombFlash .65s ease}
 @media(max-width:720px){.live-item.live-jackpot{min-height:42px;padding-right:10px}.live-item.live-jackpot:after{right:5px;font-size:6px}.live-jackpot .live-prize-icon{width:35px;height:35px;flex-basis:35px}}
 @media(prefers-reduced-motion:reduce){.live-jackpot:before,.live-jackpot:after,.live-jackpot .live-prize-icon{animation:none}}
 
+
+/* MOBILE APP / PWA LAYOUT */
+:root{--safe-top:env(safe-area-inset-top,0px);--safe-bottom:env(safe-area-inset-bottom,0px)}
+html{min-height:100%;-webkit-text-size-adjust:100%;overscroll-behavior-y:contain}
+body{min-height:100dvh;padding-bottom:var(--safe-bottom);-webkit-tap-highlight-color:transparent}
+button,a,input{touch-action:manipulation}
+button{min-height:42px}
+.wrap{width:min(1160px,calc(100% - 40px))}
+header{padding-top:var(--safe-top)}
+.nav{min-width:0}
+.right{min-width:0}
+#installApp{display:none;border:1px solid #d8c39b55;background:linear-gradient(145deg,#272536,#141925);color:#f4dfb6;border-radius:11px;padding:10px 12px;font-size:10px;font-weight:900;white-space:nowrap}
+#installApp.ready{display:inline-flex;align-items:center;gap:6px}
+@media(max-width:720px){
+  .wrap{width:calc(100% - 28px)}
+  .nav{height:auto;min-height:64px;padding:9px 0;gap:8px;flex-wrap:wrap}
+  .brand{font-size:10px;letter-spacing:1px;gap:7px;flex:1;min-width:125px}
+  .brand-mark{width:34px;height:34px;flex:0 0 34px}
+  .right{gap:6px;flex-wrap:wrap;justify-content:flex-end}
+  .sound-toggle{order:5;padding:7px 9px!important;font-size:9px!important;min-height:34px}
+  #installApp.ready{order:4;padding:7px 9px;font-size:9px;min-height:34px}
+  .balance{padding:8px 9px;font-size:9px;white-space:nowrap}
+  .balance b{font-size:10px}
+  .auth-open{padding:9px 11px;font-size:9px;min-height:36px}
+  .admin{padding:8px 9px;font-size:9px}
+  .live-ticker{height:48px}
+  .live-label{font-size:8px;letter-spacing:1px;padding:0 9px}
+  .hero{min-height:0;padding:40px 0 30px;gap:14px}
+  .hero h1{font-size:clamp(39px,11vw,58px);letter-spacing:-2.8px}
+  .hero p{font-size:12px;line-height:1.7}
+  .hero-art{min-height:235px;transform:scale(.92);margin:-8px 0}
+  .hero-art:before{width:230px;height:230px}
+  .hero-case .case-emblem{width:145px;height:155px;font-size:60px}
+  .float{font-size:9px;padding:8px 10px}
+  section{padding:20px 0}
+  .section-head{gap:10px;margin-bottom:14px}
+  .section-head h2{font-size:24px;line-height:1.15}
+  .section-head p{font-size:11px;line-height:1.5}
+  .tabs{width:100%;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+  .tab{padding:9px 4px;font-size:9px;min-width:0}
+  .cases{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+  .case-card{min-width:0;padding:10px;border-radius:13px}
+  .case-card h3{font-size:12px;line-height:1.3}
+  .case-card p{font-size:10px;min-height:0;line-height:1.45}
+  .case-card-head{gap:4px;flex-wrap:wrap}
+  .case-card .badge{font-size:7px}
+  .case-serial{font-size:7px}
+  .case-visual{min-height:105px}
+  .case-visual .crate{width:76px;height:76px;font-size:38px}
+  .case-prizes summary{font-size:9px}
+  .prize-line{font-size:9px}
+  .case-bottom{gap:8px;align-items:stretch}
+  .price{font-size:10px;text-align:center}
+  .open-btn{padding:10px 5px;font-size:8px;min-height:40px;white-space:normal}
+  .drop-journal{margin:22px 0;padding:13px}
+  .journal{padding:10px}
+  .journal-entry{gap:8px;padding:10px 0}
+  .j-copy b{font-size:11px}
+  .j-copy small{font-size:9px}
+  .j-status{font-size:8px}
+  .how-grid{grid-template-columns:1fr;gap:9px}
+  .how-card{padding:15px}
+  .how-card h3{margin:10px 0 5px}
+  .how-panel{padding-bottom:24px}
+  footer{padding:20px 0 calc(20px + var(--safe-bottom));font-size:9px}
+  .modal{padding:10px;align-items:end;overflow-y:auto}
+  .modal .box{width:100%;max-width:520px;max-height:calc(100dvh - 20px - var(--safe-top));overflow-y:auto;padding:21px 17px calc(17px + var(--safe-bottom));border-radius:20px 20px 14px 14px}
+  .modal .box h2{font-size:21px;padding-right:25px}
+  .field{font-size:16px;min-height:48px;margin:7px 0}
+  .primary.full,.secondary.full{min-height:46px}
+  .reel{height:125px;margin:14px 0;padding:10px}
+  .reel-tile{width:88px;height:88px;font-size:28px}
+  .actions{position:sticky;bottom:0;padding-top:10px;background:linear-gradient(transparent,#101722 25%)}
+  #toast{width:calc(100% - 28px);text-align:center;bottom:calc(12px + var(--safe-bottom))!important;font-size:12px}
+}
+@media(max-width:390px){
+  .brand{min-width:110px;font-size:9px}
+  .brand-mark{width:30px;height:30px;flex-basis:30px}
+  .balance{font-size:8px;padding:7px}
+  .auth-open{padding:8px}
+  .sound-toggle{font-size:8px!important;padding:6px!important}
+  .case-card{padding:8px}
+  .case-visual{min-height:92px}
+  .case-visual .crate{width:68px;height:68px;font-size:34px}
+}
+@media(hover:none){.case-card:hover{transform:none}.case-card:hover .case-icon{transform:none;filter:none}}
+@media(display-mode:standalone){header{padding-top:var(--safe-top)}body{user-select:none}input,textarea{user-select:text}}
+
 </style>
 </head>
 <body>
-<header><div class="wrap nav"><a class="brand" href="#"><span class="brand-mark">N</span><span>NIGHTSHIFT <span style="color:#f04a5e">CASE ARENA</span></span></a><nav><a href="#cases">Арена</a><a href="#how">Механика</a><a href="#journalTitle">Мои дропы</a></nav><div class="right"><button class="sound-toggle" id="soundToggle" type="button" aria-pressed="true">🔊 ЗВУК ВКЛ</button><button class="presentation-toggle" id="presentationToggle" type="button">⛶ <span>Презентация</span></button><a class="admin hidden" id="adminLink" href="#">⚙ Управление</a><div class="balance">Баланс <b id="balance">Войдите</b></div><button class="auth-open" id="authOpen">Войти</button></div></div></header>
+<header><div class="wrap nav"><a class="brand" href="#"><span class="brand-mark">N</span><span>NIGHTSHIFT <span style="color:#f04a5e">CASE ARENA</span></span></a><nav><a href="#cases">Арена</a><a href="#how">Механика</a><a href="#journalTitle">Мои дропы</a></nav><div class="right"><button id="installApp" type="button" aria-label="Установить приложение">＋ УСТАНОВИТЬ</button><button class="sound-toggle" id="soundToggle" type="button" aria-pressed="true">🔊 ЗВУК ВКЛ</button><button class="presentation-toggle" id="presentationToggle" type="button">⛶ <span>Презентация</span></button><a class="admin hidden" id="adminLink" href="#">⚙ Управление</a><div class="balance">Баланс <b id="balance">Войдите</b></div><button class="auth-open" id="authOpen">Войти</button></div></div></header>
 <div class="live-ticker"><span class="live-label"><i class="live-dot"></i>LIVE DROPS</span><div class="live-track" id="liveTrack"><span class="live-item">Подключаем ленту реальных открытий…</span></div></div>
 <main class="wrap"><section class="hero"><div><div class="eyebrow">NIGHTSHIFT • DROP ARENA / SEASON 01</div><h1>ТВОЙ ХОД.<br><span>ТВОЙ ДРОП.</span></h1><p>Выбирай коллекцию и открывай кейсы за баланс. Каждый результат фиксируется сервером и сохраняется в истории твоего аккаунта.</p><button class="primary" onclick="document.querySelector('#cases').scrollIntoView({behavior:'smooth'})">ВОЙТИ В АРЕНУ ↗</button></div><div class="hero-art"><div class="orb"></div><div class="hero-case"><div class="case-emblem">◆</div><strong>BLACK</strong><small>LIMITED DROP</small></div><div class="float one">🔥 Редкий дроп</div><div class="float two">ОТКРЫТИЕ <b>ЗА БАЛАНС</b></div></div></section>
 <section id="cases"><div class="section-head"><div><div class="eyebrow">LIVE COLLECTION / 01</div><h2>Выбери свою миссию</h2><p>Каждый кейс — отдельная коллекция. Цена списывается с баланса перед открытием.</p></div><div class="tabs"><button class="tab active" data-filter="all">Все</button><button class="tab" data-filter="premium">Эксклюзив</button><button class="tab" data-filter="season">Сезонный</button><button class="tab" data-filter="high-risk">High Risk</button></div></div><div class="cases" id="caseGrid"><p class="muted">Загрузка кейсов…</p></div></section>
@@ -324,5 +412,5 @@ body.bomb-flash{animation:bombFlash .65s ease}
 <div class="modal" id="authModal"><div class="box"><button class="x" data-close="authModal">×</button><div class="eyebrow">ЛИЧНЫЙ АККАУНТ</div><h2 id="authTitle">Вход в аккаунт</h2><p>Новые аккаунты создаются с балансом 0 ₽.</p><div class="auth-tabs"><button class="active" data-mode="login">Войти</button><button data-mode="register">Регистрация</button></div><form id="authForm"><input class="field" id="email" placeholder="Nick_Name" autocomplete="username" maxlength="32"><input class="field hidden" id="position" placeholder="Должность" maxlength="80"><input class="field" id="password" type="password" placeholder="Пароль (не менее 10 символов)" minlength="10" maxlength="128" required><button class="primary full" id="authSubmit">ВОЙТИ</button></form><div class="message" id="authMessage"></div><button class="secondary full hidden" id="logout">Выйти из аккаунта</button></div></div>
 <div class="modal" id="promoModal"><div class="box"><button class="x" data-close="promoModal">×</button><div class="eyebrow">BLACK CASES • DROP</div><h2 id="promoTitle">Открытие кейса</h2><p>Открытие оплачивается с твоего баланса. Промокод — необязательный способ бесплатного доступа, если он у тебя есть.</p><input class="field" id="promoCode" placeholder="Промокод" maxlength="32"><button class="primary full" id="checkPromo">ПРОВЕРИТЬ ПРОМОКОД</button><div class="message" id="promoMessage"></div><button class="primary full hidden" id="openCase">ОТКРЫТЬ КЕЙС</button><div class="reel hidden" id="reel">🎁</div><div class="result" id="result"></div><div class="actions"><button class="secondary" data-close="promoModal">Закрыть</button></div></div></div>
 <div id="fxLayer" aria-hidden="true"></div><div class="message" id="toast" style="position:fixed;bottom:18px;left:50%;transform:translateX(-50%);z-index:50;background:#172333;padding:12px 18px;border-radius:10px;display:none"></div>
-<script src="./app.js?v=nightshift-audio-icons-20261227" defer></script>
+<script src="./app.js?v=nightshift-pwa-mobile-20261227" defer></script>
 </body></html>
