@@ -10,6 +10,53 @@ const asyncRoute = handler => (req,res,next) => Promise.resolve(handler(req,res,
 const rewardRarity = (weight,total,isLoss=false) => isLoss?'bomb':weight/total<=0.01?'legendary':weight/total<=0.05?'epic':weight/total<=0.15?'rare':'common';
 const serializable = async work => { for(let attempt=0;;attempt++){try{return await prisma.$transaction(work,{isolationLevel:'Serializable'})}catch(error){if(error?.code!=='P2034'||attempt>=2)throw error;await new Promise(resolve=>setTimeout(resolve,40*(attempt+1)))}} };
 
+
+const levelForXp = xp => Math.floor(Math.sqrt(Math.max(0,Number(xp)||0)/100))+1;
+const xpForNextLevel = level => level*level*100;
+async function recordProgress(tx,userId,openingId,reward){
+ const rarity=String(reward.rarity||'common').toLowerCase();
+ const gained=10+(rarity==='legendary'?50:rarity==='epic'?25:rarity==='rare'?12:0);
+ await tx.user.update({where:{id:userId},data:{xp:{increment:gained}}});
+ if(!reward.isLoss) await tx.inventoryItem.create({data:{userId,openingId,rewardSnapshot:reward}});
+ const total=await tx.opening.count({where:{userId}});
+ const inventoryCount=await tx.inventoryItem.count({where:{userId}});
+ const earned=[];
+ if(total>=1)earned.push(['first-drop','Первый дроп','Открой свой первый кейс']);
+ if(total>=10)earned.push(['ten-drops','На волне','Открой 10 кейсов']);
+ if(total>=50)earned.push(['fifty-drops','Ветеран арены','Открой 50 кейсов']);
+ if(inventoryCount>=10)earned.push(['collector-10','Коллекционер','Собери 10 призов в инвентаре']);
+ if(['rare','epic','legendary'].includes(rarity))earned.push(['rare-drop','Редкий улов','Получи редкий или более ценный дроп']);
+ if(rarity==='legendary')earned.push(['legendary-drop','Легенда NIGHTSHIFT','Получи легендарную награду']);
+ for(const [code,title,description] of earned) await tx.userAchievement.upsert({where:{userId_code:{userId,code}},create:{userId,code,title,description},update:{}});
+ return gained;
+}
+
+router.get('/profile/progression',auth,asyncRoute(async(req,res)=>{
+ const user=await prisma.user.findUnique({where:{id:req.user.id},select:{xp:true,dailyStreak:true}});
+ const today=new Date().toISOString().slice(0,10);
+ const [achievements,inventoryCount,claim]=await Promise.all([
+  prisma.userAchievement.findMany({where:{userId:req.user.id},orderBy:{awardedAt:'desc'}}),
+  prisma.inventoryItem.count({where:{userId:req.user.id,status:'available'}}),
+  prisma.dailyClaim.findUnique({where:{userId_day:{userId:req.user.id,day:today}}})
+ ]);
+ const level=levelForXp(user.xp);res.json({xp:user.xp,level,levelStartXp:(level-1)*(level-1)*100,nextLevelXp:xpForNextLevel(level),dailyStreak:user.dailyStreak,dailyAvailable:!claim,inventoryCount,achievements});
+}));
+router.get('/inventory',auth,asyncRoute(async(req,res)=>{
+ const items=await prisma.inventoryItem.findMany({where:{userId:req.user.id},orderBy:{createdAt:'desc'},take:100,select:{id:true,rewardSnapshot:true,status:true,createdAt:true}});
+ res.json({items});
+}));
+router.post('/daily/claim',auth,asyncRoute(async(req,res)=>{
+ const today=new Date().toISOString().slice(0,10),yesterday=new Date(Date.now()-86400000).toISOString().slice(0,10);
+ const result=await serializable(async tx=>{
+  const user=await tx.user.findUnique({where:{id:req.user.id},select:{dailyStreak:true,lastDailyClaimDay:true}});
+  if(await tx.dailyClaim.findUnique({where:{userId_day:{userId:req.user.id,day:today}}}))throw Object.assign(new Error('Ежедневный бонус уже получен сегодня'),{status:409});
+  const streak=user.lastDailyClaimDay===yesterday?Math.min(user.dailyStreak+1,7):1,bonus=100+(streak-1)*25;
+  await tx.dailyClaim.create({data:{userId:req.user.id,day:today,bonus}});
+  const updated=await tx.user.update({where:{id:req.user.id},data:{balance:{increment:bonus},xp:{increment:15},dailyStreak:streak,lastDailyClaimDay:today},select:{balance:true,xp:true}});
+  await tx.walletTransaction.create({data:{userId:req.user.id,amount:bonus,type:'daily_bonus',note:'Ежедневный бонус · серия '+streak}});
+  return {bonus,streak,balance:updated.balance,xp:updated.xp};
+ });res.json(result);
+}));
 router.get('/cases', asyncRoute(async (_req,res) => {
   const cases=await prisma.case.findMany({where:{active:true},include:{rewards:{where:{active:true},select:{id:true,name:true,icon:true,weight:true,isLoss:true}}},orderBy:{createdAt:'asc'}});
   res.json({cases:cases.map(c=>{const total=c.rewards.reduce((sum,r)=>sum+r.weight,0);return {...c,rewards:c.rewards.map(r=>({...r,weight:undefined,rarity:total>0?rewardRarity(r.weight,total,r.isLoss):'common'}))}})});
@@ -52,8 +99,9 @@ router.post('/cases/:caseId/open',auth,async(req,res,next)=>{try{
   if(promo)await tx.promoRedemption.create({data:{promoId:promo.id,userId:req.user.id}});
   const opening=await tx.opening.create({data:{userId:req.user.id,caseId:selected.id,promoCode:promo?.code??null,rewardSnapshot:{id:reward.id,name:reward.name,icon:reward.icon,isLoss:reward.isLoss,rarity}}});
   if(!promo)await tx.walletTransaction.create({data:{userId:req.user.id,amount:-selected.price,type:'case_open',note:'Открытие кейса: '+selected.name,openingId:opening.id}});
-  const user=await tx.user.findUnique({where:{id:req.user.id},select:{balance:true}});
-  return {opening,reward:{name:reward.name,icon:reward.icon,isLoss:reward.isLoss,rarity},caseName:selected.name,price:promo?0:selected.price,balance:user.balance};
+  await recordProgress(tx,req.user.id,opening.id,{id:reward.id,name:reward.name,icon:reward.icon,isLoss:reward.isLoss,rarity});
+  const user=await tx.user.findUnique({where:{id:req.user.id},select:{balance:true,xp:true}});
+  return {opening,reward:{name:reward.name,icon:reward.icon,isLoss:reward.isLoss,rarity},caseName:selected.name,price:promo?0:selected.price,balance:user.balance,xp:user.xp};
  });
  res.status(201).json(outcome);
 }catch(e){next(e)}});
@@ -77,10 +125,11 @@ router.post('/cases/:caseId/open-batch',auth,async(req,res,next)=>{try{
    const snapshot={id:reward.id,name:reward.name,icon:reward.icon,isLoss:reward.isLoss,rarity};
    const opening=await tx.opening.create({data:{userId:req.user.id,caseId:selected.id,rewardSnapshot:snapshot}});
    await tx.walletTransaction.create({data:{userId:req.user.id,amount:-unitPrice,type:'case_open',note:'Пакетное открытие: '+selected.name,openingId:opening.id}});
+   await recordProgress(tx,req.user.id,opening.id,snapshot);
    results.push({openingId:opening.id,...snapshot});
   }
-  const user=await tx.user.findUnique({where:{id:req.user.id},select:{balance:true}});
-  return {rewards:results,caseName:selected.name,count,totalPrice,balance:user.balance};
+  const user=await tx.user.findUnique({where:{id:req.user.id},select:{balance:true,xp:true}});
+  return {rewards:results,caseName:selected.name,count,totalPrice,balance:user.balance,xp:user.xp};
  });
  res.status(201).json(outcome);
 }catch(error){next(error)}});
