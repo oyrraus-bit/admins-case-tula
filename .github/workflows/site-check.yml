@@ -60,7 +60,7 @@ jobs:
           node --input-type=module <<'NODE'
           import fs from 'node:fs';
           const html=fs.readFileSync('frontend/index.html','utf8');
-          const appSrc='./app.js?v=nightshift-case-collection-v2-20261227';
+          const appSrc='./app.js?v=nightshift-case-batch-v3-20261227';
           const include='<script src="'+appSrc+'"';
           if(html.split(include).length-1!==1) throw new Error('Expected exactly one app.js include');
           for(const id of ['caseSearch','caseSort','favoritesToggle','caseCollectionMeta']){
@@ -75,7 +75,7 @@ jobs:
           }
           const sw=fs.readFileSync('frontend/sw.js','utf8');
           if(!sw.includes(appSrc.slice(2))) throw new Error('Service worker shell does not cache the active app.js URL');
-          if(!sw.includes('nightshift-pwa-v14')) throw new Error('Service worker cache version was not bumped');
+          if(!sw.includes('nightshift-pwa-v15')) throw new Error('Service worker cache version was not bumped');
           console.log('PWA manifest, icons, app bootstrap and cache: valid');
           NODE
 
