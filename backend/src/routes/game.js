@@ -30,7 +30,7 @@ const DAILY_CASE_REWARDS = [
  {amount:800000,weight:1,rarity:'legendary'},{amount:1000000,weight:1,rarity:'legendary'}
 ];
 const dailyCaseRewardCards = DAILY_CASE_REWARDS.map((item,index)=>({
- id:'daily-'+index,name:item.amount.toLocaleString('ru-RU')+' ₽',icon:'💰',rarity:item.rarity
+ id:'daily-'+index,name:item.amount.toLocaleString('ru-RU')+' ИВ',icon:'💰',rarity:item.rarity
 }));
 
 // Express 4 does not forward rejected async handlers to error middleware by itself.
@@ -109,9 +109,8 @@ router.post('/daily-case/open',auth,asyncRoute(async(req,res)=>{
    const current=await tx.$queryRaw`SELECT claimed_at + INTERVAL '24 hours' AS next_available_at FROM daily_case_cooldowns WHERE user_id=${req.user.id}`;
    throw Object.assign(new Error('DAILY JACKPOT перезаряжается. Возвращайся после окончания таймера.'),{status:409,nextAvailableAt:current[0]?.next_available_at?new Date(current[0].next_available_at).toISOString():null});
   }
-  const user=await tx.user.update({where:{id:req.user.id},data:{balance:{increment:picked.amount},xp:{increment:20}},select:{balance:true,xp:true}});
-  await tx.walletTransaction.create({data:{userId:req.user.id,amount:picked.amount,type:'daily_case',note:'DAILY JACKPOT · '+picked.amount.toLocaleString('ru-RU')+' ₽'}});
-  return {reward:{name:picked.amount.toLocaleString('ru-RU')+' ₽',icon:'💰',rarity:picked.rarity,isLoss:false},caseName:'DAILY JACKPOT',balance:user.balance,xp:user.xp,amount:picked.amount,nextAvailableAt:new Date(claimed[0].next_available_at).toISOString()};
+  const user=await tx.user.update({where:{id:req.user.id},data:{xp:{increment:20}},select:{xp:true}});
+  return {reward:{name:picked.amount.toLocaleString('ru-RU')+' ИВ',icon:'💰',rarity:picked.rarity,isLoss:false},caseName:'DAILY JACKPOT',xp:user.xp,amount:picked.amount,nextAvailableAt:new Date(claimed[0].next_available_at).toISOString()};
  });
  res.status(201).json(result);
 }));
