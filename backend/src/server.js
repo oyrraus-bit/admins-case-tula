@@ -25,7 +25,7 @@ const frontendDir = path.join(serverDir, '../../frontend');
 app.use(express.static(publicDir, { index: false }));
 app.use(express.static(frontendDir));
 app.set('trust proxy', 1);
-app.use(helmet());
+app.use(helmet({ contentSecurityPolicy: { directives: { connectSrc: ["'self'", 'https://admins-case-tula-api.onrender.com'] } } }));
 const origins = (process.env.FRONTEND_ORIGINS || '').split(',').map(x => x.trim()).filter(Boolean);
 app.use(cors({
   origin(origin, cb) {
