@@ -62,18 +62,25 @@ export function startTelegramBot() {
         const firstName = String(message.from?.first_name || '').slice(0, 128);
         const lastName = String(message.from?.last_name || '').slice(0, 128);
         const username = String(message.from?.username || '').slice(0, 128);
-        const inserted = await prisma.$queryRaw`INSERT INTO bot_visitors (telegram_id, username, first_name, last_name) VALUES (${telegramId}, ${username || null}, ${firstName}, ${lastName}) ON CONFLICT (telegram_id) DO NOTHING RETURNING telegram_id`;
+        const inserted = await prisma.$queryRaw`INSERT INTO bot_visitors (telegram_id, username, first_name, last_name) VALUES (${telegramId}, ${username || null}, ${firstName}, ${lastName}) ON CONFLICT (telegram_id) DO UPDATE SET username = EXCLUDED.username, first_name = EXCLUDED.first_name, last_name = EXCLUDED.last_name WHERE bot_visitors.notified_at IS NULL RETURNING telegram_id`;
         if (inserted.length) {
           const displayName = [firstName, lastName].filter(Boolean).join(' ') || 'Без имени';
           const profile = username ? '@' + escapeHtml(username) : '<a href="tg://user?id=' + encodeURIComponent(telegramId) + '">Открыть профиль</a>';
-          const notice = '👤 <b>НОВЫЙ ПОСЕТИТЕЛЬ БОТА</b>\\n\\n' +
-            'Имя: <b>' + escapeHtml(displayName) + '</b>\\n' +
-            'Профиль: ' + profile + '\\n' +
+          const notice = '👤 <b>НОВЫЙ ПОСЕТИТЕЛЬ БОТА</b>\n\n' +
+            'Имя: <b>' + escapeHtml(displayName) + '</b>\n' +
+            'Профиль: ' + profile + '\n' +
             'Telegram ID: <code>' + escapeHtml(telegramId) + '</code>';
-          await Promise.all([...admins].filter(id => id !== telegramId).map(async adminId => {
+          const recipients = [...admins].filter(id => id !== telegramId);
+          let delivered = recipients.length > 0;
+          for (const adminId of recipients) {
             try { await send(adminId, notice); }
-            catch (error) { console.error('Telegram admin visitor notification failed:', error.message); }
-          }));
+            catch (error) { delivered = false; console.error('Telegram admin visitor notification failed for', adminId, error.message); }
+          }
+          if (delivered) {
+            await prisma.$executeRaw`UPDATE bot_visitors SET notified_at = NOW() WHERE telegram_id = ${telegramId}`;
+          } else {
+            console.error('Telegram visitor notification not marked as delivered; it will retry on next /start.');
+          }
         }
       }
       return sendWelcome(chatId);
@@ -241,6 +248,7 @@ export function startTelegramBot() {
 
   prisma.$executeRaw`CREATE TABLE IF NOT EXISTS bot_settings (key TEXT PRIMARY KEY, value TEXT NOT NULL, updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW())`
     .then(() => prisma.$executeRaw`CREATE TABLE IF NOT EXISTS bot_visitors (telegram_id TEXT PRIMARY KEY, username TEXT, first_name TEXT NOT NULL DEFAULT '', last_name TEXT NOT NULL DEFAULT '', first_seen_at TIMESTAMPTZ NOT NULL DEFAULT NOW())`)
+    .then(() => prisma.$executeRaw`ALTER TABLE bot_visitors ADD COLUMN IF NOT EXISTS notified_at TIMESTAMPTZ`)
     .then(() => call('deleteWebhook', { drop_pending_updates: false }))
     .then(() => call('deleteMyCommands'))
     .then(() => call('getMe'))
