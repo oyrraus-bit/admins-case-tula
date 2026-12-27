@@ -74,6 +74,8 @@ jobs:
           const game=fs.readFileSync('backend/src/routes/game.js','utf8');
           if(!game.includes("/cases/:caseId/open-batch")||!app.includes("/open-batch")) throw new Error('Batch case opening route or client flow is missing');
           if(!game.includes("/daily-case/open")||!game.includes('daily_case_claims')||!app.includes('DAILY JACKPOT')||!app.includes('daily-case-card')) throw new Error('Daily jackpot case is missing');
+          if(!game.includes("/daily-case/status")||!game.includes('daily_case_cooldowns')||!game.includes("INTERVAL '24 hours'")) throw new Error('24-hour DAILY JACKPOT server cooldown is missing');
+          if(!app.includes('daily-countdown')||!app.includes('DAILY_CASE_COOLDOWN_MS')||!html.includes('daily-jackpot-countdown-v2')) throw new Error('Animated DAILY JACKPOT countdown UI is missing');
           const manifest=JSON.parse(fs.readFileSync('frontend/manifest.webmanifest','utf8'));
           for(const icon of manifest.icons||[]){
             const file='frontend/'+icon.src.replace('./','');
@@ -81,7 +83,7 @@ jobs:
           }
           const sw=fs.readFileSync('frontend/sw.js','utf8');
           if(!sw.includes(appSrc.slice(2))) throw new Error('Service worker shell does not cache the active app.js URL');
-          if(!sw.includes('nightshift-pwa-v18')) throw new Error('Service worker cache version was not bumped');
+          if(!sw.includes('nightshift-pwa-v19')) throw new Error('Service worker cache version was not bumped');
           for(const id of ['progression','xpLevel','dailyClaimBtn','achievementList','inventoryList','cinematicBanner']) if(!html.includes('id="'+id+'"')) throw new Error('Missing OVERDRIVE UI: '+id);
           const routes=fs.readFileSync('backend/src/routes/game.js','utf8');
           for(const route of ["/profile/progression","/inventory","/daily/claim"]) if(!routes.includes(route)) throw new Error('Missing progression API route: '+route);
