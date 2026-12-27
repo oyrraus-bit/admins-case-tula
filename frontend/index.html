@@ -318,7 +318,7 @@ button:focus-visible,a:focus-visible{outline:2px solid #f3cf91;outline-offset:3p
 /* Unified case-opening dialog: one source of truth for desktop and mobile */
 html.modal-open,body.modal-open{overflow:hidden!important;overscroll-behavior:none}
 #promoModal{
-  display:grid;
+  display:none;
   position:fixed;
   inset:0;
   z-index:50;
@@ -331,6 +331,7 @@ html.modal-open,body.modal-open{overflow:hidden!important;overscroll-behavior:no
   overscroll-behavior:contain;
   -webkit-overflow-scrolling:touch;
 }
+#promoModal.show{display:grid}
 #promoModal.show{display:grid}
 #promoModal .box{
   position:relative;
