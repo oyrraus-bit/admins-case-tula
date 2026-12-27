@@ -192,6 +192,39 @@ body{background:radial-gradient(ellipse at 18% 0%,#263d5a55,transparent 38%),rad
 #openCase{background:linear-gradient(110deg,#ff647c,#9e213d);color:white}
 @media(max-width:720px){.hero{min-height:unset}.hero:after{bottom:8px}.hero h1{font-size:clamp(42px,12vw,62px)}}
 @media(prefers-reduced-motion:reduce){.hero-case{animation:none}}
+
+/* NIGHTSHIFT — CASE SELECTOR / full visual overhaul */
+#cases{padding-top:38px;padding-bottom:58px}
+#cases .section-head{align-items:center;margin-bottom:28px}
+#cases .section-head>div:first-child{max-width:620px}
+#cases .section-head h2{font-size:clamp(30px,4vw,46px);letter-spacing:-1.8px}
+#caseGrid.cases{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}
+#caseGrid .case-card{min-height:100%;display:grid;grid-template-columns:minmax(150px,.78fr) minmax(0,1.22fr);grid-template-rows:auto 1fr;column-gap:22px;align-items:center;padding:22px;overflow:hidden;border-radius:22px;background:linear-gradient(125deg,#202a3a 0%,#111a29 52%,#0b111c 100%);border:1px solid #d6bd8b35;box-shadow:0 20px 55px #0008;isolation:isolate}
+#caseGrid .case-card:before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(ellipse at 18% 55%,var(--glow,#76533a)35,transparent 65%);opacity:.2;pointer-events:none}
+#caseGrid .case-card:after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(115deg,transparent 20%,#ffffff0d 48%,transparent 72%);transform:translateX(-130%);transition:transform .8s;pointer-events:none}
+#caseGrid .case-card:hover:after{transform:translateX(130%)}
+#caseGrid .case-card-head{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+#caseGrid .case-serial{font-size:9px;letter-spacing:2px;color:#8290a4;font-weight:800}
+#caseGrid .case-visual{grid-column:1;grid-row:2;height:205px;margin:0;border-radius:18px;background:radial-gradient(ellipse at 50% 58%,var(--glow,#76533a)55,transparent 72%),linear-gradient(145deg,#ffffff0b,#00000022);overflow:visible}
+#caseGrid .case-visual:before{width:142px;height:142px;border:1px solid #f1d7a455;box-shadow:0 0 0 12px #ffffff06,0 0 55px var(--glow,#76533a);transform:rotate(45deg)}
+#caseGrid .crate{width:126px;height:126px;border-radius:29px;font-size:64px;box-shadow:0 28px 45px #000c,inset 0 1px #fff9,inset 0 -15px 25px #0008;animation:nightshiftCrate 4.5s ease-in-out infinite}
+#caseGrid .case-card:nth-child(even) .crate{animation-delay:-2.2s}
+@keyframes nightshiftCrate{0%,100%{transform:translateY(0) rotate(-5deg)}50%{transform:translateY(-11px) rotate(4deg)}}
+#caseGrid .case-info{grid-column:2;grid-row:2;min-width:0}
+#caseGrid .case-info h3{font-size:clamp(17px,2vw,22px);letter-spacing:-.5px;margin:2px 0 10px;color:#fff4df}
+#caseGrid .case-info>p{font-size:12px;line-height:1.75;min-height:0;margin:0 0 14px;color:#aab5c5}
+#caseGrid .case-prizes{border-top:1px solid #ffffff20;border-bottom:1px solid #ffffff20;padding:12px 0;color:#e5d1ae}
+#caseGrid .case-prizes summary{font-size:10px;font-weight:900;letter-spacing:1px;text-transform:uppercase}
+#caseGrid .case-prizes summary span{color:#8e9bad}
+#caseGrid .prize-line{padding:8px 0}
+#caseGrid .prize-name{font-size:11px;color:#e4e9f1}
+#caseGrid .case-bottom{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:16px;padding:0}
+#caseGrid .price{font-size:9px;letter-spacing:1px;color:#d9bd8c}
+#caseGrid .open-btn{padding:13px 15px;border-radius:10px;background:linear-gradient(115deg,#f1d8a8,#bd8f59);color:#17131a;border:0;font-size:9px;letter-spacing:1px;white-space:nowrap;box-shadow:0 9px 24px #d5ad7030}
+#caseGrid .open-btn:hover{transform:translateY(-3px);box-shadow:0 14px 28px #d5ad7040}
+@media(max-width:900px){#caseGrid.cases{grid-template-columns:1fr;gap:14px}}
+@media(max-width:520px){#caseGrid .case-card{grid-template-columns:112px minmax(0,1fr);gap:12px;padding:13px;border-radius:17px}#caseGrid .case-visual{height:150px}#caseGrid .case-visual:before{width:88px;height:88px}#caseGrid .crate{width:82px;height:82px;font-size:42px;border-radius:20px}#caseGrid .case-info h3{font-size:15px}#caseGrid .case-info>p{font-size:10px;line-height:1.55}#caseGrid .case-bottom{align-items:stretch;flex-direction:column;gap:9px}#caseGrid .open-btn{width:100%;padding:12px 8px;font-size:8px}#caseGrid .price{font-size:8px}#cases .section-head h2{font-size:29px}}
+@media(prefers-reduced-motion:reduce){#caseGrid .crate{animation:none}}
 </style>
 </head>
 <body>
@@ -203,5 +236,5 @@ body{background:radial-gradient(ellipse at 18% 0%,#263d5a55,transparent 38%),rad
 <div class="modal" id="authModal"><div class="box"><button class="x" data-close="authModal">×</button><div class="eyebrow">ЛИЧНЫЙ АККАУНТ</div><h2 id="authTitle">Вход в аккаунт</h2><p>Новые аккаунты создаются с балансом 0 ₽.</p><div class="auth-tabs"><button class="active" data-mode="login">Войти</button><button data-mode="register">Регистрация</button></div><form id="authForm"><input class="field" id="email" placeholder="Nick_Name" autocomplete="username" maxlength="32"><input class="field hidden" id="position" placeholder="Должность" maxlength="80"><input class="field" id="password" type="password" placeholder="Пароль (не менее 10 символов)" minlength="10" maxlength="128" required><button class="primary full" id="authSubmit">ВОЙТИ</button></form><div class="message" id="authMessage"></div><button class="secondary full hidden" id="logout">Выйти из аккаунта</button></div></div>
 <div class="modal" id="promoModal"><div class="box"><button class="x" data-close="promoModal">×</button><div class="eyebrow">BLACK CASES • DROP</div><h2 id="promoTitle">Открытие кейса</h2><p>Введи промокод, предназначенный для выбранного кейса.</p><input class="field" id="promoCode" placeholder="Промокод" maxlength="32"><button class="primary full" id="checkPromo">ПРОВЕРИТЬ ПРОМОКОД</button><div class="message" id="promoMessage"></div><button class="primary full hidden" id="openCase">ОТКРЫТЬ КЕЙС</button><div class="reel hidden" id="reel">🎁</div><div class="result" id="result"></div><div class="actions"><button class="secondary" data-close="promoModal">Закрыть</button></div></div></div>
 <div id="fxLayer" aria-hidden="true"></div><div class="message" id="toast" style="position:fixed;bottom:18px;left:50%;transform:translateX(-50%);z-index:50;background:#172333;padding:12px 18px;border-radius:10px;display:none"></div>
-<script src="./app.js?v=nightshift-arena-20261227" defer></script>
+<script src="./app.js?v=nightshift-case-cards-v2" defer></script>
 </body></html>
