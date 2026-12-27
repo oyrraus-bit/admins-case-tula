@@ -18,15 +18,15 @@ Node.js 20+, Express, PostgreSQL, Prisma. Это серверная основа
 ## Переменные окружения
 Скопируйте .env.example в .env и задайте DATABASE_URL, два разных случайных JWT-секрета длиной от 32 символов, FRONTEND_ORIGINS, ADMIN_EMAIL и уникальный ADMIN_PASSWORD длиной от 14 символов. Не публикуйте .env и не отправляйте секреты в чат.
 
-## Локальный запуск
+## Запуск новой базы
 ```bash
 npm install
 npx prisma generate
-npx prisma migrate dev --name init
+npm run db:migrate
 npm run db:seed
-npm run dev
+npm start
 ```
-Для локальной PostgreSQL задайте DATABASE_URL. Для production применяйте только проверенные миграции через `npx prisma migrate deploy`, предварительно сделав backup.
+Перед production-применением миграций сделайте резервную копию БД.
 
 ## API
 - POST /api/auth/register — {email,password,gameNick}
@@ -44,5 +44,5 @@ npm run dev
 ## Админка балансов
 Файл public/admin.html. Разместите его на HTTPS-хостинге, введите адрес API и войдите под учётной записью с ролью admin. Найдите пользователя и задайте ему точный новый баланс.
 
-## Важное про миграцию
-Миграция в prisma/migrations меняет DEFAULT для новых пользователей и не обнуляет существующие балансы. Если ваша база создана ранее без Prisma Migrate, не запускайте migrate deploy вслепую — сначала нужно согласовать baseline.
+## Миграции
+Первая миграция создаёт все таблицы. Вторая меняет DEFAULT баланса на 0 и не обнуляет существующие балансы. Если ваша база создана ранее вне Prisma Migrate, не запускайте migrate deploy вслепую — сначала нужно согласовать baseline.
