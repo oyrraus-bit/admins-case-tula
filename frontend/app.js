@@ -12,7 +12,7 @@
   async function api(path,opts={}){try{return await raw(path,opts)}catch(e){if(e.status===401&&s.refresh&&!path.startsWith('/api/auth/')){try{await refreshSession();return await raw(path,opts)}catch(x){logoutLocal();throw x}}throw e}}
   function say(id,msg){$(id).textContent=msg}
   function toast(msg){const el=$('toast');el.textContent=msg;el.style.display='block';setTimeout(()=>el.style.display='none',2600)}
-  function updateUser(){ $('balance').textContent=s.user?Number(s.user.balance).toLocaleString('ru-RU')+' ₽':'Войдите';$('authOpen').textContent=s.user?(s.user.gameNick||'Аккаунт'):'Войти';$('adminLink').classList.toggle('hidden',s.user?.role!=='admin');if(s.user?.role==='admin')$('adminLink').href='/admin.html';$('logout').classList.toggle('hidden',!s.user); }
+  function updateUser(){ $('balance').textContent=s.user?Number(s.user.balance).toLocaleString('ru-RU'):'Войдите';$('authOpen').textContent=s.user?(s.user.gameNick||'Аккаунт'):'Войти';$('adminLink').classList.toggle('hidden',s.user?.role!=='admin');if(s.user?.role==='admin')$('adminLink').href='/admin.html';$('logout').classList.toggle('hidden',!s.user); }
 
   const DAILY_CASE_COOLDOWN_MS=24*60*60*1000;
   let dailyCaseTicker=null;
@@ -41,16 +41,37 @@
     if(!dailyCaseTicker)dailyCaseTicker=setInterval(updateDailyCaseCard,1000);
   }
   const levelFromXp=xp=>Math.floor(Math.sqrt(Math.max(0,Number(xp)||0)/100))+1;
+  async function loadMissions(){
+    const host=$('missionList');if(!host)return;
+    if(!s.user){host.textContent='Войди, чтобы выполнять ежедневные задания.';return}
+    host.textContent='Загружаем задания…';
+    try{
+      const data=await api('/api/missions/today');host.replaceChildren();
+      (data.missions||[]).forEach(m=>{
+        const card=document.createElement('article');card.className='mission-card'+(m.claimed?' is-claimed':m.completed?' is-complete':'');
+        const icon=document.createElement('span');icon.className='mission-icon';icon.textContent=m.icon||'🎯';
+        const copy=document.createElement('div');copy.className='mission-copy';
+        const title=document.createElement('b');title.textContent=m.title;
+        const desc=document.createElement('small');desc.textContent=m.description+' · '+Math.min(m.progress,m.target)+'/'+m.target;
+        const track=document.createElement('div');track.className='mission-track';const fill=document.createElement('i');fill.style.width=Math.min(100,m.progress/m.target*100)+'%';track.append(fill);
+        copy.append(title,desc,track);
+        const action=document.createElement('button');action.type='button';action.className='mission-claim';action.disabled=!!m.claimed||!m.completed;action.textContent=m.claimed?'ПОЛУЧЕНО':m.completed?'ЗАБРАТЬ +'+m.reward:'+'+m.reward+' БАЛЛОВ';
+        action.addEventListener('click',async()=>{action.disabled=true;try{const result=await api('/api/missions/'+encodeURIComponent(m.code)+'/claim',{method:'POST',body:'{}'});if(s.user){s.user.balance=result.balance;updateUser()}tapHaptic([18,30,38]);toast('Миссия выполнена: +'+result.reward+' баллов');await loadMissions()}catch(error){toast(error.message);action.disabled=false}});
+        card.append(icon,copy,action);host.append(card);
+      });
+      if(!(data.missions||[]).length)host.textContent='Новые задания появятся завтра.';
+    }catch(error){host.textContent='Не удалось загрузить миссии: '+error.message}
+  }
   async function loadProgression(){
     const achievementHost=$('achievementList'),inventoryHost=$('inventoryList');
-    if(!s.user){$('xpLevel').textContent='LEVEL 1';$('xpValue').textContent='0 XP';$('xpProgress').style.width='0%';$('xpMeta').textContent='Войди, чтобы накапливать опыт.';$('dailyStatus').textContent='Войди, чтобы забрать ежедневную награду.';$('dailyClaimBtn').disabled=true;$('dailyStreak').textContent='СЕРИЯ 0 ДНЕЙ';$('achievementCount').textContent='0 / 6';$('inventoryCount').textContent='0 ПРЕДМЕТОВ';achievementHost.textContent='Войди, чтобы увидеть достижения.';inventoryHost.textContent='Здесь появятся выигранные призы.';return}
+    if(!s.user){$('xpLevel').textContent='LEVEL 1';$('xpValue').textContent='0 XP';$('xpProgress').style.width='0%';$('xpMeta').textContent='Войди, чтобы накапливать опыт.';$('dailyStatus').textContent='Войди, чтобы забрать ежедневную награду.';$('dailyClaimBtn').disabled=true;$('dailyStreak').textContent='СЕРИЯ 0 ДНЕЙ';$('achievementCount').textContent='0 / 6';$('inventoryCount').textContent='0 ПРЕДМЕТОВ';achievementHost.textContent='Войди, чтобы увидеть достижения.';inventoryHost.textContent='Здесь появятся выигранные призы.';$('missionList').textContent='Войди, чтобы выполнять ежедневные задания.';return}
     try{
       const [p,inv]=await Promise.all([api('/api/profile/progression'),api('/api/inventory')]);
       $('xpLevel').textContent='LEVEL '+p.level;$('xpValue').textContent=Number(p.xp).toLocaleString('ru-RU')+' XP';
       const span=Math.max(1,p.nextLevelXp-p.levelStartXp);$('xpProgress').style.width=Math.max(0,Math.min(100,(p.xp-p.levelStartXp)/span*100))+'%';
       $('xpMeta').textContent='До уровня '+(p.level+1)+': '+Math.max(0,p.nextLevelXp-p.xp)+' XP';
       $('dailyStreak').textContent='СЕРИЯ '+p.dailyStreak+' ДН.';
-      $('dailyStatus').textContent=p.dailyAvailable?'Бонус доступен: от 100 монет + опыт.':'Сегодня награда уже получена. Возвращайся завтра.';
+      $('dailyStatus').textContent=p.dailyAvailable?'Бонус доступен: от 100 баллов + опыт.':'Сегодня награда уже получена. Возвращайся завтра.';
       $('dailyClaimBtn').disabled=!p.dailyAvailable;$('dailyClaimBtn').textContent=p.dailyAvailable?'ЗАБРАТЬ БОНУС':'УЖЕ ПОЛУЧЕНО';
       $('achievementCount').textContent=(p.achievements?.length||0)+' / 6';
       achievementHost.replaceChildren();
@@ -93,7 +114,7 @@
   });
   document.querySelectorAll('.modal').forEach(m=>m.setAttribute('aria-hidden','true'));
   $('authOpen').onclick=()=>{mode('login');show('authModal')};document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>mode(b.dataset.mode));document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>hide(b.dataset.close));document.querySelectorAll('.modal').forEach(m=>m.onclick=e=>{if(e.target===m)hide(m.id)});
-  $('authForm').onsubmit=async e=>{e.preventDefault();$('authSubmit').disabled=true;say('authMessage','Подождите…');const identity=$('email').value.trim();const body={password:$('password').value};if(s.mode==='register'){body.gameNick=identity;body.position=$('position').value.trim()}else body.gameNick=identity;try{const d=await raw('/api/auth/'+(s.mode==='register'?'register':'login'),{method:'POST',body:JSON.stringify(body)},'');saveTokens(d);s.user=d.user;updateUser();hide('authModal');$('password').value='';$('email').value='';$('position').value='';await history();await loadProgression();await loadDailyCaseStatus();toast(s.mode==='register'?'Аккаунт создан. Баланс 0 ₽':'Вход выполнен')}catch(x){say('authMessage',x.message)}finally{$('authSubmit').disabled=false}};
+  $('authForm').onsubmit=async e=>{e.preventDefault();$('authSubmit').disabled=true;say('authMessage','Подождите…');const identity=$('email').value.trim();const body={password:$('password').value};if(s.mode==='register'){body.gameNick=identity;body.position=$('position').value.trim()}else body.gameNick=identity;try{const d=await raw('/api/auth/'+(s.mode==='register'?'register':'login'),{method:'POST',body:JSON.stringify(body)},'');saveTokens(d);s.user=d.user;updateUser();hide('authModal');$('password').value='';$('email').value='';$('position').value='';await history();await loadProgression();await loadDailyCaseStatus();toast(s.mode==='register'?'Аккаунт создан. Баланс 0 БАЛЛОВ':'Вход выполнен')}catch(x){say('authMessage',x.message)}finally{$('authSubmit').disabled=false}};
   $('logout').onclick=async()=>{try{if(s.refresh)await raw('/api/auth/logout',{method:'POST',body:JSON.stringify({refreshToken:s.refresh})},'')}catch(_){}logoutLocal();hide('authModal');toast('Вы вышли из аккаунта')};
   function renderCases(){
     const host=$('caseGrid');host.replaceChildren();
@@ -125,7 +146,7 @@
       const rarityStrip=document.createElement('div');rarityStrip.className='case-rarity-strip';const counts={};(Array.isArray(c.rewards)?c.rewards:[]).forEach(reward=>{const rarity=String(reward.rarity||'common').toLowerCase();counts[rarity]=(counts[rarity]||0)+1});
       const rarityOrder=['legendary','epic','rare','common','bomb'];const rarityLabels={legendary:'LEGENDARY',epic:'EPIC',rare:'RARE',common:'COMMON',bomb:'BOMB'};
       rarityOrder.filter(r=>counts[r]).slice(0,3).forEach(r=>{const chip=document.createElement('span');chip.className='case-rarity-chip rarity-'+r;chip.textContent=rarityLabels[r]+' · '+counts[r];rarityStrip.append(chip)});
-      const bottom=document.createElement('div');bottom.className='case-bottom';const price=document.createElement('span');price.className='price';price.textContent=c.daily?'БЕСПЛАТНО · 1 РАЗ В ДЕНЬ':Number(c.price||0).toLocaleString('ru-RU')+' ₽';
+      const bottom=document.createElement('div');bottom.className='case-bottom';const price=document.createElement('span');price.className='price';price.textContent=c.daily?'БЕСПЛАТНО · 1 РАЗ В ДЕНЬ':Number(c.price||0).toLocaleString('ru-RU')+' БАЛЛОВ';
       const actions=document.createElement('div');actions.className='case-bottom-actions';if(c.daily){const cooldown=document.createElement('div');cooldown.className='daily-countdown';const orbit=document.createElement('span');orbit.className='daily-countdown-orbit';orbit.setAttribute('aria-hidden','true');const copyWrap=document.createElement('span');copyWrap.className='daily-countdown-copy';const label=document.createElement('small');label.dataset.dailyCopy='true';label.textContent='ПРОВЕРЯЕМ ДОСТУП';const timerValue=document.createElement('b');timerValue.dataset.dailyTimer='true';timerValue.textContent='--:--:--';copyWrap.append(label,timerValue);cooldown.append(orbit,copyWrap);bottom.append(cooldown)}const preview=document.createElement('button');preview.type='button';preview.className='prize-preview-btn';preview.textContent='🎁 ПРИЗЫ';preview.dataset.index=String(index);const button=document.createElement('button');button.type='button';button.className='open-btn';button.textContent=c.daily?'ЗАБРАТЬ':'ОТКРЫТЬ';button.dataset.index=String(index);actions.append(preview,button);bottom.append(price,actions);info.append(title,desc,prizeCount,rarityStrip,bottom);card.append(head,visual,info);host.append(card);
     });
     updateDailyCaseCard();
@@ -163,7 +184,7 @@
       return true;
     });
     $('prizePreviewTitle').textContent=c.name||'Состав кейса';
-    $('prizePreviewMeta').textContent=c.daily?'БЕСПЛАТНО · 1 РАЗ В СУТКИ · ВЫИГРЫШ НА БАЛАНС':displayRewards.length+' '+(displayRewards.length===1?'награда':displayRewards.length>1&&displayRewards.length<5?'награды':'наград')+' · кейс '+Number(c.price||0).toLocaleString('ru-RU')+' ₽';
+    $('prizePreviewMeta').textContent=c.daily?'БЕСПЛАТНО · 1 РАЗ В СУТКИ · ВЫИГРЫШ НА БАЛАНС':displayRewards.length+' '+(displayRewards.length===1?'награда':displayRewards.length>1&&displayRewards.length<5?'награды':'наград')+' · кейс '+Number(c.price||0).toLocaleString('ru-RU')+' БАЛЛОВ';
     if(!displayRewards.length){const empty=document.createElement('p');empty.className='muted';empty.textContent='Список наград пока пуст.';host.append(empty)}
     displayRewards.forEach((r,index)=>{
       const rawRarity=String(r.rarity||r.type||'standard').trim().toLowerCase();
@@ -180,7 +201,7 @@
       const name=document.createElement('b');name.textContent=r.name||'Награда';
       const detail=document.createElement('small');
       const rewardValue=[r.value,r.price,r.amount].find(v=>v!==undefined&&v!==null&&v!==''&&Number.isFinite(Number(v)));
-      detail.textContent=rewardValue!==undefined?Number(rewardValue).toLocaleString('ru-RU')+(c.daily?' ИВ':' ₽'):'ВОЗМОЖНАЯ НАГРАДА';
+      detail.textContent=rewardValue!==undefined?Number(rewardValue).toLocaleString('ru-RU')+(c.daily?' ИВ':' БАЛЛОВ'):'ВОЗМОЖНАЯ НАГРАДА';
       copy.append(name,detail);
       item.append(top,iconWrap,copy);host.append(item);
     });
@@ -194,7 +215,7 @@
   $('favoritesToggle').addEventListener('click',()=>{s.favoritesOnly=!s.favoritesOnly;$('favoritesToggle').setAttribute('aria-pressed',String(s.favoritesOnly));$('favoritesToggle').textContent=s.favoritesOnly?'★ ИЗБРАННОЕ':'☆ ИЗБРАННОЕ';renderCases()});
   function tapHaptic(pattern=12){try{if(typeof navigator!=='undefined'&&typeof navigator.vibrate==='function')navigator.vibrate(pattern)}catch(_){}}
   function resultHaptic(reward,lost=false){if(lost){tapHaptic([38,28,58]);return}const rarity=String(reward?.rarity||'common').toLowerCase();if(rarity==='legendary')tapHaptic([22,35,38,35,62]);else if(rarity==='epic')tapHaptic([20,28,38]);else if(rarity==='rare')tapHaptic([18,24,28]);else tapHaptic(16)}
-  function setOpenCount(count){s.openCount=[1,2,3,5].includes(count)?count:1;document.querySelectorAll('[data-open-count]').forEach(button=>{const active=Number(button.dataset.openCount)===s.openCount;button.classList.toggle('active',active);button.setAttribute('aria-pressed',String(active))});const batch=s.openCount>1;$('promoCode').classList.toggle('hidden',batch);$('checkPromo').classList.toggle('hidden',batch);if(batch){s.code='';$('promoCode').value=''}const price=Number(s.selected?.price||0);const total=price*s.openCount;if(s.selected?.daily){$('openCase').textContent=s.dailyCaseAvailable?'ЗАБРАТЬ ПРИЗ':'DAILY JACKPOT';$('openCase').disabled=!s.dailyCaseAvailable;say('promoMessage',s.dailyCaseAvailable?'Твой бесплатный шанс готов!':'Кейс перезаряжается 24 часа после открытия.')}else{$('openCase').textContent=batch?'ОТКРЫТЬ ×'+s.openCount+' ЗА '+total.toLocaleString('ru-RU')+' ₽':'ОТКРЫТЬ ЗА '+price.toLocaleString('ru-RU')+' ₽';say('promoMessage',batch?'Пакет из '+s.openCount+' кейсов · всего '+total.toLocaleString('ru-RU')+' ₽. Списание выполняется одной операцией.':'Стоимость открытия: '+price.toLocaleString('ru-RU')+' ₽')};}
+  function setOpenCount(count){s.openCount=[1,2,3,5].includes(count)?count:1;document.querySelectorAll('[data-open-count]').forEach(button=>{const active=Number(button.dataset.openCount)===s.openCount;button.classList.toggle('active',active);button.setAttribute('aria-pressed',String(active))});const batch=s.openCount>1;$('promoCode').classList.toggle('hidden',batch);$('checkPromo').classList.toggle('hidden',batch);if(batch){s.code='';$('promoCode').value=''}const price=Number(s.selected?.price||0);const total=price*s.openCount;if(s.selected?.daily){$('openCase').textContent=s.dailyCaseAvailable?'ЗАБРАТЬ ПРИЗ':'DAILY JACKPOT';$('openCase').disabled=!s.dailyCaseAvailable;say('promoMessage',s.dailyCaseAvailable?'Твой бесплатный шанс готов!':'Кейс перезаряжается 24 часа после открытия.')}else{$('openCase').textContent=batch?'ОТКРЫТЬ ×'+s.openCount+' ЗА '+total.toLocaleString('ru-RU')+' БАЛЛОВ':'ОТКРЫТЬ ЗА '+price.toLocaleString('ru-RU')+' БАЛЛОВ';say('promoMessage',batch?'Пакет из '+s.openCount+' кейсов · всего '+total.toLocaleString('ru-RU')+' БАЛЛОВ. Списание выполняется одной операцией.':'Стоимость открытия: '+price.toLocaleString('ru-RU')+' БАЛЛОВ')};}
   document.querySelectorAll('[data-open-count]').forEach(button=>button.addEventListener('click',()=>setOpenCount(Number(button.dataset.openCount))));
   function choose(i){tapHaptic();if(!s.user){mode('login');show('authModal');toast('Войди или зарегистрируй аккаунт');return}s.selected=s.cases[i];s.code='';$('promoModal').classList.toggle('daily-case-active',!!s.selected.daily);$('promoTitle').textContent=s.selected.name;$('promoCode').value='';say('result','');$('result').classList.remove('win-result','lose-result');$('checkPromo').classList.toggle('hidden',!!s.selected.daily);$('promoCode').classList.toggle('hidden',!!s.selected.daily);$('openCase').classList.remove('hidden');$('openCase').disabled=!!(s.selected.daily&&s.dailyCaseNextAt&&Date.parse(s.dailyCaseNextAt)>Date.now());$('openCase').textContent=s.selected.daily?(s.dailyCaseAvailable?'ЗАБРАТЬ ПРИЗ':'DAILY JACKPOT'):'ОТКРЫТЬ КЕЙС';if(s.selected.daily)say('promoMessage',s.dailyCaseAvailable?'Твой бесплатный шанс готов!':'Кейс перезаряжается 24 часа после открытия.');setOpenCount(1);$('reel').classList.add('hidden');$('reel').classList.remove('win','lose','bomb-mode','rare-flash','reel-stopped','batch-mode');$('promoModal').classList.remove('batch-active');show('promoModal')}
   $('checkPromo').onclick=async()=>{const code=$('promoCode').value.trim().toUpperCase();if(!code){say('promoMessage','Введи промокод');return}$('checkPromo').disabled=true;say('promoMessage','Проверяем промокод…');try{await api('/api/promos/validate',{method:'POST',body:JSON.stringify({code,caseId:s.selected.id})});s.code=code;say('promoMessage','Промокод принят сервером');$('checkPromo').classList.add('hidden');$('openCase').classList.remove('hidden')}catch(e){say('promoMessage',e.message)}finally{$('checkPromo').disabled=false}};
