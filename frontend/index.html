@@ -400,6 +400,22 @@ header{padding-top:var(--safe-top)}
 @media(hover:none){.case-card:hover{transform:none}.case-card:hover .case-icon{transform:none;filter:none}}
 @media(display-mode:standalone){header{padding-top:var(--safe-top)}body{user-select:none}input,textarea{user-select:text}}
 
+
+/* NIGHTSHIFT MOBILE COMMAND DOCK */
+.mobile-dock{display:none}
+@media(max-width:720px){
+  body{padding-bottom:calc(78px + env(safe-area-inset-bottom,0px))}
+  .mobile-dock{position:fixed;z-index:45;left:10px;right:10px;bottom:calc(8px + env(safe-area-inset-bottom,0px));height:62px;padding:5px 8px;display:grid;grid-template-columns:repeat(4,1fr);gap:4px;border:1px solid #d8c39b36;border-radius:19px;background:linear-gradient(145deg,rgba(27,34,47,.96),rgba(9,13,21,.97));box-shadow:0 16px 45px #000b,inset 0 1px #ffffff18;backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px)}
+  .dock-link{min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border:0;border-radius:13px;background:transparent;color:#8995a8;text-decoration:none;min-height:50px;padding:4px}
+  .dock-link>span{font-size:19px;line-height:1;color:#b8a17b}
+  .dock-link small{font-size:7px;letter-spacing:1px;font-weight:900}
+  .dock-link.active{background:linear-gradient(145deg,#d9bd8b24,#d9bd8b08);color:#f4dfb6;box-shadow:inset 0 0 0 1px #d9bd8b26}
+  .dock-link.active>span{color:#ffe2ae;text-shadow:0 0 14px #d9bd8b77}
+  .dock-link:active{transform:scale(.94)}
+  .dock-link:focus-visible{outline:2px solid #e9c98f;outline-offset:-2px}
+  #toast{bottom:calc(82px + env(safe-area-inset-bottom,0px))!important}
+}
+
 </style>
 </head>
 <body>
@@ -408,6 +424,12 @@ header{padding-top:var(--safe-top)}
 <main class="wrap"><section class="hero"><div><div class="eyebrow">NIGHTSHIFT • DROP ARENA / SEASON 01</div><h1>ТВОЙ ХОД.<br><span>ТВОЙ ДРОП.</span></h1><p>Выбирай коллекцию и открывай кейсы за баланс. Каждый результат фиксируется сервером и сохраняется в истории твоего аккаунта.</p><button class="primary" onclick="document.querySelector('#cases').scrollIntoView({behavior:'smooth'})">ВОЙТИ В АРЕНУ ↗</button></div><div class="hero-art"><div class="orb"></div><div class="hero-case"><div class="case-emblem">◆</div><strong>BLACK</strong><small>LIMITED DROP</small></div><div class="float one">🔥 Редкий дроп</div><div class="float two">ОТКРЫТИЕ <b>ЗА БАЛАНС</b></div></div></section>
 <section id="cases"><div class="section-head"><div><div class="eyebrow">LIVE COLLECTION / 01</div><h2>Выбери свою миссию</h2><p>Каждый кейс — отдельная коллекция. Цена списывается с баланса перед открытием.</p></div><div class="tabs"><button class="tab active" data-filter="all">Все</button><button class="tab" data-filter="premium">Эксклюзив</button><button class="tab" data-filter="season">Сезонный</button><button class="tab" data-filter="high-risk">High Risk</button></div></div><div class="cases" id="caseGrid"><p class="muted">Загрузка кейсов…</p></div></section>
 <section class="drop-journal"><div class="section-head"><div><div class="eyebrow">PLAYER LOG / PRIVATE</div><h2 id="journalTitle">Твои последние дропы</h2><p>Все открытия сохраняются в аккаунте.</p></div><button class="secondary" id="refreshHistory">Обновить</button></div><div class="journal" id="journalList"><p class="muted">Войди в аккаунт, чтобы видеть историю.</p></div></section><section class="how-panel" id="how"><div class="section-head"><div><div class="eyebrow">MISSION PROTOCOL</div><h2>Как работает арена</h2><p>Понятный путь от выбора кейса до результата.</p></div></div><div class="how-grid"><article class="how-card"><div class="how-icon">🎯</div><h3>Выбери кейс</h3><p>Открой список наград и выбери коллекцию.</p></article><article class="how-card"><div class="how-icon">🔐</div><h3>Проверь баланс</h3><p>Войди по Nick_Name и введи персональный промокод.</p></article><article class="how-card"><div class="how-icon">✨</div><h3>Запусти рулетку</h3><p>Дождись результата, который определяет сервер.</p></article></div><p class="muted">Баланс, промокоды и результаты проверяются сервером.</p></section></main>
+<nav class="mobile-dock" aria-label="Быстрая навигация">
+  <a class="dock-link active" href="#cases" data-dock="cases"><span>◇</span><small>АРЕНА</small></a>
+  <a class="dock-link" href="#journalTitle" data-dock="journalTitle"><span>✦</span><small>ДРОПЫ</small></a>
+  <a class="dock-link" href="#how" data-dock="how"><span>⌘</span><small>ПРАВИЛА</small></a>
+  <button class="dock-link" type="button" id="mobileAccountButton"><span>◉</span><small>АККАУНТ</small></button>
+</nav>
 <footer><div class="wrap">© 2026 NIGHTSHIFT CASE ARENA. Баланс и награды — внутриигровые условные единицы.</div></footer>
 <div class="modal" id="authModal"><div class="box"><button class="x" data-close="authModal">×</button><div class="eyebrow">ЛИЧНЫЙ АККАУНТ</div><h2 id="authTitle">Вход в аккаунт</h2><p>Новые аккаунты создаются с балансом 0 ₽.</p><div class="auth-tabs"><button class="active" data-mode="login">Войти</button><button data-mode="register">Регистрация</button></div><form id="authForm"><input class="field" id="email" placeholder="Nick_Name" autocomplete="username" maxlength="32"><input class="field hidden" id="position" placeholder="Должность" maxlength="80"><input class="field" id="password" type="password" placeholder="Пароль (не менее 10 символов)" minlength="10" maxlength="128" required><button class="primary full" id="authSubmit">ВОЙТИ</button></form><div class="message" id="authMessage"></div><button class="secondary full hidden" id="logout">Выйти из аккаунта</button></div></div>
 <div class="modal" id="promoModal"><div class="box"><button class="x" data-close="promoModal">×</button><div class="eyebrow">BLACK CASES • DROP</div><h2 id="promoTitle">Открытие кейса</h2><p>Открытие оплачивается с твоего баланса. Промокод — необязательный способ бесплатного доступа, если он у тебя есть.</p><input class="field" id="promoCode" placeholder="Промокод" maxlength="32"><button class="primary full" id="checkPromo">ПРОВЕРИТЬ ПРОМОКОД</button><div class="message" id="promoMessage"></div><button class="primary full hidden" id="openCase">ОТКРЫТЬ КЕЙС</button><div class="reel hidden" id="reel">🎁</div><div class="result" id="result"></div><div class="actions"><button class="secondary" data-close="promoModal">Закрыть</button></div></div></div>
