@@ -62,4 +62,15 @@
 @media(prefers-reduced-motion:reduce){#caseGrid .case-card,#caseGrid .crate,#caseGrid .open-btn{transition:none}}
 </style>
 
+<style id="roulette-mobile-performance-20261227">
+/* Smooth roulette: lightweight GPU-only movement on mobile */
+#reel{contain:layout paint;isolation:isolate;overflow:hidden;touch-action:pan-y}
+#reel .reel-track{display:flex;gap:10px;width:max-content;max-width:none;left:0;top:50%;align-items:center;backface-visibility:hidden;transform:translate3d(0,-50%,0);will-change:transform}
+#reel .reel-tile{flex:0 0 96px;width:96px;height:96px;contain:layout paint;backface-visibility:hidden}
+#reel .reel-loading{animation:rouletteWarmup 1.05s linear infinite;will-change:transform}
+#reel .reel-final{animation:none}
+@keyframes rouletteWarmup{from{transform:translate3d(0,-50%,0)}to{transform:translate3d(-212px,-50%,0)}}
+@media(max-width:520px){#reel{height:128px;margin:14px 0;padding:12px 0}#reel .reel-tile{flex-basis:88px;width:88px;height:88px;font-size:29px}#reel .reel-tile small{max-width:78px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:9px}}
+@media(prefers-reduced-motion:reduce){#reel .reel-loading{animation-duration:2.4s}}
+</style>
 </body></html>
