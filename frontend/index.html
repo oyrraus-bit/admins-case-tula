@@ -90,4 +90,26 @@
 .live-separator{flex:none;color:#bda16e;font-size:10px;opacity:.7}
 @media(max-width:520px){.live-ticker{gap:8px;padding:8px 10px}.live-label{font-size:8px;letter-spacing:1px}.live-track{gap:7px}.live-prize-card{min-width:116px;max-width:148px;padding:6px 8px;gap:6px}.live-prize-icon{width:30px;height:30px;font-size:18px}.live-prize-copy b{max-width:95px;font-size:9px}}
 </style>
-</body></html>
+
+<style id="nightshift-performance-pass-20261227">
+/* Mobile performance pass: reduce paint, blur and always-running decoration */
+#fxLayer{contain:strict;pointer-events:none}
+#fxLayer .fx-spark,#fxLayer .fx-shard,#fxLayer .confetti-piece{will-change:transform,opacity}
+#reel{contain:layout paint style;isolation:isolate;overflow:hidden}
+#reel .reel-track{transform:translate3d(0,-50%,0);backface-visibility:hidden;will-change:transform}
+#reel .reel-loading{animation:rouletteWarmup 1.7s linear infinite}
+#reel .reel-final{animation:none}
+@media(max-width:720px){
+  header{backdrop-filter:none;-webkit-backdrop-filter:none}
+  .modal{backdrop-filter:none;-webkit-backdrop-filter:none}
+  .case-emblem{animation:none!important;transform:rotate(-5deg)}
+  #reel .reel-tile{flex-basis:82px;width:82px;height:86px}
+  #reel{height:122px;padding:10px 0}
+}
+@media(prefers-reduced-motion:reduce){
+  #reel .reel-loading{animation:none!important}
+  #reel .reel-track{transition-duration:.01ms!important}
+  .case-emblem{animation:none!important}
+}
+</style>
+\n<script src="./app.js?v=nightshift-performance-20261227" defer></script>\n</body></html>
