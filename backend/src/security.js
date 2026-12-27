@@ -10,7 +10,7 @@ export function signRefresh(user) {
 }
 export async function auth(req,res,next) {
   try {
-    const token = (req.headers.authorization || '').replace(/^Bearer\\s+/i,'');
+    const token = (req.headers.authorization || '').replace(/^Bearer\s+/i,'');
     if (!token) return res.status(401).json({ error: 'Требуется авторизация' });
     const payload = jwt.verify(token, process.env.JWT_ACCESS_SECRET);
     const user = await prisma.user.findUnique({ where: { id: payload.sub }, select: { id:true,email:true,gameNick:true,role:true,balance:true } });
