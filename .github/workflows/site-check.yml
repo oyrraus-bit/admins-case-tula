@@ -72,3 +72,10 @@ jobs:
           if(!sw.includes('nightshift-pwa-v4')) throw new Error('Service worker cache version was not bumped');
           console.log('PWA manifest, icons, app bootstrap and cache: valid');
           NODE
+
+      - name: Check public live feed privacy
+        run: |
+          curl --fail --silent --show-error --retry 8 --retry-delay 10 --retry-connrefused \
+            -H 'Origin: https://nightshift-case-arena.onrender.com' \
+            https://admins-case-tula-api.onrender.com/api/live-drops -o /tmp/live-drops.json
+          node -e "const d=JSON.parse(require('fs').readFileSync('/tmp/live-drops.json','utf8'));if(!Array.isArray(d.drops))process.exit(1);for(const x of d.drops){if('nick' in x||'caseName' in x)throw new Error('Public feed leaks player or case details');if(!x.reward)throw new Error('Missing reward snapshot')}console.log('Public feed contains prize cards only')"
