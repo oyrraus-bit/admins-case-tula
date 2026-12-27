@@ -22,8 +22,6 @@ const app = express();
 const serverDir = path.dirname(fileURLToPath(import.meta.url));
 const publicDir = path.join(serverDir, '../public');
 const frontendDir = path.join(serverDir, '../../frontend');
-app.use(express.static(publicDir, { index: false }));
-app.use(express.static(frontendDir));
 app.set('trust proxy', 1);
 app.use(helmet({ contentSecurityPolicy: { directives: { connectSrc: ["'self'", 'https://admins-case-tula-api.onrender.com'] } } }));
 const origins = (process.env.FRONTEND_ORIGINS || '').split(',').map(x => x.trim()).filter(Boolean);
@@ -35,6 +33,8 @@ app.use(cors({
   methods: ['GET','POST','PUT','PATCH','DELETE'],
   allowedHeaders: ['Content-Type','Authorization']
 }));
+app.use(express.static(publicDir, { index: false }));
+app.use(express.static(frontendDir));
 app.use(express.json({ limit: '32kb' }));
 app.get('/health', (_req,res) => res.json({ ok: true, service: 'admins-case-api' }));
 app.use('/api', rateLimit({ windowMs: 15*60*1000, limit: 300, standardHeaders: true, legacyHeaders: false }));
