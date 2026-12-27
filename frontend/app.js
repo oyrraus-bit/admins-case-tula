@@ -12,7 +12,31 @@
   function say(id,msg){$(id).textContent=msg}
   function toast(msg){const el=$('toast');el.textContent=msg;el.style.display='block';setTimeout(()=>el.style.display='none',2600)}
   function updateUser(){ $('balance').textContent=s.user?Number(s.user.balance).toLocaleString('ru-RU')+' ₽':'Войдите';$('authOpen').textContent=s.user?(s.user.gameNick||'Аккаунт'):'Войти';$('adminLink').classList.toggle('hidden',s.user?.role!=='admin');if(s.user?.role==='admin')$('adminLink').href='/admin.html';$('logout').classList.toggle('hidden',!s.user); }
-  function logoutLocal(){saveTokens({});s.user=null;updateUser();history();}
+
+  const levelFromXp=xp=>Math.floor(Math.sqrt(Math.max(0,Number(xp)||0)/100))+1;
+  async function loadProgression(){
+    const achievementHost=$('achievementList'),inventoryHost=$('inventoryList');
+    if(!s.user){$('xpLevel').textContent='LEVEL 1';$('xpValue').textContent='0 XP';$('xpProgress').style.width='0%';$('xpMeta').textContent='Войди, чтобы накапливать опыт.';$('dailyStatus').textContent='Войди, чтобы забрать ежедневную награду.';$('dailyClaimBtn').disabled=true;$('dailyStreak').textContent='СЕРИЯ 0 ДНЕЙ';$('achievementCount').textContent='0 / 6';$('inventoryCount').textContent='0 ПРЕДМЕТОВ';achievementHost.textContent='Войди, чтобы увидеть достижения.';inventoryHost.textContent='Здесь появятся выигранные призы.';return}
+    try{
+      const [p,inv]=await Promise.all([api('/api/profile/progression'),api('/api/inventory')]);
+      $('xpLevel').textContent='LEVEL '+p.level;$('xpValue').textContent=Number(p.xp).toLocaleString('ru-RU')+' XP';
+      const span=Math.max(1,p.nextLevelXp-p.levelStartXp);$('xpProgress').style.width=Math.max(0,Math.min(100,(p.xp-p.levelStartXp)/span*100))+'%';
+      $('xpMeta').textContent='До уровня '+(p.level+1)+': '+Math.max(0,p.nextLevelXp-p.xp)+' XP';
+      $('dailyStreak').textContent='СЕРИЯ '+p.dailyStreak+' ДН.';
+      $('dailyStatus').textContent=p.dailyAvailable?'Бонус доступен: от 100 монет + опыт.':'Сегодня награда уже получена. Возвращайся завтра.';
+      $('dailyClaimBtn').disabled=!p.dailyAvailable;$('dailyClaimBtn').textContent=p.dailyAvailable?'ЗАБРАТЬ БОНУС':'УЖЕ ПОЛУЧЕНО';
+      $('achievementCount').textContent=(p.achievements?.length||0)+' / 6';
+      achievementHost.replaceChildren();
+      const icons={'first-drop':'🎯','ten-drops':'🔥','fifty-drops':'🏆','collector-10':'🎒','rare-drop':'💎','legendary-drop':'👑'};
+      if(!p.achievements?.length)achievementHost.textContent='Первые достижения ждут тебя.';
+      (p.achievements||[]).forEach(a=>{const row=document.createElement('div');row.className='achievement-item';const icon=document.createElement('span');icon.className='a-icon';icon.textContent=icons[a.code]||'🏅';const copy=document.createElement('div');const title=document.createElement('b');title.textContent=a.title;const desc=document.createElement('small');desc.textContent=a.description;copy.append(title,desc);row.append(icon,copy);achievementHost.append(row)});
+      const items=inv.items||[];$('inventoryCount').textContent=items.length+' ПРЕДМЕТОВ';inventoryHost.replaceChildren();
+      if(!items.length)inventoryHost.textContent='Пока нет выигранных призов.';
+      items.slice(0,12).forEach(item=>{const r=item.rewardSnapshot||{};const row=document.createElement('div');row.className='inventory-item';const icon=document.createElement('span');icon.className='i-icon';icon.textContent=r.icon||'🎁';const copy=document.createElement('div');const name=document.createElement('b');name.textContent=r.name||'Награда';const meta=document.createElement('small');meta.textContent=(r.rarity||'DROP').toUpperCase()+' · '+new Date(item.createdAt).toLocaleDateString('ru-RU');copy.append(name,meta);row.append(icon,copy);inventoryHost.append(row)});
+    }catch(e){$('dailyStatus').textContent='Не удалось загрузить прогресс: '+e.message}
+  }
+  $('dailyClaimBtn').addEventListener('click',async()=>{const btn=$('dailyClaimBtn');btn.disabled=true;try{const d=await api('/api/daily/claim',{method:'POST',body:'{}'});if(s.user){s.user.balance=d.balance;updateUser()}toast('Ежедневный бонус: +'+d.bonus+' · серия '+d.streak);await loadProgression()}catch(e){toast(e.message);btn.disabled=false}});
+\n  function logoutLocal(){saveTokens({});s.user=null;updateUser();history();}
   function mode(m){s.mode=m;document.querySelectorAll('[data-mode]').forEach(b=>b.classList.toggle('active',b.dataset.mode===m));$('position').classList.toggle('hidden',m!=='register');$('email').placeholder='Nick_Name';$('email').type='text';$('email').required=true;$('authTitle').textContent=m==='register'?'Регистрация':'Вход в аккаунт';$('authSubmit').textContent=m==='register'?'СОЗДАТЬ АККАУНТ':'ВОЙТИ';say('authMessage','');}
   let modalReturnFocus=null;
   function syncModalScroll(){
@@ -41,7 +65,7 @@
   });
   document.querySelectorAll('.modal').forEach(m=>m.setAttribute('aria-hidden','true'));
   $('authOpen').onclick=()=>{mode('login');show('authModal')};document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>mode(b.dataset.mode));document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>hide(b.dataset.close));document.querySelectorAll('.modal').forEach(m=>m.onclick=e=>{if(e.target===m)hide(m.id)});
-  $('authForm').onsubmit=async e=>{e.preventDefault();$('authSubmit').disabled=true;say('authMessage','Подождите…');const identity=$('email').value.trim();const body={password:$('password').value};if(s.mode==='register'){body.gameNick=identity;body.position=$('position').value.trim()}else body.gameNick=identity;try{const d=await raw('/api/auth/'+(s.mode==='register'?'register':'login'),{method:'POST',body:JSON.stringify(body)},'');saveTokens(d);s.user=d.user;updateUser();hide('authModal');$('password').value='';$('email').value='';$('position').value='';await history();toast(s.mode==='register'?'Аккаунт создан. Баланс 0 ₽':'Вход выполнен')}catch(x){say('authMessage',x.message)}finally{$('authSubmit').disabled=false}};
+  $('authForm').onsubmit=async e=>{e.preventDefault();$('authSubmit').disabled=true;say('authMessage','Подождите…');const identity=$('email').value.trim();const body={password:$('password').value};if(s.mode==='register'){body.gameNick=identity;body.position=$('position').value.trim()}else body.gameNick=identity;try{const d=await raw('/api/auth/'+(s.mode==='register'?'register':'login'),{method:'POST',body:JSON.stringify(body)},'');saveTokens(d);s.user=d.user;updateUser();hide('authModal');$('password').value='';$('email').value='';$('position').value='';await history();await loadProgression();toast(s.mode==='register'?'Аккаунт создан. Баланс 0 ₽':'Вход выполнен')}catch(x){say('authMessage',x.message)}finally{$('authSubmit').disabled=false}};
   $('logout').onclick=async()=>{try{if(s.refresh)await raw('/api/auth/logout',{method:'POST',body:JSON.stringify({refreshToken:s.refresh})},'')}catch(_){}logoutLocal();hide('authModal');toast('Вы вышли из аккаунта')};
   function renderCases(){
     const host=$('caseGrid');host.replaceChildren();
@@ -141,6 +165,7 @@ function celebrateBomb(){document.body.classList.remove('result-win');document.b
   $('openCase').onclick=async()=>{
     if(s.busy||!s.selected)return;
     s.busy=true;
+    $('promoModal').classList.add('cinematic-active');$('cinematicBanner').querySelector('b').textContent='СИСТЕМА ПОДГОТАВЛИВАЕТ ОТКРЫТИЕ';setTimeout(()=>{if($('promoModal').classList.contains('cinematic-active'))$('cinematicBanner').querySelector('b').textContent='РЕЗУЛЬТАТ ЗАФИКСИРОВАН СЕРВЕРОМ'},900);
     tapHaptic(16);
     $('openCase').disabled=true;
     unlockAudio();
@@ -183,7 +208,7 @@ function celebrateBomb(){document.body.classList.remove('result-win');document.b
         const hasBomb=rewards.some(item=>item.isLoss===true||item.is_loss===true||String(item.rarity||'').toLowerCase()==='bomb');
         if(hasBomb){reel.classList.add('bomb-mode');celebrateBomb();playBombSound();resultHaptic({},true)}else{celebrateWin();playRewardSound(rewards.some(x=>x.rarity==='legendary')?'legendary':rewards.some(x=>x.rarity==='epic')?'epic':'rare');const topReward=rewards.find(x=>x.rarity==='legendary')||rewards.find(x=>x.rarity==='epic')||rewards.find(x=>x.rarity==='rare')||rewards[0]||{};resultHaptic(topReward)}
         say('result','✦ ОТКРЫТО КЕЙСОВ: '+rewards.length+' · ПОЛУЧЕНО ПРИЗОВ: '+rewards.length);
-        if(d.balance!==undefined&&s.user){s.user.balance=d.balance;updateUser()}
+        if(d.balance!==undefined&&s.user){s.user.balance=d.balance;updateUser()}if(d.xp!==undefined)await loadProgression()
         $('result').classList.toggle('lose-result',hasBomb);$('result').classList.toggle('win-result',!hasBomb);
         s.code='';await history();return;
       }
@@ -256,11 +281,11 @@ function celebrateBomb(){document.body.classList.remove('result-win');document.b
       s.code='';
       await history();
     }catch(e){reel.classList.remove('reel-loading','reel-stopped','win','lose','bomb-mode','rare-flash');reel.replaceChildren();reel.classList.add('hidden');say('result','Не удалось открыть кейс: '+e.message);$('result').classList.remove('win-result','lose-result');toast('Связь прервалась. Перед повтором проверь баланс и историю открытий.');}
-    finally{s.busy=false;$('openCase').disabled=false}
+    finally{s.busy=false;$('openCase').disabled=false;setTimeout(()=>$('promoModal').classList.remove('cinematic-active'),900)}
   };
   async function history(){const host=$('journalList');host.replaceChildren();if(!s.user){const p=document.createElement('p');p.className='muted';p.textContent='Войди в аккаунт, чтобы видеть историю.';host.append(p);return}try{const d=await api('/api/history');if(!d.history?.length){const p=document.createElement('p');p.className='muted';p.textContent='История пока пуста.';host.append(p);return}d.history.forEach(x=>{const row=document.createElement('div');row.className='journal-entry';const r=x.rewardSnapshot||{};const icon=document.createElement('span');icon.className='j-icon';icon.textContent=r.icon||'🎁';const copy=document.createElement('div');copy.className='j-copy';const b=document.createElement('b');b.textContent=r.name||'Награда';const small=document.createElement('small');small.textContent=(x.case?.name||'Кейс')+' · '+new Date(x.createdAt).toLocaleString('ru-RU');copy.append(b,small);const status=document.createElement('span');status.className='j-status';status.textContent=(r.isLoss||r.is_loss||r.isBomb||r.is_bomb||String(r.rarity||'').toLowerCase()==='bomb')?'BOMB':'DROP';row.append(icon,copy,status);host.append(row)})}catch(e){const p=document.createElement('p');p.className='muted';p.textContent='Не удалось загрузить историю: '+e.message;host.append(p)}}
   $('refreshHistory').onclick=history;
-  async function restore(){if(s.refresh){try{const d=await raw('/api/auth/refresh',{method:'POST',body:JSON.stringify({refreshToken:s.refresh})},'');saveTokens(d);s.user=d.user}catch(_){logoutLocal()}}else if(s.access){try{s.user=(await raw('/api/auth/me')).user}catch(_){logoutLocal()}}updateUser();await cases();await history()}
+  async function restore(){if(s.refresh){try{const d=await raw('/api/auth/refresh',{method:'POST',body:JSON.stringify({refreshToken:s.refresh})},'');saveTokens(d);s.user=d.user}catch(_){logoutLocal()}}else if(s.access){try{s.user=(await raw('/api/auth/me')).user}catch(_){logoutLocal()}}updateUser();await cases();await history();await loadProgression()}
   async function loadLiveDrops(){try{const d=await api('/api/live-drops');const track=$('liveTrack');track.replaceChildren();const drops=d.drops||[];if(!drops.length){const empty=document.createElement('span');empty.className='live-prize-card live-prize-empty';empty.textContent='🎁 ОЖИДАЕМ ПРИЗЫ';track.append(empty);track.style.animation='none';return}track.style.animation='';const build=(x,index)=>{const reward=x.reward||{};const rarity=String(reward.rarity||'common').toLowerCase();const jackpot=rarity==='legendary'&&!reward.isLoss&&!reward.is_loss;const item=document.createElement('span');item.className='live-prize-card'+(index===0?' live-item-new':'')+(jackpot?' live-jackpot':'')+(['rare','epic','legendary'].includes(rarity)?' rarity-'+rarity:'');const icon=document.createElement('span');icon.className='live-prize-icon';icon.textContent=reward.icon||'🎁';const copy=document.createElement('span');copy.className='live-prize-copy';const name=document.createElement('b');name.textContent=reward.name||'Награда';const tier=document.createElement('small');tier.textContent=rarity.toUpperCase();copy.append(name,tier);item.append(icon,copy);item.title=(reward.name||'Награда')+' · '+rarity.toUpperCase();item.setAttribute('aria-label',item.title);return item};const fragment=document.createDocumentFragment();for(let pass=0;pass<2;pass++){drops.forEach((x,i)=>{fragment.append(build(x,i));const sep=document.createElement('span');sep.className='live-separator';sep.textContent='✦';fragment.append(sep)})}track.append(fragment)}catch(_){$('liveTrack').textContent='Лента временно недоступна'}}function escapeText(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}function maskNick(n){return String(n||'Игрок').split('_').map(x=>x.length<3?x[0]+'*':x.slice(0,2)+'***').join('_')}function ensureAudio(){if(!soundEnabled)return null;try{if(!audioCtx){audioCtx=new (window.AudioContext||window.webkitAudioContext)();masterGain=audioCtx.createGain();masterGain.gain.value=.62;masterGain.connect(audioCtx.destination)}if(audioCtx.state==='suspended')audioCtx.resume();return audioCtx}catch(_){return null}}
  function synth(freq,duration=.12,wave='sine',volume=.045,slide=0,delay=0){const ctx=ensureAudio();if(!ctx)return;const start=ctx.currentTime+delay,osc=ctx.createOscillator(),gain=ctx.createGain();osc.type=wave;osc.frequency.setValueAtTime(Math.max(35,freq),start);if(slide)osc.frequency.exponentialRampToValueAtTime(Math.max(35,freq+slide),start+duration);gain.gain.setValueAtTime(.0001,start);gain.gain.exponentialRampToValueAtTime(volume,start+.012);gain.gain.exponentialRampToValueAtTime(.0001,start+duration);osc.connect(gain);gain.connect(masterGain);osc.start(start);osc.stop(start+duration+.02)}
  function unlockAudio(){ensureAudio()}
