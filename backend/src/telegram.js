@@ -227,7 +227,8 @@ export function startTelegramBot() {
     }
   }
 
-  call('deleteWebhook', { drop_pending_updates: false })
+  prisma.$executeRaw`CREATE TABLE IF NOT EXISTS bot_settings (key TEXT PRIMARY KEY, value TEXT NOT NULL, updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW())`
+    .then(() => call('deleteWebhook', { drop_pending_updates: false }))
     .then(() => call('getMe'))
     .then(me => {
       console.log(`Telegram bot connected: @${me.username}`);
