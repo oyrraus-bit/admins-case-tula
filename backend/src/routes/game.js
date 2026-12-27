@@ -16,8 +16,8 @@ router.get('/cases', asyncRoute(async (_req,res) => {
   res.json({cases:cases.map(c=>{const total=c.rewards.reduce((sum,r)=>sum+r.weight,0);return {...c,rewards:c.rewards.map(r=>({...r,weight:undefined,rarity:total>0?rewardRarity(r.weight,total,r.isLoss):'common'}))}})});
 }));
 router.get('/live-drops',asyncRoute(async(_req,res)=>{
-  const rows=await prisma.opening.findMany({include:{user:{select:{gameNick:true}},case:{select:{name:true}}},orderBy:{createdAt:'desc'},take:25});
-  res.json({drops:rows.map(x=>({id:x.id,nick:maskNickname(x.user.gameNick),caseName:x.case.name,reward:x.rewardSnapshot,createdAt:x.createdAt}))});
+  const rows=await prisma.opening.findMany({select:{id:true,rewardSnapshot:true,createdAt:true},orderBy:{createdAt:'desc'},take:25});
+  res.json({drops:rows.map(x=>({id:x.id,reward:x.rewardSnapshot,createdAt:x.createdAt}))});
 }));
 router.get('/history',auth,asyncRoute(async(req,res)=>{
   const history=await prisma.opening.findMany({where:{userId:req.user.id},include:{case:{select:{name:true}}},orderBy:{createdAt:'desc'},take:50});
