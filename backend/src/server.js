@@ -4,6 +4,8 @@ import cors from 'cors';
 import helmet from 'helmet';
 import rateLimit from 'express-rate-limit';
 import { z } from 'zod';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { prisma } from './db.js';
 import authRoutes from './routes/auth.js';
 import gameRoutes from './routes/game.js';
@@ -17,6 +19,8 @@ if (process.env.JWT_ACCESS_SECRET.length < 32 || process.env.JWT_REFRESH_SECRET.
 }
 
 const app = express();
+const publicDir = path.join(path.dirname(fileURLToPath(import.meta.url)), '../public');
+app.use(express.static(publicDir, { index: false }));
 app.set('trust proxy', 1);
 app.use(helmet());
 const origins = (process.env.FRONTEND_ORIGINS || '').split(',').map(x => x.trim()).filter(Boolean);
