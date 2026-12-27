@@ -1,0 +1,1 @@
+ALTER TABLE "Reward" ADD COLUMN "rarity" TEXT NOT NULL DEFAULT 'common';
