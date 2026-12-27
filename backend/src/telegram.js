@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import { prisma } from './db.js';
 
 const API = 'https://api.telegram.org';
@@ -14,6 +15,7 @@ export function startTelegramBot() {
   let stopped = false;
   let offset = 0;
   let polling = false;
+  const pollerId = randomUUID();
   const admins = new Set((process.env.TELEGRAM_ADMIN_IDS || '').split(',').map(x => x.trim()).filter(Boolean));
   const isAdmin = id => admins.has(String(id || ''));
   const call = async (method, body = {}) => {
@@ -225,10 +227,20 @@ export function startTelegramBot() {
     if (cmd.startsWith('/')) return send(chatId, 'Неизвестная команда. Отправьте /help.');
   }
 
+  async function claimPollingLease() {
+    const rows = await prisma.$queryRaw`INSERT INTO bot_runtime_lock (name, owner, lease_until) VALUES ('telegram-poller', ${pollerId}, NOW() + INTERVAL '60 seconds') ON CONFLICT (name) DO UPDATE SET owner = EXCLUDED.owner, lease_until = EXCLUDED.lease_until WHERE bot_runtime_lock.lease_until < NOW() OR bot_runtime_lock.owner = EXCLUDED.owner RETURNING owner`;
+    return rows.length > 0;
+  }
+
   async function poll() {
     if (polling || stopped) return;
     polling = true;
     try {
+      const ownsLease = await claimPollingLease();
+      if (!ownsLease) {
+        await sleep(5000);
+        return;
+      }
       const updates = await call('getUpdates', { offset, timeout: 25, allowed_updates: ['message'] });
       for (const update of updates) {
         offset = update.update_id + 1;
@@ -249,6 +261,7 @@ export function startTelegramBot() {
   prisma.$executeRaw`CREATE TABLE IF NOT EXISTS bot_settings (key TEXT PRIMARY KEY, value TEXT NOT NULL, updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW())`
     .then(() => prisma.$executeRaw`CREATE TABLE IF NOT EXISTS bot_visitors (telegram_id TEXT PRIMARY KEY, username TEXT, first_name TEXT NOT NULL DEFAULT '', last_name TEXT NOT NULL DEFAULT '', first_seen_at TIMESTAMPTZ NOT NULL DEFAULT NOW())`)
     .then(() => prisma.$executeRaw`ALTER TABLE bot_visitors ADD COLUMN IF NOT EXISTS notified_at TIMESTAMPTZ`)
+    .then(() => prisma.$executeRaw`CREATE TABLE IF NOT EXISTS bot_runtime_lock (name TEXT PRIMARY KEY, owner TEXT NOT NULL, lease_until TIMESTAMPTZ NOT NULL)`)
     .then(() => call('deleteWebhook', { drop_pending_updates: false }))
     .then(() => call('deleteMyCommands'))
     .then(() => call('getMe'))
@@ -258,5 +271,9 @@ export function startTelegramBot() {
     })
     .catch(error => console.error('Telegram bot startup failed:', error.message));
 
-  return { stop() { stopped = true; } };
+  return { stop() {
+    stopped = true;
+    prisma.$executeRaw`DELETE FROM bot_runtime_lock WHERE name = 'telegram-poller' AND owner = ${pollerId}`
+      .catch(error => console.error('Telegram polling lease release failed:', error.message));
+  } };
 }
