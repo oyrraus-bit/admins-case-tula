@@ -87,7 +87,7 @@ router.post('/daily/claim',auth,asyncRoute(async(req,res)=>{
 }));
 router.get('/cases', asyncRoute(async (_req,res) => {
   const cases=await prisma.case.findMany({where:{active:true},include:{rewards:{where:{active:true},select:{id:true,name:true,icon:true,weight:true,isLoss:true}}},orderBy:{createdAt:'asc'}});
-  res.json({cases:[...cases.map(c=>{const total=c.rewards.reduce((sum,r)=>sum+r.weight,0);return {...c,rewards:c.rewards.map(r=>({...r,weight:undefined,rarity:total>0?rewardRarity(r.weight,total,r.isLoss):'common'}))}}),{id:'daily-jackpot',slug:'daily-jackpot',name:'DAILY JACKPOT',description:'Бесплатный шанс каждый день. Забери от 100 000 до 1 000 000 ₽ на баланс.',category:'daily',icon:'💰',price:0,daily:true,rewards:dailyCaseRewardCards}]});
+  res.json({cases:[...cases.map(c=>{const total=c.rewards.reduce((sum,r)=>sum+r.weight,0);return {...c,rewards:c.rewards.map(r=>({...r,weight:undefined,rarity:total>0?rewardRarity(r.weight,total,r.isLoss):'common'}))}}),{id:'daily-jackpot',slug:'daily-jackpot',name:'DAILY JACKPOT',description:'Бесплатный шанс каждый день. Выигрыш от 100 000 до 1 000 000 ИВ.',category:'daily',icon:'💰',price:0,daily:true,rewards:dailyCaseRewardCards}]});
 }));
 router.get('/daily-case/status',auth,asyncRoute(async(req,res)=>{
  const rows=await prisma.$queryRaw`SELECT claimed_at + INTERVAL '24 hours' AS next_available_at
