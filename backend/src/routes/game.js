@@ -38,6 +38,21 @@ const asyncRoute = handler => (req,res,next) => Promise.resolve(handler(req,res,
 const rewardRarity = (weight,total,isLoss=false) => isLoss?'bomb':weight/total<=0.01?'legendary':weight/total<=0.05?'epic':weight/total<=0.15?'rare':'common';
 const serializable = async work => { for(let attempt=0;;attempt++){try{return await prisma.$transaction(work,{isolationLevel:'Serializable'})}catch(error){if(error?.code!=='P2034'||attempt>=2)throw error;await new Promise(resolve=>setTimeout(resolve,40*(attempt+1)))}} };
 
+// Daily missions: one claim per mission and UTC day, persisted independently of wallet balance.
+await prisma.$executeRawUnsafe(`CREATE TABLE IF NOT EXISTS daily_mission_claims (
+ user_id TEXT NOT NULL REFERENCES "User"(id) ON DELETE CASCADE,
+ mission_day VARCHAR(10) NOT NULL,
+ mission_code VARCHAR(32) NOT NULL,
+ reward_amount INTEGER NOT NULL,
+ claimed_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+ PRIMARY KEY (user_id, mission_day, mission_code)
+)`);
+const DAILY_MISSIONS=[
+ {code:'first-open',title:'Первый дроп',description:'Открой 1 кейс за день',target:1,reward:20,icon:'🎯'},
+ {code:'three-opens',title:'На разогреве',description:'Открой 3 кейса за день',target:3,reward:45,icon:'🔥'},
+ {code:'five-opens',title:'Охота за дропом',description:'Открой 5 кейсов за день',target:5,reward:90,icon:'🏆'}
+];
+
 
 const levelForXp = xp => Math.floor(Math.sqrt(Math.max(0,Number(xp)||0)/100))+1;
 const xpForNextLevel = level => level*level*100;
@@ -58,6 +73,31 @@ async function recordProgress(tx,userId,openingId,reward){
  for(const [code,title,description] of earned) await tx.userAchievement.upsert({where:{userId_code:{userId,code}},create:{userId,code,title,description},update:{}});
  return gained;
 }
+
+router.get('/missions/today',auth,asyncRoute(async(req,res)=>{
+ const now=new Date(),today=now.toISOString().slice(0,10),start=new Date(today+'T00:00:00.000Z');
+ const [progress,claimed]=await Promise.all([
+  prisma.opening.count({where:{userId:req.user.id,createdAt:{gte:start}}}),
+  prisma.$queryRaw`SELECT mission_code FROM daily_mission_claims WHERE user_id=${req.user.id} AND mission_day=${today}`
+ ]);
+ const claimedCodes=new Set(claimed.map(row=>row.mission_code));
+ res.json({day:today,progress,missions:DAILY_MISSIONS.map(m=>({...m,progress:Math.min(progress,m.target),completed:progress>=m.target,claimed:claimedCodes.has(m.code)}))});
+}));
+router.post('/missions/:code/claim',auth,asyncRoute(async(req,res)=>{
+ const mission=DAILY_MISSIONS.find(item=>item.code===req.params.code);
+ if(!mission)throw Object.assign(new Error('Миссия не найдена'),{status:404});
+ const now=new Date(),today=now.toISOString().slice(0,10),start=new Date(today+'T00:00:00.000Z');
+ const result=await serializable(async tx=>{
+  const progress=await tx.opening.count({where:{userId:req.user.id,createdAt:{gte:start}}});
+  if(progress<mission.target)throw Object.assign(new Error('Сначала выполни задание'),{status:409});
+  const inserted=await tx.$queryRaw`INSERT INTO daily_mission_claims (user_id,mission_day,mission_code,reward_amount) VALUES (${req.user.id},${today},${mission.code},${mission.reward}) ON CONFLICT DO NOTHING RETURNING mission_code`;
+  if(!inserted.length)throw Object.assign(new Error('Награда за эту миссию уже получена'),{status:409});
+  const user=await tx.user.update({where:{id:req.user.id},data:{balance:{increment:mission.reward}},select:{balance:true}});
+  await tx.walletTransaction.create({data:{userId:req.user.id,amount:mission.reward,type:'daily_mission',note:'Ежедневная миссия: '+mission.title}});
+  return {code:mission.code,reward:mission.reward,balance:user.balance};
+ });
+ res.json(result);
+}));
 
 router.get('/profile/progression',auth,asyncRoute(async(req,res)=>{
  const user=await prisma.user.findUnique({where:{id:req.user.id},select:{xp:true,dailyStreak:true}});
