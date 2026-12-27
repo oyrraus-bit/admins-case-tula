@@ -35,5 +35,20 @@ function celebrateBomb(){document.body.classList.remove('result-win');document.b
  function playSpinSound(){if(!soundEnabled)return;let delay=0;for(let i=0;i<11;i++){synth(760-i*38,.045,'triangle',.022,-90,delay);delay+=.075+i*.018}synth(190,.32,'sine',.055,-100,.95)}
  function playRewardSound(rarity='common'){if(!soundEnabled)return;const notes=rarity==='legendary'?[523,659,784,1047,1319]:rarity==='epic'?[440,554,659,880]:rarity==='rare'?[392,494,587]:[392,523,659];notes.forEach((n,i)=>synth(n,.24,'sine',rarity==='legendary'?.075:.055,80,.04+i*.105));if(rarity==='legendary')synth(1568,.5,'triangle',.045,-120,.48)}
  function playBombSound(){if(!soundEnabled)return;synth(125,.65,'sawtooth',.09,-88,0);synth(58,.85,'triangle',.08,-25,.13);synth(310,.22,'square',.025,-260,.08);synth(720,.12,'sawtooth',.018,-500,.2)}
- $('soundToggle').onclick=()=>{soundEnabled=!soundEnabled;$('soundToggle').textContent=soundEnabled?'🔊 ЗВУК ВКЛ':'🔇 ЗВУК ВЫКЛ';$('soundToggle').setAttribute('aria-pressed',String(soundEnabled));if(soundEnabled){unlockAudio();playRewardSound('rare')}};$('soundToggle').textContent='🔊 ЗВУК ВКЛ';$('soundToggle').setAttribute('aria-pressed','true');document.addEventListener('pointerdown',unlockAudio,{once:true});document.addEventListener('keydown',unlockAudio,{once:true});loadLiveDrops();setInterval(loadLiveDrops,15000);mode('login');updateUser();restore();
+ $('soundToggle').onclick=()=>{soundEnabled=!soundEnabled;$('soundToggle').textContent=soundEnabled?'🔊 ЗВУК ВКЛ':'🔇 ЗВУК ВЫКЛ';$('soundToggle').setAttribute('aria-pressed',String(soundEnabled));if(soundEnabled){unlockAudio();playRewardSound('rare')}};$('soundToggle').textContent='🔊 ЗВУК ВКЛ';$('soundToggle').setAttribute('aria-pressed','true');document.addEventListener('pointerdown',unlockAudio,{once:true});document.addEventListener('keydown',unlockAudio,{once:true});loadLiveDrops();setInterval(loadLiveDrops,15000);
+  // Installable mobile web app
+  let deferredInstallPrompt=null;
+  const installButton=$('installApp');
+  const standalone=window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true;
+  if(installButton&&!standalone){
+    window.addEventListener('beforeinstallprompt',event=>{event.preventDefault();deferredInstallPrompt=event;installButton.classList.add('ready')});
+    installButton.addEventListener('click',async()=>{
+      if(deferredInstallPrompt){deferredInstallPrompt.prompt();const choice=await deferredInstallPrompt.userChoice;deferredInstallPrompt=null;installButton.classList.remove('ready');if(choice?.outcome==='accepted')toast('NIGHTSHIFT устанавливается')}
+      else if(/iphone|ipad|ipod/i.test(navigator.userAgent)){toast('Нажми «Поделиться» и выбери «На экран Домой»')}
+      else{toast('Открой меню браузера и выбери «Установить приложение»')}
+    });
+    window.addEventListener('appinstalled',()=>{installButton.classList.remove('ready');toast('NIGHTSHIFT добавлен на главный экран')});
+  }
+  if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}))}
+  mode('login');updateUser();restore();
 })();
