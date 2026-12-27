@@ -3,7 +3,6 @@ import { prisma } from './db.js';
 const API = 'https://api.telegram.org';
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
 const escapeHtml = value => String(value ?? '').replace(/[&<>"]/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]));
-const isAdmin = id => admins.has(String(id || ''));
 
 export function startTelegramBot() {
   const token = process.env.TELEGRAM_BOT_TOKEN;
@@ -16,6 +15,7 @@ export function startTelegramBot() {
   let offset = 0;
   let polling = false;
   const admins = new Set((process.env.TELEGRAM_ADMIN_IDS || '').split(',').map(x => x.trim()).filter(Boolean));
+  const isAdmin = id => admins.has(String(id || ''));
   const call = async (method, body = {}) => {
     const response = await fetch(`${API}/bot${token}/${method}`, {
       method: 'POST', headers: { 'content-type': 'application/json' },
@@ -72,14 +72,15 @@ export function startTelegramBot() {
     if (cmd === '/stats') {
       if (!await adminOnly(chatId, telegramId)) return;
       const since = new Date(Date.now() - 24 * 60 * 60 * 1000);
-      const [users, activeCases, allOpenings, dayOpenings, dayUsers, activePromos] = await Promise.all([
+      const [users, activeCases, allOpenings, dayOpenings, dayUsers, promoRows] = await Promise.all([
         prisma.user.count(),
         prisma.case.count({ where: { active: true } }),
         prisma.opening.count(),
         prisma.opening.count({ where: { createdAt: { gte: since } } }),
         prisma.user.count({ where: { createdAt: { gte: since } } }),
-        prisma.promoCode.count({ where: { active: true, uses: { lt: 1000000000 }, OR: [{ expiresAt: null }, { expiresAt: { gt: new Date() } }] } })
+        prisma.promoCode.findMany({ where: { active: true, OR: [{ expiresAt: null }, { expiresAt: { gt: new Date() } }] }, select: { uses: true, maxUses: true } })
       ]);
+      const activePromos = promoRows.filter(p => p.uses < p.maxUses).length;
       return send(chatId,
         '📊 <b>NIGHTSHIFT — СТАТИСТИКА</b>\n\n' +
         `👥 Пользователей всего: <b>${users}</b>\n🆕 Регистраций за 24 ч: <b>${dayUsers}</b>\n🎁 Активных кейсов: <b>${activeCases}</b>\n\n' +
@@ -108,11 +109,12 @@ export function startTelegramBot() {
     if (cmd === '/promos') {
       if (!await adminOnly(chatId, telegramId)) return;
       const now = new Date();
-      const promos = await prisma.promoCode.findMany({
-        where: { active: true, uses: { lt: 1000000000 }, OR: [{ expiresAt: null }, { expiresAt: { gt: now } }] },
+      const promoRows = await prisma.promoCode.findMany({
+        where: { active: true, OR: [{ expiresAt: null }, { expiresAt: { gt: now } }] },
         include: { case: { select: { name: true } } },
-        orderBy: { createdAt: 'desc' }, take: 20
+        orderBy: { createdAt: 'desc' }, take: 50
       });
+      const promos = promoRows.filter(p => p.uses < p.maxUses).slice(0, 20);
       if (!promos.length) return send(chatId, '🎟 Активных промокодов нет.');
       const lines = promos.map(p => {
         const expiry = p.expiresAt ? new Date(p.expiresAt).toLocaleDateString('ru-RU', { timeZone: 'Europe/Warsaw' }) : 'без срока';
