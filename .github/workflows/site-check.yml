@@ -1,0 +1,25 @@
+name: Check site and API
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Check frontend files
+        run: |
+          test -f frontend/index.html
+          test -f frontend/app.js
+          test -f frontend/admin.html
+          test -f frontend/admin.js
+
+      - name: Check backend health
+        run: |
+          curl --fail --silent --show-error --retry 5 --retry-delay 5 --retry-connrefused \
+            https://admins-case-tula-api.onrender.com/health
