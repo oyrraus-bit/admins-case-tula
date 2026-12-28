@@ -5,6 +5,43 @@ const API = 'https://api.telegram.org';
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
 const escapeHtml = value => String(value ?? '').replace(/[&<>"]/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]));
 
+export async function notifyAdminCaseDrop({ player, caseName, reward, price = 0, promoCode = null, openingId = null, batchIndex = null, batchCount = null }) {
+  const token = process.env.TELEGRAM_BOT_TOKEN;
+  const admins = [...new Set((process.env.TELEGRAM_ADMIN_IDS || '').split(',').map(id => id.trim()).filter(Boolean))];
+  if (!token || !admins.length) return;
+  const safe = value => String(value ?? '').replace(/[&<>"]/g, ch => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[ch]));
+  const playerName = player?.gameNick || player?.email || 'Неизвестный игрок';
+  const lines = [
+    reward?.isLoss ? '🕳 <b>ПУСТОЕ ОТКРЫТИЕ</b>' : '🎉 <b>НОВЫЙ ВЫИГРЫШ</b>',
+    '',
+    '👤 Игрок: <b>' + safe(playerName) + '</b>',
+    '🆔 Аккаунт: <code>' + safe(player?.id || '—') + '</code>',
+    '🎁 Кейс: <b>' + safe(caseName || 'Кейс') + '</b>',
+    (reward?.icon ? safe(reward.icon) + ' ' : '🏆 ') + 'Результат: <b>' + safe(reward?.name || 'Неизвестный приз') + '</b>',
+    '💎 Редкость: <b>' + safe(reward?.rarity || '—') + '</b>',
+    '💰 Цена: <b>' + Number(price || 0).toLocaleString('ru-RU') + ' баллов</b>'
+  ];
+  if (promoCode) lines.push('🎟 Промокод: <code>' + safe(promoCode) + '</code>');
+  if (batchIndex && batchCount) lines.push('📦 Пакет: ' + batchIndex + '/' + batchCount);
+  if (openingId) lines.push('🔖 Открытие: <code>' + safe(openingId) + '</code>');
+  const text = lines.join('\\n');
+  await Promise.all(admins.map(async chatId => {
+    try {
+      const response = await fetch('https://api.telegram.org/bot' + token + '/sendMessage', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ chat_id: chatId, text, parse_mode: 'HTML', disable_web_page_preview: true }),
+        signal: AbortSignal.timeout(10000)
+      });
+      const data = await response.json();
+      if (!response.ok || !data.ok) throw new Error(data.description || 'Telegram notification failed');
+    } catch (error) {
+      console.error('Telegram admin case notification failed for', chatId, error.message);
+    }
+  }));
+}
+
+
 export function startTelegramBot() {
   const token = process.env.TELEGRAM_BOT_TOKEN;
   if (!token) {
