@@ -183,7 +183,7 @@ router.post('/cases/:caseId/open',auth,async(req,res,next)=>{try{
    if(used.count!==1)throw Object.assign(new Error('Лимит использований промокода исчерпан'),{status:409});
   }else{
    const charged=await tx.user.updateMany({where:{id:req.user.id,balance:{gte:selected.price}},data:{balance:{decrement:selected.price}}});
-   if(charged.count!==1)throw Object.assign(new Error('Недостаточно средств для открытия кейса'),{status:400});
+   if(charged.count!==1)throw Object.assign(new Error('Недостаточно баллов для открытия кейса'),{status:400});
   }
   const rewards=selected.rewards;const total=rewards.reduce((s,r)=>s+r.weight,0);
   if(!rewards.length||rewards.some(r=>!Number.isSafeInteger(r.weight)||r.weight<0)||!Number.isSafeInteger(total)||total<=0||total>=2**48)throw Object.assign(new Error('У кейса пока нет корректно настроенных наград'),{status:503});
@@ -209,7 +209,7 @@ router.post('/cases/:caseId/open-batch',auth,async(req,res,next)=>{try{
   const rewards=selected.rewards;const totalWeight=rewards.reduce((sum,reward)=>sum+reward.weight,0);
   if(!rewards.length||rewards.some(reward=>!Number.isSafeInteger(reward.weight)||reward.weight<0)||!Number.isSafeInteger(totalWeight)||totalWeight<=0||totalWeight>=2**48)throw Object.assign(new Error('У кейса пока нет корректно настроенных наград'),{status:503});
   const charged=await tx.user.updateMany({where:{id:req.user.id,balance:{gte:totalPrice}},data:{balance:{decrement:totalPrice}}});
-  if(charged.count!==1)throw Object.assign(new Error('Недостаточно средств для пакетного открытия'),{status:400});
+  if(charged.count!==1)throw Object.assign(new Error('Недостаточно баллов для пакетного открытия'),{status:400});
   const results=[];
   for(let index=0;index<count;index++){
    let roll=randomInt(totalWeight),reward=rewards[rewards.length-1];
