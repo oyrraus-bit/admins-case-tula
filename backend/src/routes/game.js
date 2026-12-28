@@ -54,6 +54,23 @@ const DAILY_MISSIONS=[
  {code:'five-opens',title:'Охота за дропом',description:'Открой 5 кейсов за день',target:5,reward:90,icon:'🏆'}
 ];
 
+// SECRET CASE is seeded idempotently; rewards are collectible items, not wallet credits.
+const SECRET_CASE_REWARDS=[
+ {name:'NEON SHARD',icon:'💠',weight:8000,isLoss:false},
+ {name:'CRIMSON RELIC',icon:'🩸',weight:1500,isLoss:false},
+ {name:'PHANTOM EMBLEM',icon:'👁️',weight:400,isLoss:false},
+ {name:'VOID CROWN',icon:'👑',weight:100,isLoss:false}
+];
+const SECRET_CASE=await prisma.case.upsert({
+ where:{slug:'secret-case'},
+ create:{slug:'secret-case',name:'SECRET CASE',description:'Секретный дроп для тех, кто доказал своё мастерство. Открой 10 кейсов, чтобы получить доступ.',category:'secret',icon:'🗝️',price:350,active:true,rewards:{create:SECRET_CASE_REWARDS}},
+ update:{name:'SECRET CASE',description:'Секретный дроп для тех, кто доказал своё мастерство. Открой 10 кейсов, чтобы получить доступ.',category:'secret',icon:'🗝️',price:350,active:true}
+});
+if(await prisma.reward.count({where:{caseId:SECRET_CASE.id}})===0){
+ await prisma.reward.createMany({data:SECRET_CASE_REWARDS.map(reward=>({...reward,caseId:SECRET_CASE.id,active:true}))});
+}
+
+
 
 const levelForXp = xp => Math.floor(Math.sqrt(Math.max(0,Number(xp)||0)/100))+1;
 const xpForNextLevel = level => level*level*100;
@@ -126,9 +143,13 @@ router.post('/daily/claim',auth,asyncRoute(async(req,res)=>{
   return {bonus,streak,balance:updated.balance,xp:updated.xp};
  });res.json(result);
 }));
+router.get('/secret-case/status',auth,asyncRoute(async(req,res)=>{
+ const openings=await prisma.opening.count({where:{userId:req.user.id}});
+ res.json({required:10,openings,unlocked:openings>=10,remaining:Math.max(0,10-openings),price:350});
+}));
 router.get('/cases', asyncRoute(async (_req,res) => {
   const cases=await prisma.case.findMany({where:{active:true},include:{rewards:{where:{active:true},select:{id:true,name:true,icon:true,weight:true,isLoss:true}}},orderBy:{createdAt:'asc'}});
-  res.json({cases:[...cases.map(c=>{const total=c.rewards.reduce((sum,r)=>sum+r.weight,0);return {...c,rewards:c.rewards.map(r=>({...r,weight:undefined,rarity:total>0?rewardRarity(r.weight,total,r.isLoss):'common'}))}}),{id:'daily-jackpot',slug:'daily-jackpot',name:'DAILY JACKPOT',description:'Бесплатный шанс каждый день. Выигрыш от 100 000 до 1 000 000 ИВ.',category:'daily',icon:'💰',price:0,daily:true,rewards:dailyCaseRewardCards}]});
+  res.json({cases:[...cases.map(c=>{const total=c.rewards.reduce((sum,r)=>sum+r.weight,0);return {...c,secret:c.slug==='secret-case',rewards:c.rewards.map(r=>({...r,weight:undefined,rarity:total>0?rewardRarity(r.weight,total,r.isLoss):'common'}))}}),{id:'daily-jackpot',slug:'daily-jackpot',name:'DAILY JACKPOT',description:'Бесплатный шанс каждый день. Выигрыш от 100 000 до 1 000 000 ИВ.',category:'daily',icon:'💰',price:0,daily:true,rewards:dailyCaseRewardCards}]});
 }));
 router.get('/daily-case/status',auth,asyncRoute(async(req,res)=>{
  const rows=await prisma.$queryRaw`SELECT claimed_at + INTERVAL '24 hours' AS next_available_at
@@ -177,6 +198,10 @@ router.post('/cases/:caseId/open',auth,async(req,res,next)=>{try{
  const outcome=await serializable(async tx=>{
   const selected=await tx.case.findFirst({where:{id:req.params.caseId,active:true},include:{rewards:{where:{active:true}}}});
   if(!selected)throw Object.assign(new Error('Кейс недоступен'),{status:404});
+  if(selected.slug==='secret-case'){
+   const totalOpenings=await tx.opening.count({where:{userId:req.user.id}});
+   if(totalOpenings<10)throw Object.assign(new Error('SECRET CASE откроется после 10 обычных открытий. Осталось: '+(10-totalOpenings)),{status:403});
+  }
   let promo=null;
   if(code){promo=await tx.promoCode.findUnique({where:{code:code.toUpperCase()}});
    if(!promo||!promo.active||promo.caseId!==selected.id||(promo.expiresAt&&promo.expiresAt<new Date()))throw Object.assign(new Error('Промокод недействителен'),{status:400});
@@ -207,6 +232,10 @@ router.post('/cases/:caseId/open-batch',auth,async(req,res,next)=>{try{
  const outcome=await serializable(async tx=>{
   const selected=await tx.case.findFirst({where:{id:req.params.caseId,active:true},include:{rewards:{where:{active:true}}}});
   if(!selected)throw Object.assign(new Error('Кейс недоступен'),{status:404});
+  if(selected.slug==='secret-case'){
+   const totalOpenings=await tx.opening.count({where:{userId:req.user.id}});
+   if(totalOpenings<10)throw Object.assign(new Error('SECRET CASE откроется после 10 обычных открытий. Осталось: '+(10-totalOpenings)),{status:403});
+  }
   const unitPrice=Number(selected.price);const totalPrice=unitPrice*count;
   if(!Number.isSafeInteger(unitPrice)||unitPrice<0||!Number.isSafeInteger(totalPrice))throw Object.assign(new Error('Некорректная стоимость кейса'),{status:503});
   const rewards=selected.rewards;const totalWeight=rewards.reduce((sum,reward)=>sum+reward.weight,0);
