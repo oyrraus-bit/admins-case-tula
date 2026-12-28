@@ -104,7 +104,7 @@ jobs:
           const ids=[...html.matchAll(/\\bid="([^"]+)"/g)].map(match=>match[1]);
           const duplicates=ids.filter((id,index)=>ids.indexOf(id)!==index);
           if(duplicates.length) throw new Error('Duplicate HTML ids: '+[...new Set(duplicates)].join(', '));
-          const nav=html.match(/<nav aria-label="Основная навигация">([\\s\\S]*?)<\\/nav>/);
+          const nav=html.match(/<nav aria-label="Основная навигация">([\s\S]*?)<\/nav>/);
           if(!nav) throw new Error('Accessible primary navigation is missing');
           for(const match of nav[1].matchAll(/href="#([^"]+)"/g)){
             if(!ids.includes(match[1])) throw new Error('Navigation target is missing: '+match[1]);
