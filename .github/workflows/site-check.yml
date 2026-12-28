@@ -111,7 +111,7 @@ jobs:
           }
           if(!html.includes('nightshift-information-architecture-v1-20261228')) throw new Error('Organized navigation styles are missing');
           if(!fs.readFileSync('frontend/app.js','utf8').includes('primaryObserver')) throw new Error('Active section navigation behavior is missing');
-          if(!html.includes('nightshift-roulette-startup-performance-v3-20261228')) throw new Error('Roulette startup performance v3 styles are missing');
+          if(!html.includes('nightshift-roulette-startup-performance-v4-20261228')) throw new Error('Roulette startup performance v3 styles are missing');
           if(!html.includes('nightshift-overflow-guard-v2')) throw new Error('Responsive overflow guard is missing');
           if(!html.includes('daily-drop-mobile-fit-v1')||!html.includes('.daily-case-card .daily-countdown-copy small')||!html.includes('overflow-wrap:anywhere')) throw new Error('Daily DROP mobile text-fit safeguards are missing');
           if(!html.includes('.daily-case-card .daily-countdown{width:100%')||!html.includes('white-space:normal')) throw new Error('Daily DROP countdown may overflow narrow case cards');
