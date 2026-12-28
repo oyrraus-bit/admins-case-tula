@@ -323,7 +323,7 @@ function celebrateBomb(){document.body.classList.remove('result-win');document.b
       const track=document.createElement('div');
       track.className='reel-track reel-final';
       const fragment=document.createDocumentFragment();
-      const winnerIndex=34;
+      const winnerIndex=28;
       const makeTile=(item,isWinner=false)=>{
         const tile=document.createElement('div');
         tile.className='reel-tile'+(['rare','epic','legendary'].includes(item.rarity)?' rarity-'+item.rarity:'')+(isWinner?' reel-winner':'');
@@ -341,7 +341,7 @@ function celebrateBomb(){document.body.classList.remove('result-win');document.b
       }
       const winner=makeTile(reward,true);
       fragment.append(winner);
-      for(let i=0;i<5;i++){
+      for(let i=0;i<4;i++){
         const item=options[Math.floor(Math.random()*options.length)]||reward;
         fragment.append(makeTile(item));
       }
