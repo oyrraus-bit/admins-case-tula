@@ -279,7 +279,10 @@ function celebrateBomb(){document.body.classList.remove('result-win');document.b
           const tier=document.createElement('small');tier.textContent=rarity.toUpperCase()+' · '+String(index+1).padStart(2,'0');
           card.append(icon,name,tier);grid.append(card);
         });
-        reel.append(grid);reel.classList.remove('reel-spinning');reel.classList.add('reel-stopped','reel-impact');
+        reel.append(grid);reel.classList.remove('reel-spinning');reel.classList.add('reel-stopped');
+        say('result','✦ РЕЗУЛЬТАТ ЗАФИКСИРОВАН…');
+        await new Promise(resolve=>setTimeout(resolve,1150));
+        reel.classList.add('reel-impact');
         const hasBomb=rewards.some(item=>item.isLoss===true||item.is_loss===true||String(item.rarity||'').toLowerCase()==='bomb');
         const topReward=rewards.find(x=>x.rarity==='legendary')||rewards.find(x=>x.rarity==='epic')||rewards.find(x=>x.rarity==='rare')||rewards[0]||{};if(hasBomb){reel.classList.add('bomb-mode');$('promoModal').classList.add('cinematic-bomb');celebrateBomb();playBombSound();resultHaptic({},true)}else{$('promoModal').classList.add('cinematic-reveal-'+String(topReward.rarity||'rare').toLowerCase());celebrateWin();playRewardSound(topReward.rarity||'rare');resultHaptic(topReward);triggerUltraWin(topReward)}
         say('result','✦ ОТКРЫТО КЕЙСОВ: '+rewards.length+' · ПОЛУЧЕНО ПРИЗОВ: '+rewards.length);
@@ -341,7 +344,10 @@ function celebrateBomb(){document.body.classList.remove('result-win');document.b
       });
       track.style.transition='none';
       track.style.transform='translate3d('+targetX+'px,-50%,0)';
-      reel.classList.remove('reel-spinning');reel.classList.add('reel-stopped','reel-impact');tapHaptic([9,13,9]);
+      reel.classList.remove('reel-spinning');reel.classList.add('reel-stopped');
+      say('result','✦ РЕЗУЛЬТАТ ЗАФИКСИРОВАН…');
+      await new Promise(resolve=>setTimeout(resolve,1150));
+      reel.classList.add('reel-impact');tapHaptic([9,13,9]);
       const lossText=[reward.name,reward.type,reward.kind,reward.slug,reward.icon].filter(Boolean).join(' ').toLowerCase();
       const lost=reward.isLoss===true||reward.is_loss===true||reward.isBomb===true||reward.is_bomb===true||String(reward.rarity||'').toLowerCase()==='bomb'||['bomb','loss','mine'].includes(String(reward.type||reward.kind||'').toLowerCase())||/(бомб|bomb|мина|mine)/i.test(lossText);
       reel.classList.add(lost?'lose':'win');
