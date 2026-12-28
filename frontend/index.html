@@ -1464,5 +1464,90 @@ body.modal-open{overflow:hidden!important;overscroll-behavior:none}
 }
 </style>
 
+<style id="nightshift-motion-overdrive-v1-20261228">
+/* NIGHTSHIFT motion pass: rich interaction, no idle flashing or layout-changing animation. */
+:root{--ns-motion:cubic-bezier(.2,.8,.2,1);--ns-motion-fast:cubic-bezier(.16,.84,.2,1)}
+button,a,.tab,.case-card,.inventory-item,.how-card,.mission-card,.prize-preview-card,.live-prize-card{
+  -webkit-tap-highlight-color:transparent;
+}
+button,.tab,.nav nav a,.inventory-item,.how-card,.mission-card,.prize-preview-card,.live-prize-card{
+  transition:transform .24s var(--ns-motion),border-color .24s ease,background-color .24s ease,box-shadow .28s ease,color .2s ease,filter .24s ease!important;
+}
+button:active{transform:translateY(1px) scale(.975)}
+.primary,.open-btn{position:relative;isolation:isolate;overflow:hidden}
+.primary:before,.open-btn:before{
+  content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+  background:linear-gradient(112deg,transparent 15%,#ffffff22 48%,transparent 78%);
+  transform:translateX(-130%);transition:transform .65s var(--ns-motion);
+}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){
+  .primary:hover:before,.open-btn:hover:before{transform:translateX(130%)}
+  .primary:hover,.open-btn:hover{filter:brightness(1.12);box-shadow:0 8px 26px #e7475e44,0 0 0 1px #ffffff18}
+  .tab:hover{color:#fff;background:#ffffff0b}
+  .nav nav a:hover{color:#fff;text-shadow:0 0 16px #f3cf9166}
+  .inventory-item:hover,.how-card:hover,.mission-card:hover,.prize-preview-card:hover,.live-prize-card:hover{
+    transform:translateY(-3px);border-color:#e8c98f66;box-shadow:0 12px 28px #0008,0 0 18px #e8c98f12
+  }
+  #caseGrid .case-card{
+    transition:transform .34s var(--ns-motion),border-color .3s ease,box-shadow .34s ease,background .3s ease!important;
+  }
+  #caseGrid .case-card:hover{
+    transform:translateY(-7px) scale(1.012)!important;
+    border-color:color-mix(in srgb,var(--glow,#e8c98f) 75%,white 25%)!important;
+    box-shadow:0 25px 48px #000b,0 0 0 1px color-mix(in srgb,var(--glow,#e8c98f) 30%,transparent),0 0 34px color-mix(in srgb,var(--glow,#e8c98f) 24%,transparent)!important;
+  }
+  #caseGrid .case-card .crate{
+    transition:transform .42s var(--ns-motion),filter .32s ease,box-shadow .32s ease!important;
+  }
+  #caseGrid .case-card:hover .crate{
+    transform:translateY(-4px) rotate(2deg) scale(1.075)!important;
+    filter:brightness(1.16) saturate(1.12)!important;
+    box-shadow:0 22px 36px #000c,inset 0 1px #ffffff99,0 0 34px color-mix(in srgb,var(--glow,#e8c98f) 32%,transparent)!important;
+  }
+  #caseGrid .case-visual:after{
+    content:"";position:absolute;inset:8% -80%;pointer-events:none;
+    background:linear-gradient(105deg,transparent 42%,#ffffff13 50%,transparent 58%);
+    transform:translateX(-65%);opacity:0;
+  }
+  #caseGrid .case-card:hover .case-visual:after{
+    opacity:1;transform:translateX(65%);transition:transform .85s var(--ns-motion),opacity .2s ease;
+  }
+}
+#caseGrid .case-card:active{transform:scale(.985)!important;transition:transform .12s ease!important}
+#caseGrid .open-btn{box-shadow:0 7px 18px #e8345038,inset 0 1px #ffffff2a}
+#caseGrid .secret-case-card:hover{box-shadow:0 24px 52px #000c,0 0 38px #a77aff42!important}
+#caseGrid .daily-case-card:hover{box-shadow:0 24px 52px #000c,0 0 38px #f0c66b35!important}
+#promoModal.show .box,#prizePreviewModal.show .box,#authModal.show .box{
+  animation:nsModalArrival .38s var(--ns-motion-fast) both!important;
+  transform-origin:50% 65%;
+}
+@keyframes nsModalArrival{
+  from{opacity:.98;transform:translateY(9px) scale(.985)}
+  to{opacity:1;transform:translateY(0) scale(1)}
+}
+#promoModal.cinematic-reveal-rare .box{box-shadow:0 0 0 1px #58aaf177,0 0 34px #328edc45,0 28px 90px #000d!important}
+#promoModal.cinematic-reveal-epic .box{box-shadow:0 0 0 1px #bd82ff99,0 0 42px #9a5be955,0 28px 90px #000d!important}
+#promoModal.cinematic-reveal-legendary .box{box-shadow:0 0 0 1px #ffe2a0,0 0 24px #ffe2a088,0 0 76px #dca64255,0 28px 90px #000d!important}
+#promoModal.cinematic-reveal-legendary .cinematic-banner{border-color:#ffe2a0;box-shadow:0 0 28px #f0bf5a44,inset 0 0 22px #e6b45a12}
+#promoModal.cinematic-reveal-legendary #reel.reel-impact .reel-winner{
+  box-shadow:0 0 0 2px #ffe2a0aa,0 0 44px #ffd27acc,inset 0 0 25px #fff0bf44!important;
+}
+#promoModal.cinematic-bomb .box{box-shadow:0 0 0 1px #f04b6188,0 0 38px #f04b6155,0 28px 90px #000d!important}
+#promoModal #reel.reel-impact{transition:box-shadow .35s ease,border-color .35s ease}
+#promoModal #reel.reel-impact .reel-winner{transition:box-shadow .35s ease,border-color .35s ease,filter .35s ease!important}
+#inventory .inventory-item{border-color:#ffffff20;background:linear-gradient(145deg,#202a39,#101722)}
+#inventory .inventory-item:active{transform:scale(.985)}
+.modal{transition:background-color .24s ease}
+@media(max-width:720px){
+  #caseGrid .case-card:active .crate{transform:scale(1.035)!important}
+  #caseGrid .case-card:hover{transform:none!important}
+  #caseGrid .case-card .crate{transition:transform .2s ease,filter .2s ease!important}
+  #promoModal.show .box,#prizePreviewModal.show .box,#authModal.show .box{animation:nsModalArrival .28s ease-out both!important}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+  #promoModal.show .box,#prizePreviewModal.show .box,#authModal.show .box{animation:none!important}
+}
+</style>
 </body>
 </html>
