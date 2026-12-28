@@ -108,8 +108,7 @@ router.post('/daily/claim',auth,asyncRoute(async(req,res)=>{
  });res.json(result);
 }));
 router.get('/secret-case/status',auth,asyncRoute(async(req,res)=>{
- const openings=await prisma.opening.count({where:{userId:req.user.id}});
- res.json({required:10,openings,unlocked:openings>=10,remaining:Math.max(0,10-openings),price:20});
+ res.json({required:0,openings:0,unlocked:true,remaining:0,price:20});
 }));
 router.get('/cases', asyncRoute(async (_req,res) => {
   const cases=await prisma.case.findMany({where:{active:true},include:{rewards:{where:{active:true},select:{id:true,name:true,icon:true,weight:true,isLoss:true}}},orderBy:{createdAt:'asc'}});
@@ -164,7 +163,7 @@ router.post('/cases/:caseId/open',auth,async(req,res,next)=>{try{
   if(!selected)throw Object.assign(new Error('Кейс недоступен'),{status:404});
   if(selected.slug==='secret-case'){
    const totalOpenings=await tx.opening.count({where:{userId:req.user.id}});
-   if(totalOpenings<10)throw Object.assign(new Error('SECRET CASE откроется после 10 обычных открытий. Осталось: '+(10-totalOpenings)),{status:403});
+   
   }
   let promo=null;
   if(code){promo=await tx.promoCode.findUnique({where:{code:code.toUpperCase()}});
@@ -203,7 +202,7 @@ router.post('/cases/:caseId/open-batch',auth,async(req,res,next)=>{try{
   if(!selected)throw Object.assign(new Error('Кейс недоступен'),{status:404});
   if(selected.slug==='secret-case'){
    const totalOpenings=await tx.opening.count({where:{userId:req.user.id}});
-   if(totalOpenings<10)throw Object.assign(new Error('SECRET CASE откроется после 10 обычных открытий. Осталось: '+(10-totalOpenings)),{status:403});
+   
   }
   const unitPrice=Number(selected.price);const totalPrice=unitPrice*count;
   if(!Number.isSafeInteger(unitPrice)||unitPrice<0||!Number.isSafeInteger(totalPrice))throw Object.assign(new Error('Некорректная стоимость кейса'),{status:503});
