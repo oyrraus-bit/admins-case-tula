@@ -104,7 +104,7 @@ const BLACK_RUSSIA_ADMIN_REWARDS=[
  {name:'Секретный конверт — случайная сумма 100 000–1 000 000, ручная выдача',icon:'✉️',weight:700,isLoss:false},
  {name:'Автомобиль из утверждённого списка — ручная выдача',icon:'🚘',weight:300,isLoss:false},
  {name:'Выбор одного из трёх призов — согласовать с администрацией',icon:'🎯',weight:1000,isLoss:false},
- {name:'Отметка «Администратор удачи» на сайте',icon:'⭐',weight:200,isLoss:false},
+ {name:'Роспись от любого ЗГА/ГА',icon:'⭐',weight:200,isLoss:false},
  {name:'Особая награда от руководства — по согласованию',icon:'👑',weight:100,isLoss:false}
 ];
 const BLACK_RUSSIA_CASE=await prisma.case.findUnique({where:{slug:'bomb99'},select:{id:true}});
