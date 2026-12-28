@@ -81,6 +81,7 @@
       const items=inv.items||[];$('inventoryCount').textContent=items.length+' ПРЕДМЕТОВ';inventoryHost.replaceChildren();
       if(!items.length)inventoryHost.textContent='Пока нет выигранных призов.';
       items.slice(0,12).forEach(item=>{const r=item.rewardSnapshot||{};const row=document.createElement('div');row.className='inventory-item';const icon=document.createElement('span');icon.className='i-icon';icon.textContent=r.icon||'🎁';const copy=document.createElement('div');const name=document.createElement('b');name.textContent=r.name||'Награда';const meta=document.createElement('small');meta.textContent=(r.rarity||'DROP').toUpperCase()+' · '+new Date(item.createdAt).toLocaleDateString('ru-RU');copy.append(name,meta);row.append(icon,copy);inventoryHost.append(row)});
+      await loadMissions();
     }catch(e){$('dailyStatus').textContent='Не удалось загрузить прогресс: '+e.message}
   }
   $('dailyClaimBtn').addEventListener('click',async()=>{const btn=$('dailyClaimBtn');btn.disabled=true;try{const d=await api('/api/daily/claim',{method:'POST',body:'{}'});if(s.user){s.user.balance=d.balance;updateUser()}toast('Ежедневный бонус: +'+d.bonus+' · серия '+d.streak);await loadProgression()}catch(e){toast(e.message);btn.disabled=false}});
