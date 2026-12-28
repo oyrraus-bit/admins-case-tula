@@ -1386,5 +1386,56 @@ body.modal-open{overflow:hidden!important;overscroll-behavior:none}
 .ns-ripple{display:none!important;animation:none!important}
 #caseGrid[aria-busy="true"]{opacity:1!important;filter:none!important}
 </style>
+
+<style id="nightshift-horizontal-inventory-v1-20261228">
+/* Prize inventory: compact horizontal cards instead of a tall vertical list. */
+#inventory .inventory-list{
+  display:grid;
+  grid-auto-flow:column;
+  grid-auto-columns:minmax(176px, 1fr);
+  grid-template-rows:1fr;
+  gap:10px;
+  overflow-x:auto;
+  overflow-y:hidden;
+  padding:2px 2px 10px;
+  max-width:100%;
+  overscroll-behavior-x:contain;
+  -webkit-overflow-scrolling:touch;
+  scrollbar-width:thin;
+  scroll-snap-type:x proximity;
+}
+#inventory .inventory-item{
+  min-width:0;
+  min-height:76px;
+  padding:12px;
+  scroll-snap-align:start;
+  align-items:center;
+  gap:11px;
+}
+#inventory .inventory-item .i-icon{
+  flex:0 0 34px;
+  width:34px;
+  height:34px;
+  display:grid;
+  place-items:center;
+  border-radius:10px;
+  background:#ffffff0a;
+  font-size:23px;
+}
+#inventory .inventory-item>div{min-width:0}
+#inventory .inventory-item b{
+  overflow-wrap:anywhere;
+  line-height:1.35;
+}
+#inventory .inventory-item small{line-height:1.35}
+@media(min-width:900px){
+  #inventory .inventory-list{grid-auto-columns:minmax(190px, 1fr)}
+}
+@media(max-width:600px){
+  #inventory .inventory-list{grid-auto-columns:minmax(158px, 72vw);gap:8px}
+  #inventory .inventory-item{min-height:70px;padding:10px}
+}
+</style>
+
 </body>
 </html>
