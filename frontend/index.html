@@ -310,6 +310,90 @@ main.wrap>section[id],main.wrap>section.drop-journal{scroll-margin-top:104px}
 .admin-case-note{margin:14px 0 0;color:#8793a6;font-size:9px;line-height:1.6}
 @media(max-width:600px){.inventory-hub{padding:13px;margin:12px 0 24px}.inventory-shell,.admin-case-fund{padding:12px}.inventory-shell-head,.admin-case-head{align-items:flex-start}.admin-case-head h3{font-size:19px}.admin-prize-groups{grid-template-columns:1fr;gap:8px}.admin-prize-group{padding:11px}#inventoryList .inventory-item{flex-basis:190px}}
 </style>
+
+<style id="nightshift-winter-jingle-bells-card">
+/* ❄️ NEW YEAR JINGLE BELLS — exclusive winter case */
+.winter-case-card{
+  position:relative;isolation:isolate;overflow:hidden;
+  border:1px solid #9deaff8c!important;border-radius:22px!important;
+  background:
+    radial-gradient(ellipse at 50% 34%,#b5f5ff2c 0,transparent 42%),
+    radial-gradient(ellipse at 90% 0%,#4b9edb38 0,transparent 45%),
+    linear-gradient(150deg,#142c48 0%,#10233a 48%,#101a30 100%)!important;
+  box-shadow:0 22px 65px #00172c99,inset 0 1px #e6fbff3d,0 0 34px #5ad8ff1b!important;
+}
+.winter-case-card:before,.winter-case-card:after{
+  content:'❄';position:absolute;z-index:-1;pointer-events:none;color:#d9faff;
+  text-shadow:0 0 18px #65dfff;opacity:.24;font-size:70px;
+}
+.winter-case-card:before{top:105px;left:-9px;transform:rotate(-18deg)}
+.winter-case-card:after{right:-8px;bottom:115px;font-size:94px;opacity:.13}
+.winter-case-card .case-card-head .badge{
+  color:#e4fbff;background:#b8efff18;border:1px solid #9deaff70;
+  border-radius:999px;padding:7px 10px;letter-spacing:1.3px
+}
+.winter-case-card .case-serial{color:#8edfff}
+.winter-case-card .case-fav{border-color:#9deaff55;color:#c9f5ff}
+.winter-case-card .case-visual{position:relative}
+.winter-case-card .case-visual-aura{
+  background:radial-gradient(circle,#9ceeff5c 0, #52b9ed22 42%,transparent 72%)!important;
+  filter:blur(8px)
+}
+.winter-case-card .case-visual-orbit{
+  border-color:#a9efff75!important;box-shadow:0 0 24px #65dfff28,inset 0 0 20px #65dfff1c
+}
+.winter-case-card .crate{
+  border:1px solid #c4f5ff!important;
+  background:linear-gradient(145deg,#b9efff,#377ba9 24%,#173b62 58%,#0b1c34)!important;
+  box-shadow:0 18px 40px #00152dba,inset 0 1px #fff9,0 0 30px #67dfff42!important;
+}
+.winter-case-card .crate:before{
+  background:linear-gradient(90deg,transparent,#d8fbffb8,transparent)!important;
+  opacity:.75
+}
+.winter-case-card .crate-icon{
+  color:#effeff!important;text-shadow:0 0 22px #8ceaff,0 3px 8px #00172c;
+  filter:drop-shadow(0 0 9px #8ceaff)
+}
+.winter-case-card .crate-seal{
+  color:#eaffff!important;border-color:#c8f7ff!important;background:#16466b!important;
+  box-shadow:0 0 15px #8ceaff55
+}
+.winter-case-card .case-info h3{
+  color:#effcff!important;font-size:clamp(15px,1.5vw,19px);
+  letter-spacing:.15px;text-shadow:0 2px 18px #6edfff38
+}
+.winter-case-card .case-info p{color:#b9d9e9!important}
+.winter-case-card .case-prize-count{color:#9feaff!important}
+.winter-case-card .case-rarity-chip{border-color:#a4eaff45}
+.winter-case-card .case-bottom{border-color:#a4eaff35!important}
+.winter-case-card .price{color:#c8f6ff!important;text-shadow:0 0 14px #65dfff55}
+.winter-case-card .prize-preview-btn{
+  border-color:#80d9f477!important;color:#dffaff!important;background:#b4edff12!important
+}
+.winter-case-card .open-btn{
+  color:#092039!important;border:1px solid #d5faff!important;
+  background:linear-gradient(110deg,#eaffff,#8ee3ff 45%,#c6f4ff)!important;
+  box-shadow:0 8px 26px #45c9ff36,inset 0 1px #fff!important;
+  text-shadow:none!important
+}
+.winter-case-card .open-btn:hover{
+  transform:translateY(-2px);box-shadow:0 12px 32px #45c9ff70,inset 0 1px #fff!important
+}
+@media(hover:hover) and (pointer:fine){
+ .winter-case-card:hover{transform:translateY(-7px) rotateX(var(--ns-tilt-x,0deg)) rotateY(var(--ns-tilt-y,0deg));border-color:#c9f7ff!important;box-shadow:0 28px 75px #00172cbb,0 0 48px #65dfff36!important}
+}
+@media(max-width:480px){
+ .winter-case-card{border-radius:17px!important}
+ .winter-case-card .case-info h3{font-size:14px;line-height:1.35}
+ .winter-case-card .case-visual{min-height:112px}
+ .winter-case-card .case-prize-count{font-size:9px}
+}
+@media(prefers-reduced-motion:reduce){
+ .winter-case-card,.winter-case-card *{animation:none!important;transition:none!important}
+}
+</style>
+
 </head>
 <body>
 <header><div class="wrap nav"><a class="brand" href="#"><span class="brand-mark">B</span><span>ADMINS <span style="color:#f04a5e">CASE TULA</span></span></a><nav aria-label="Основная навигация"><a href="#cases">Кейсы</a><a href="#progression">Прогресс</a><a href="#dailyMissions">Миссии</a><a href="#inventory">Инвентарь</a><a href="#history">История</a><a href="#how">Как это работает</a></nav><div class="right"><button id="installApp" type="button" aria-label="Установить приложение">＋ УСТАНОВИТЬ</button><button class="sound-toggle" id="soundToggle" type="button" aria-pressed="true">◖)) ЗВУК</button><label class="sound-level" for="soundVolume" title="Громкость звуковых эффектов"><span>VOL</span><input id="soundVolume" type="range" min="0" max="100" step="1" value="72" aria-label="Громкость звуковых эффектов"></label><button class="presentation-toggle" id="presentationToggle" type="button">⛶ <span>Презентация</span></button><a class="admin hidden" id="adminLink" href="#">⚙ Управление</a><div class="balance">Баллы <b id="balance">Войдите</b></div><button class="auth-open" id="authOpen">Войти</button></div></div></header>
