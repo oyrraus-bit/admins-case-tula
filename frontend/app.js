@@ -3,7 +3,7 @@
   const $ = id => document.getElementById(id);
   const savedFavorites=(()=>{try{return JSON.parse(localStorage.getItem('nightshift_case_favorites')||'[]')}catch(_){return []}})();
   const readStoredToken=(key)=>{try{return localStorage.getItem(key)||sessionStorage.getItem(key)||''}catch(_){return sessionStorage.getItem(key)||''}};
-  const s = { access: readStoredToken('act_access'), refresh: readStoredToken('act_refresh'), user: null, cases: [], selected: null, code: '', busy: false, mode: 'login', filter: 'all', search: '', sort: 'featured', favoritesOnly: false, favorites: new Set(Array.isArray(savedFavorites)?savedFavorites:[]), openCount: 1, dailyCaseNextAt: null, dailyCaseAvailable: false, secretCaseUnlocked:false, secretCaseRemaining:10 };
+  const s = { access: readStoredToken('act_access'), refresh: readStoredToken('act_refresh'), user: null, cases: [], selected: null, code: '', busy: false, mode: 'login', filter: 'all', search: '', sort: 'featured', favoritesOnly: false, favorites: new Set(Array.isArray(savedFavorites)?savedFavorites:[]), openCount: 1, pendingOpenRequest: null, pendingOpenFingerprint: null, dailyCaseNextAt: null, dailyCaseAvailable: false, secretCaseUnlocked:false, secretCaseRemaining:10 };
   let soundEnabled=(()=>{try{return localStorage.getItem('nightshift_sound_enabled')!=='false'}catch(_){return true}})();let soundVolume=(()=>{try{const stored=localStorage.getItem('nightshift_sound_volume');if(stored===null)return .72;const n=Number(stored);return Number.isFinite(n)?Math.max(0,Math.min(1,n)):.72}catch(_){return .72}})();let audioCtx=null;let masterGain=null;let soundPulseTimer=null;const themes = { 'ultimate-drop': ['APEX • LEGENDARY','#73552e','#302014'], 'daily-jackpot':['DAILY REWARD','#d8b45f','#302313'], bomb99: ['CHAOS • HIGH RISK','#8e2534','#260b12'] };
   const saveTokens = d => { s.access=d.accessToken||'';s.refresh=d.refreshToken||'';try{if(s.access)localStorage.setItem('act_access',s.access);else localStorage.removeItem('act_access');if(s.refresh)localStorage.setItem('act_refresh',s.refresh);else localStorage.removeItem('act_refresh')}catch(_){if(s.access)sessionStorage.setItem('act_access',s.access);else sessionStorage.removeItem('act_access');if(s.refresh)sessionStorage.setItem('act_refresh',s.refresh);else sessionStorage.removeItem('act_refresh')}sessionStorage.removeItem('act_access');sessionStorage.removeItem('act_refresh'); };
   let refreshPromise=null;
@@ -159,6 +159,15 @@
     });
     updateDailyCaseCard();
   }
+  function updateSecretCaseButtons(){
+    document.querySelectorAll('.case-card.secret-case-card').forEach(card=>{
+      const button=card.querySelector('.open-btn');
+      if(!button)return;
+      button.disabled=!s.secretCaseUnlocked;
+      button.textContent=s.secretCaseUnlocked?'ОТКРЫТЬ SECRET CASE':'🔒 ЕЩЁ '+s.secretCaseRemaining+' ОТКРЫТИЙ';
+      button.title=s.secretCaseUnlocked?'':'Открой 10 кейсов, чтобы разблокировать';
+    });
+  }
   async function loadSecretCaseStatus(){
     if(!s.user){s.secretCaseUnlocked=false;s.secretCaseRemaining=10;return}
     try{const status=await api('/api/secret-case/status');s.secretCaseUnlocked=!!status.unlocked;s.secretCaseRemaining=Number(status.remaining)||0}
@@ -255,6 +264,10 @@ function celebrateBomb(){document.body.classList.remove('result-win');document.b
   $('openCase').onclick=async()=>{
     if(s.busy||!s.selected)return;
     s.busy=true;
+    // Keep the same request key after an ambiguous network failure: retrying must replay, not charge twice.
+    const requestFingerprint=[s.selected.id,s.openCount,s.code||'',!!s.selected.daily].join('|');
+    if(!s.selected.daily&&(!s.pendingOpenRequest||s.pendingOpenFingerprint!==requestFingerprint)){s.pendingOpenRequest=globalThis.crypto?.randomUUID?.()||'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,ch=>{const r=Math.random()*16|0;return(ch==='x'?r:(r&3|8)).toString(16)});s.pendingOpenFingerprint=requestFingerprint}
+    const requestId=s.pendingOpenRequest;
     // Reset every visible remnant of the previous drop before a new animation starts.
     rouletteRevealUnlocked=false;
     if(cinematicPrepTimer)clearTimeout(cinematicPrepTimer);
@@ -297,8 +310,9 @@ function celebrateBomb(){document.body.classList.remove('result-win');document.b
       const d=s.selected.daily
         ?await api('/api/daily-case/open',{method:'POST',body:'{}'})
         :s.openCount>1
-          ?await api('/api/cases/'+encodeURIComponent(s.selected.id)+'/open-batch',{method:'POST',body:JSON.stringify({count:s.openCount})})
-          :await api('/api/cases/'+encodeURIComponent(s.selected.id)+'/open',{method:'POST',body:JSON.stringify(s.code?{code:s.code}:{})});
+          ?await api('/api/cases/'+encodeURIComponent(s.selected.id)+'/open-batch',{method:'POST',body:JSON.stringify({count:s.openCount,requestId})})
+          :await api('/api/cases/'+encodeURIComponent(s.selected.id)+'/open',{method:'POST',body:JSON.stringify({... (s.code?{code:s.code}:{}),requestId})});
+      s.pendingOpenRequest=null;s.pendingOpenFingerprint=null;
       setRoulettePhase('spin');
       if(s.openCount>1){
         const rewards=Array.isArray(d.rewards)?d.rewards:[];
@@ -432,8 +446,8 @@ function celebrateBomb(){document.body.classList.remove('result-win');document.b
       $('result').classList.toggle('lose-result',lost);
       $('result').classList.toggle('win-result',!lost);
       s.code='';
-      await Promise.all([history(),loadSecretCaseStatus()]);renderCases();
-    }catch(e){if(s.selected?.daily&&e.status===409){try{const status=await api('/api/daily-case/status');s.dailyCaseNextAt=status.nextAvailableAt||e.nextAvailableAt||null;updateDailyCaseCard()}catch(_){}}reel.classList.remove('reel-loading','reel-stopped','win','lose','bomb-mode','rare-flash','reel-spinning','reel-impact');$('promoModal').classList.remove('cinematic-prep','cinematic-reveal-rare','cinematic-reveal-epic','cinematic-reveal-legendary','cinematic-bomb');reel.replaceChildren();reel.classList.add('hidden');say('result','Не удалось открыть кейс: '+e.message);$('result').classList.remove('win-result','lose-result');toast('Связь прервалась. Перед повтором проверь баланс и историю открытий.');}
+      await Promise.all([history(),loadSecretCaseStatus()]);updateSecretCaseButtons();
+    }catch(e){if(e.status&&e.status<500){s.pendingOpenRequest=null;s.pendingOpenFingerprint=null;}if(s.selected?.daily&&e.status===409){try{const status=await api('/api/daily-case/status');s.dailyCaseNextAt=status.nextAvailableAt||e.nextAvailableAt||null;updateDailyCaseCard()}catch(_){}}reel.classList.remove('reel-loading','reel-stopped','win','lose','bomb-mode','rare-flash','reel-spinning','reel-impact');$('promoModal').classList.remove('cinematic-prep','cinematic-reveal-rare','cinematic-reveal-epic','cinematic-reveal-legendary','cinematic-bomb');reel.replaceChildren();reel.classList.add('hidden');say('result','Не удалось открыть кейс: '+e.message);$('result').classList.remove('win-result','lose-result');toast('Связь прервалась. Перед повтором проверь баланс и историю открытий.');}
     finally{s.busy=false;if(roulettePhaseTimer)clearTimeout(roulettePhaseTimer);roulettePhaseTimer=setTimeout(()=>setRoulettePhase('idle'),1800);$('openCase').disabled=!!(s.selected?.daily&&s.dailyCaseNextAt&&Date.parse(s.dailyCaseNextAt)>Date.now());setTimeout(()=>$('promoModal').classList.remove('cinematic-active','cinematic-prep','cinematic-reveal-rare','cinematic-reveal-epic','cinematic-reveal-legendary','cinematic-bomb'),2400)}
   };
   async function history(){const host=$('journalList');host.replaceChildren();if(!s.user){const p=document.createElement('p');p.className='muted';p.textContent='Войди в аккаунт, чтобы видеть историю.';host.append(p);return}try{const d=await api('/api/history');if(!d.history?.length){const p=document.createElement('p');p.className='muted';p.textContent='История пока пуста.';host.append(p);return}d.history.forEach(x=>{const row=document.createElement('div');row.className='journal-entry';const r=x.rewardSnapshot||{};const icon=document.createElement('span');icon.className='j-icon';icon.textContent=r.icon||'🎁';const copy=document.createElement('div');copy.className='j-copy';const b=document.createElement('b');b.textContent=r.name||'Награда';const small=document.createElement('small');small.textContent=(x.case?.name||'Кейс')+' · '+new Date(x.createdAt).toLocaleString('ru-RU');copy.append(b,small);const status=document.createElement('span');status.className='j-status';status.textContent=(r.isLoss||r.is_loss||r.isBomb||r.is_bomb||String(r.rarity||'').toLowerCase()==='bomb')?'BOMB':'DROP';row.append(icon,copy,status);host.append(row)})}catch(e){const p=document.createElement('p');p.className='muted';p.textContent='Не удалось загрузить историю: '+e.message;host.append(p)}await loadProgression()}
