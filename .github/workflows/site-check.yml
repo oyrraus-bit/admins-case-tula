@@ -85,7 +85,7 @@ jobs:
           }
           const sw=fs.readFileSync('frontend/sw.js','utf8');
           if(!sw.includes(appSrc.slice(2))) throw new Error('Service worker shell does not cache the active app.js URL');
-          if(!/nightshift-pwa-v\\d+/.test(sw)) throw new Error('Service worker cache version was not bumped');
+          if(!/nightshift-pwa-v\d+/.test(sw)) throw new Error('Service worker cache version was not bumped');
           for(const id of ['progression','xpLevel','achievementList','inventoryList','cinematicBanner']) if(!html.includes('id="'+id+'"')) throw new Error('Missing OVERDRIVE UI: '+id);
           const routes=fs.readFileSync('backend/src/routes/game.js','utf8');
           for(const route of ["/profile/progression","/inventory","/daily/claim"]) if(!routes.includes(route)) throw new Error('Missing progression API route: '+route);
