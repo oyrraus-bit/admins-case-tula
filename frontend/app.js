@@ -41,30 +41,9 @@
     if(!dailyCaseTicker)dailyCaseTicker=setInterval(updateDailyCaseCard,1000);
   }
   const levelFromXp=xp=>Math.floor(Math.sqrt(Math.max(0,Number(xp)||0)/100))+1;
-  async function loadMissions(){
-    const host=$('missionList');if(!host)return;
-    if(!s.user){host.textContent='Войди, чтобы выполнять ежедневные задания.';return}
-    host.textContent='Загружаем задания…';
-    try{
-      const data=await api('/api/missions/today');host.replaceChildren();
-      (data.missions||[]).forEach(m=>{
-        const card=document.createElement('article');card.className='mission-card'+(m.claimed?' is-claimed':m.completed?' is-complete':'');
-        const icon=document.createElement('span');icon.className='mission-icon';icon.textContent=m.icon||'🎯';
-        const copy=document.createElement('div');copy.className='mission-copy';
-        const title=document.createElement('b');title.textContent=m.title;
-        const desc=document.createElement('small');desc.textContent=m.description+' · '+Math.min(m.progress,m.target)+'/'+m.target;
-        const track=document.createElement('div');track.className='mission-track';const fill=document.createElement('i');fill.style.width=Math.min(100,m.progress/m.target*100)+'%';track.append(fill);
-        copy.append(title,desc,track);
-        const action=document.createElement('button');action.type='button';action.className='mission-claim';action.disabled=!!m.claimed||!m.completed;action.textContent=m.claimed?'ПОЛУЧЕНО':m.completed?'ЗАБРАТЬ +'+m.reward:'+'+m.reward+' БАЛЛОВ';
-        action.addEventListener('click',async()=>{action.disabled=true;try{const result=await api('/api/missions/'+encodeURIComponent(m.code)+'/claim',{method:'POST',body:'{}'});if(s.user){s.user.balance=result.balance;updateUser()}tapHaptic([18,30,38]);toast('Миссия выполнена: +'+result.reward+' баллов');await loadMissions()}catch(error){toast(error.message);action.disabled=false}});
-        card.append(icon,copy,action);host.append(card);
-      });
-      if(!(data.missions||[]).length)host.textContent='Новые задания появятся завтра.';
-    }catch(error){host.textContent='Не удалось загрузить миссии: '+error.message}
-  }
   async function loadProgression(){
     const achievementHost=$('achievementList'),inventoryHost=$('inventoryList');
-    if(!s.user){$('xpLevel').textContent='LEVEL 1';$('xpValue').textContent='0 XP';$('xpProgress').style.width='0%';$('xpMeta').textContent='Войди, чтобы накапливать опыт.';$('achievementCount').textContent='0 / 6';$('inventoryCount').textContent='0 ПРЕДМЕТОВ';achievementHost.textContent='Войди, чтобы увидеть достижения.';inventoryHost.textContent='Здесь появятся выигранные призы.';$('missionList').textContent='Войди, чтобы выполнять ежедневные задания.';return}
+    if(!s.user){$('xpLevel').textContent='LEVEL 1';$('xpValue').textContent='0 XP';$('xpProgress').style.width='0%';$('xpMeta').textContent='Войди, чтобы накапливать опыт.';$('achievementCount').textContent='0 / 6';$('inventoryCount').textContent='0 ПРЕДМЕТОВ';achievementHost.textContent='Войди, чтобы увидеть достижения.';inventoryHost.textContent='Здесь появятся выигранные призы.';return}
     try{
       const [p,inv]=await Promise.all([api('/api/profile/progression'),api('/api/inventory')]);
       $('xpLevel').textContent='LEVEL '+p.level;$('xpValue').textContent=Number(p.xp).toLocaleString('ru-RU')+' XP';
@@ -78,7 +57,6 @@
       const items=inv.items||[];$('inventoryCount').textContent=items.length+' ПРЕДМЕТОВ';inventoryHost.replaceChildren();
       if(!items.length)inventoryHost.textContent='Пока нет выигранных призов.';
       items.slice(0,12).forEach(item=>{const r=item.rewardSnapshot||{};const row=document.createElement('div');row.className='inventory-item';const icon=document.createElement('span');icon.className='i-icon';icon.textContent=r.icon||'🎁';const copy=document.createElement('div');const name=document.createElement('b');name.textContent=r.name||'Награда';const meta=document.createElement('small');meta.textContent=(r.rarity||'DROP').toUpperCase()+' · '+new Date(item.createdAt).toLocaleDateString('ru-RU');copy.append(name,meta);row.append(icon,copy);inventoryHost.append(row)});
-      await loadMissions();
     }catch(e){toast('Не удалось загрузить прогресс: '+e.message)}
   }
 
