@@ -309,7 +309,7 @@ main,.wrap,.container,.page,.content,.panel,.section,.card,.modal,.modal .box{mi
   .case-emblem{animation:none!important}
 }
 </style>
-\n<script src="./app.js?v=nightshift-roulette-full-v4-20261228" defer></script>\n
+\n<script src="./app.js?v=nightshift-roulette-axis-lock-v1-20261228" defer></script>\n
 <style id="nightshift-premium-roulette-20261227">
 #reel{height:154px;position:relative;overflow:hidden;isolation:isolate;contain:layout paint style;padding:18px 0;border:1px solid #ffffff22;border-radius:14px;background:radial-gradient(ellipse at center,#25202a 0,#111722 66%,#0b1019 100%);box-shadow:inset 0 0 36px #0009,0 12px 30px #0005}
 #reel:before{content:"";position:absolute;z-index:4;top:0;bottom:0;left:50%;width:2px;transform:translateX(-50%);background:linear-gradient(180deg,transparent,#ffd27a 18%,#fff0b0 50%,#ffd27a 82%,transparent);box-shadow:0 0 12px #ffd27a,0 0 26px #e99c43;pointer-events:none}
@@ -1164,6 +1164,45 @@ body.modal-open{overflow:hidden!important;overscroll-behavior:none}
 #promoModal .actions{position:sticky;bottom:-1px;z-index:7;padding-top:12px;background:linear-gradient(180deg,transparent,#111722 35%)}
 @media(max-height:620px){#promoModal{align-items:start;padding-top:max(8px,env(safe-area-inset-top));padding-bottom:max(8px,env(safe-area-inset-bottom))}#promoModal .box{margin-block:0;max-height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 16px);padding-top:44px}}
 @media(prefers-reduced-motion:reduce){#promoModal .box{scroll-behavior:auto}}
+</style>
+
+<style id="nightshift-roulette-axis-lock-v1-20261228">
+/* Stable 2D rail: no percentage-Y transform or per-tile 3D context. */
+#promoModal #reel{overflow:hidden;overflow:clip;isolation:isolate}
+#promoModal #reel .reel-track{
+  top:0!important;
+  bottom:0!important;
+  height:auto!important;
+  align-items:center!important;
+  transform:translate3d(0,0,0);
+  transform-style:flat!important;
+  perspective:none!important;
+  backface-visibility:hidden;
+  -webkit-backface-visibility:hidden;
+  will-change:transform;
+}
+#promoModal #reel .reel-tile{
+  transform:none!important;
+  transform-style:flat!important;
+  perspective:none!important;
+  backface-visibility:hidden;
+  -webkit-backface-visibility:hidden;
+}
+#promoModal #reel .reel-loading{
+  top:0!important;
+  bottom:0!important;
+  height:auto!important;
+  animation-name:nightshiftRouletteWarmupX!important;
+  transform:translate3d(0,0,0);
+}
+@keyframes nightshiftRouletteWarmupX{
+  from{transform:translate3d(0,0,0)}
+  to{transform:translate3d(-212px,0,0)}
+}
+@media(prefers-reduced-motion:reduce){
+  #promoModal #reel .reel-track{will-change:auto}
+  #promoModal #reel .reel-loading{animation:none!important}
+}
 </style>
 </body>
 </html>
