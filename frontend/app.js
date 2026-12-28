@@ -262,6 +262,8 @@ function celebrateBomb(){document.body.classList.remove('result-win');document.b
     const reel=$('reel');
     reel.classList.remove('hidden','win','lose','bomb-mode','rare-flash','reel-stopped','batch-mode','reel-spinning','reel-impact');
     reel.classList.add('reel-spinning');reel.replaceChildren();
+    // Bring the active roulette into view as soon as the player starts opening a case.
+    requestAnimationFrame(()=>reel.scrollIntoView({behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'center',inline:'nearest'}));
     say('result','Сервер определяет результат…');
     const loadingTrack=document.createElement('div');
     loadingTrack.className='reel-track reel-loading';
