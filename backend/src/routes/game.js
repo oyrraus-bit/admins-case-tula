@@ -109,7 +109,8 @@ const BLACK_RUSSIA_ADMIN_REWARDS=[
  {name:'Временный эксклюзивный скин — редкий или дорогой скин во временное пользование; срок устанавливает администрация',icon:'🎭',weight:400,isLoss:false},
  {name:'Роспись от Технического администратора (Теха)',icon:'✍️',weight:200,isLoss:false},
  {name:'Роспись от ЗКТС/КТС',icon:'✍️',weight:100,isLoss:false},
- {name:'Роспись от ЗГА/ГА',icon:'✍️',weight:100,isLoss:false}
+ {name:'Роспись от ЗГА/ГА',icon:'✍️',weight:100,isLoss:false},
+ {name:'+5 баллов',icon:'⭐',weight:500,isLoss:false}
 ];
 const BLACK_RUSSIA_CASE=await prisma.case.findUnique({where:{slug:'bomb99'},select:{id:true}});
 if(BLACK_RUSSIA_CASE){
