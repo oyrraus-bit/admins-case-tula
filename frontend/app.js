@@ -271,17 +271,24 @@ function celebrateBomb(){document.body.classList.remove('result-win');document.b
         const rewards=Array.isArray(d.rewards)?d.rewards:[];
         reel.replaceChildren();reel.classList.remove('reel-loading');reel.classList.add('batch-mode');$('promoModal').classList.add('batch-active');
         const grid=document.createElement('div');grid.className='batch-result-grid';
+        const batchCards=[];
         rewards.forEach((item,index)=>{
           const card=document.createElement('article');const rarity=String(item.rarity||'common').toLowerCase();
-          card.className='batch-result-card rarity-'+rarity;
-          const icon=document.createElement('span');icon.className='batch-result-icon';icon.textContent=item.icon||'🎁';
-          const name=document.createElement('b');name.textContent=item.name||'Награда';
-          const tier=document.createElement('small');tier.textContent=rarity.toUpperCase()+' · '+String(index+1).padStart(2,'0');
-          card.append(icon,name,tier);grid.append(card);
+          card.className='batch-result-card batch-suspense';
+          const icon=document.createElement('span');icon.className='batch-result-icon';icon.textContent='?';
+          const name=document.createElement('b');name.textContent='ПРИЗ СКРЫТ';
+          const tier=document.createElement('small');tier.textContent='DROP · '+String(index+1).padStart(2,'0');
+          card.append(icon,name,tier);grid.append(card);batchCards.push({card,item,index,rarity});
         });
         reel.append(grid);reel.classList.remove('reel-spinning');reel.classList.add('reel-stopped');
         say('result','✦ РЕЗУЛЬТАТ ЗАФИКСИРОВАН…');
         await new Promise(resolve=>setTimeout(resolve,1150));
+        batchCards.forEach(({card,item,index,rarity})=>{
+          const icon=document.createElement('span');icon.className='batch-result-icon';icon.textContent=item.icon||'🎁';
+          const name=document.createElement('b');name.textContent=item.name||'Награда';
+          const tier=document.createElement('small');tier.textContent=rarity.toUpperCase()+' · '+String(index+1).padStart(2,'0');
+          card.className='batch-result-card rarity-'+rarity;card.replaceChildren(icon,name,tier);
+        });
         reel.classList.add('reel-impact');
         const hasBomb=rewards.some(item=>item.isLoss===true||item.is_loss===true||String(item.rarity||'').toLowerCase()==='bomb');
         const topReward=rewards.find(x=>x.rarity==='legendary')||rewards.find(x=>x.rarity==='epic')||rewards.find(x=>x.rarity==='rare')||rewards[0]||{};if(hasBomb){reel.classList.add('bomb-mode');$('promoModal').classList.add('cinematic-bomb');celebrateBomb();playBombSound();resultHaptic({},true)}else{$('promoModal').classList.add('cinematic-reveal-'+String(topReward.rarity||'rare').toLowerCase());celebrateWin();playRewardSound(topReward.rarity||'rare');resultHaptic(topReward);triggerUltraWin(topReward)}
