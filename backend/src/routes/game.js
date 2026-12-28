@@ -63,6 +63,17 @@ const serializable = async work => { for(let attempt=0;;attempt++){try{return aw
 
 const levelForXp = xp => Math.floor(Math.sqrt(Math.max(0,Number(xp)||0)/100))+1;
 const xpForNextLevel = level => level*level*100;
+const pointsFromReward = reward => {
+ const match = String(reward?.name || '').trim().match(/^\\+?(\\d+)\\s*балл(?:а|ов)?$/i);
+ return match && !reward.isLoss ? Number(match[1]) : 0;
+};
+async function creditPointsReward(tx,userId,openingId,reward,caseName){
+ const amount=pointsFromReward(reward);
+ if(amount<=0) return 0;
+ await tx.user.update({where:{id:userId},data:{balance:{increment:amount}}});
+ await tx.walletTransaction.create({data:{userId,amount,type:'case_reward',note:'Награда кейса «'+caseName+'»: '+reward.name,openingId}});
+ return amount;
+}
 async function recordProgress(tx,userId,openingId,reward){
  const rarity=String(reward.rarity||'common').toLowerCase();
  const gained=10+(rarity==='legendary'?50:rarity==='epic'?25:rarity==='rare'?12:0);
@@ -186,6 +197,7 @@ router.post('/cases/:caseId/open',auth,async(req,res,next)=>{try{
   if(promo)await tx.$executeRaw`UPDATE admin_case_grants SET claimed_at=NOW() WHERE promo_id=${promo.id} AND user_id=${req.user.id} AND claimed_at IS NULL`;
   const opening=await tx.opening.create({data:{userId:req.user.id,caseId:selected.id,promoCode:promo?.code??null,rewardSnapshot:{id:reward.id,name:reward.name,icon:reward.icon,isLoss:reward.isLoss,rarity}}});
   if(!promo)await tx.walletTransaction.create({data:{userId:req.user.id,amount:-selected.price,type:'case_open',note:'Открытие кейса: '+selected.name,openingId:opening.id}});
+  await creditPointsReward(tx,req.user.id,opening.id,{id:reward.id,name:reward.name,isLoss:reward.isLoss},selected.name);
   await recordProgress(tx,req.user.id,opening.id,{id:reward.id,name:reward.name,icon:reward.icon,isLoss:reward.isLoss,rarity});
   const user=await tx.user.findUnique({where:{id:req.user.id},select:{balance:true,xp:true}});
   return {opening,reward:{name:reward.name,icon:reward.icon,isLoss:reward.isLoss,rarity},caseName:selected.name,price:promo?0:selected.price,balance:user.balance,xp:user.xp};
@@ -218,6 +230,7 @@ router.post('/cases/:caseId/open-batch',auth,async(req,res,next)=>{try{
    const snapshot={id:reward.id,name:reward.name,icon:reward.icon,isLoss:reward.isLoss,rarity};
    const opening=await tx.opening.create({data:{userId:req.user.id,caseId:selected.id,rewardSnapshot:snapshot}});
    await tx.walletTransaction.create({data:{userId:req.user.id,amount:-unitPrice,type:'case_open',note:'Пакетное открытие: '+selected.name,openingId:opening.id}});
+   await creditPointsReward(tx,req.user.id,opening.id,snapshot,selected.name);
    await recordProgress(tx,req.user.id,opening.id,snapshot);
    results.push({openingId:opening.id,...snapshot});
   }
