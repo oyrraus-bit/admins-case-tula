@@ -1,4 +1,4 @@
-import { randomUUID } from 'node:crypto';
+import { randomUUID, randomBytes } from 'node:crypto';
 import { prisma } from './db.js';
 
 const API = 'https://api.telegram.org';
@@ -88,6 +88,33 @@ export function startTelegramBot() {
     return false;
   };
 
+  // Personal administrator case grants: codes can only be redeemed by the selected game account.
+  await prisma.$executeRaw`CREATE TABLE IF NOT EXISTS admin_case_grants (id BIGSERIAL PRIMARY KEY, promo_id TEXT NOT NULL UNIQUE REFERENCES "PromoCode"(id) ON DELETE CASCADE, code TEXT NOT NULL UNIQUE, user_id TEXT NOT NULL REFERENCES "User"(id) ON DELETE CASCADE, granted_by TEXT NOT NULL, claimed_at TIMESTAMPTZ, created_at TIMESTAMPTZ NOT NULL DEFAULT NOW())`;
+
+  async function giveCases(chatId, telegramId, parts) {
+    if (!await adminOnly(chatId, telegramId)) return;
+    const nick = String(parts[1] || '').trim();
+    const slug = String(parts[2] || '').trim().toLowerCase();
+    const count = Number(parts[3] || 1);
+    if (!nick || !/^[a-z0-9-]{2,64}$/.test(slug) || !Number.isInteger(count) || count < 1 || count > 20) return send(chatId, 'Формат: <code>/givecase ИгровойНик slug количество</code>\nПример: <code>/givecase Player_Nick secret-case 2</code>\nКоличество: от 1 до 20.');
+    const [user, selected] = await Promise.all([
+      prisma.user.findFirst({ where: { gameNick: { equals: nick, mode: 'insensitive' } }, select: { id: true, gameNick: true } }),
+      prisma.case.findFirst({ where: { slug, active: true }, select: { id: true, slug: true, name: true } })
+    ]);
+    if (!user) return send(chatId, '❌ Игрок с таким игровым ником не найден.');
+    if (!selected) return send(chatId, '❌ Активный кейс с таким slug не найден. Посмотри список: /cases');
+    const codes = [];
+    await prisma.$transaction(async tx => {
+      for (let i = 0; i < count; i++) {
+        const code = 'NS-' + randomBytes(6).toString('hex').toUpperCase();
+        const promo = await tx.promoCode.create({ data: { code, caseId: selected.id, maxUses: 1 } });
+        await tx.$executeRaw`INSERT INTO admin_case_grants (promo_id, code, user_id, granted_by) VALUES (${promo.id}, ${code}, ${user.id}, ${telegramId})`;
+        codes.push(code);
+      }
+    });
+    const lines = codes.map((code, i) => (i + 1) + '. <code>' + escapeHtml(code) + '</code>');
+    return send(chatId, '✅ <b>КЕЙСЫ ВЫДАНЫ</b>\n\n👤 Игрок: <b>' + escapeHtml(user.gameNick || nick) + '</b>\n🎁 Кейс: <b>' + escapeHtml(selected.name) + '</b>\n📦 Количество: <b>' + count + '</b>\n\n🎟 <b>Персональные коды:</b>\n' + lines.join('\n') + '\n\nКоды можно активировать только аккаунтом указанного игрока. Баллы не списываются.');
+  }
   async function handle(message) {
     if (!message?.text || !message.chat?.id) return;
     const chatId = message.chat.id;
@@ -162,12 +189,13 @@ export function startTelegramBot() {
     }
     if (cmd === '/help') {
       return send(chatId, isAdmin(telegramId)
-        ? '⚙️ <b>Панель администратора</b>\nКоманды: /status, /stats, /users, /recent, /top, /welcome.'
+        ? '⚙️ <b>Панель администратора</b>\nКоманды: /status, /stats, /users, /recent, /top, /welcome, /givecase.'
         : '🌙 <b>NIGHTSHIFT CASE ARENA</b>\nДобро пожаловать! Используйте кнопку ниже, чтобы открыть арену.');
     }
     if (cmd === '/id') {
       return send(chatId, `Ваш Telegram ID: <code>${escapeHtml(telegramId)}</code>\nДля назначения администратором передайте этот ID владельцу проекта.`);
     }
+    if (cmd === '/givecase' || cmd === '/givecases') return giveCases(chatId, telegramId, parts);
     if (cmd === '/cases') {
       const cases = await prisma.case.findMany({
         where: { active: true }, select: { name: true, icon: true, price: true },
