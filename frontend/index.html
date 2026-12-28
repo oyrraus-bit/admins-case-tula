@@ -229,6 +229,60 @@ main.wrap>section[id],main.wrap>section.drop-journal{scroll-margin-top:104px}
 #promoModal #reel.reel-spinning .reel-tile{background:#202735!important;border-color:#48556b!important;box-shadow:none!important}
 #promoModal #reel.reel-spinning .reel-track{contain:layout paint style}
 </style>
+<style id="nightshift-case-catalog-redesign-v1">
+/* NIGHTSHIFT CASE VAULT — visual-only catalog redesign. Drop logic and reward data remain untouched. */
+#cases{padding-top:30px}
+#cases .section-head{position:relative;align-items:end;margin-bottom:22px}
+#cases .section-head h2{font-size:clamp(25px,3.2vw,34px);letter-spacing:-1.1px}
+#caseCollectionMeta{color:#8492a8;font-size:9px;font-weight:900;letter-spacing:1.15px}
+#caseGrid.cases{grid-template-columns:repeat(4,minmax(0,1fr));gap:15px}
+#caseGrid .case-card{--tier:#8c9aad;position:relative;isolation:isolate;overflow:hidden;min-height:0;padding:13px;border:1px solid color-mix(in srgb,var(--tier) 42%,#ffffff 7%);border-radius:18px;background:radial-gradient(ellipse at 50% 25%,color-mix(in srgb,var(--tier) 19%,transparent),transparent 58%),linear-gradient(155deg,#1b2432 0%,#111722 57%,#090e16 100%);box-shadow:0 16px 38px #0008,inset 0 1px #ffffff18;transition:transform .24s ease,border-color .24s ease,box-shadow .24s ease}
+#caseGrid .case-card:before{content:"";position:absolute;z-index:-1;inset:0;border-radius:inherit;background:linear-gradient(135deg,#ffffff0d,transparent 35%,color-mix(in srgb,var(--tier) 12%,transparent));pointer-events:none}
+#caseGrid .case-card:after{content:"";position:absolute;z-index:-1;top:-62px;right:-58px;width:145px;height:145px;border:1px solid color-mix(in srgb,var(--tier) 32%,transparent);border-radius:50%;box-shadow:0 0 0 17px color-mix(in srgb,var(--tier) 4%,transparent),0 0 0 34px color-mix(in srgb,var(--tier) 3%,transparent);pointer-events:none}
+#caseGrid .case-card:hover{transform:translateY(-6px);border-color:color-mix(in srgb,var(--tier) 78%,white 18%);box-shadow:0 23px 48px #000b,0 0 27px color-mix(in srgb,var(--tier) 22%,transparent)}
+#caseGrid .case-tier-common{--tier:#8c9aad}
+#caseGrid .case-tier-uncommon{--tier:#63b98d}
+#caseGrid .case-tier-rare{--tier:#55a9ed}
+#caseGrid .case-tier-epic{--tier:#b47aff}
+#caseGrid .case-tier-legendary{--tier:#f1c36d}
+#caseGrid .case-tier-bomb{--tier:#f05a69}
+#caseGrid .case-card-head{position:relative;z-index:1;min-height:23px}
+#caseGrid .badge{background:color-mix(in srgb,var(--tier) 17%,#101722);border-color:color-mix(in srgb,var(--tier) 48%,transparent);color:#f7f2e9;font-size:8px;letter-spacing:1px}
+#caseGrid .case-serial{color:#8290a4;font-size:8px;letter-spacing:1px}
+#caseGrid .case-fav{width:27px;height:27px;border:1px solid #ffffff20;border-radius:9px;background:#090e16a8;color:#f4d18e}
+#caseGrid .case-visual{height:142px;margin:2px 0 8px;overflow:hidden;isolation:isolate}
+#caseGrid .case-visual-aura{position:absolute;width:118px;height:76px;border-radius:50%;background:var(--tier);opacity:.34;filter:blur(31px);transform:translateY(12px)}
+#caseGrid .case-visual-orbit{position:absolute;width:132px;height:132px;border:1px solid color-mix(in srgb,var(--tier) 35%,transparent);border-radius:50%;box-shadow:0 0 0 12px color-mix(in srgb,var(--tier) 5%,transparent),inset 0 0 28px color-mix(in srgb,var(--tier) 9%,transparent);transform:rotateX(68deg) rotate(-17deg)}
+#caseGrid .crate{z-index:1;display:grid;place-items:center;position:relative;width:100px;height:100px;border:1px solid color-mix(in srgb,var(--tier) 70%,white 20%);border-radius:26px;background:linear-gradient(145deg,color-mix(in srgb,var(--crate1) 78%,#ffffff 17%),var(--crate2) 76%);box-shadow:0 19px 30px #000b,inset 0 1px #ffffff9c,inset 0 -15px 25px #0007,0 0 30px color-mix(in srgb,var(--tier) 20%,transparent);transform:rotate(-7deg);transition:transform .3s ease,filter .3s ease}
+#caseGrid .crate:before,#caseGrid .crate:after{content:"";position:absolute;pointer-events:none}
+#caseGrid .crate:before{inset:10px;border:1px solid #ffffff55;border-radius:17px}
+#caseGrid .crate:after{left:50%;top:0;bottom:0;width:12px;transform:translateX(-50%);border-left:1px solid #ffffff38;border-right:1px solid #0005;background:linear-gradient(90deg,#ffffff16,#0002,#ffffff12)}
+#caseGrid .crate-icon{position:relative;z-index:2;font-size:51px;line-height:1;text-shadow:0 5px 16px #000b;filter:drop-shadow(0 3px 4px #0008)}
+#caseGrid .crate-seal{position:absolute;z-index:3;right:-7px;bottom:-6px;display:grid;place-items:center;width:25px;height:25px;border:1px solid #ffe4a6;border-radius:50%;background:linear-gradient(145deg,#f1d49b,#98713d);color:#17120b;font-size:8px;font-weight:1000;box-shadow:0 4px 12px #0009}
+#caseGrid .case-card:hover .crate{transform:rotate(0) translateY(-3px) scale(1.055);filter:brightness(1.12)}
+#caseGrid .case-info h3{font-size:15px;letter-spacing:-.4px}
+#caseGrid .case-info p{min-height:30px;color:#a6b1c2;font-size:10px}
+#caseGrid .case-prize-count{border-color:color-mix(in srgb,var(--tier) 36%,transparent);background:color-mix(in srgb,var(--tier) 8%,transparent);color:color-mix(in srgb,var(--tier) 72%,white)}
+#caseGrid .case-rarity-strip{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px;min-height:17px}
+#caseGrid .case-rarity-chip{padding:3px 5px;border:1px solid #ffffff1b;border-radius:5px;background:#090e16a8;color:#b9c5d5;font-size:7px;font-weight:950;letter-spacing:.55px}
+#caseGrid .case-rarity-chip.rarity-rare{color:#8bc9ff;border-color:#55a9ed55}
+#caseGrid .case-rarity-chip.rarity-epic{color:#d2aaff;border-color:#b47aff66}
+#caseGrid .case-rarity-chip.rarity-legendary{color:#ffdc94;border-color:#f1c36d77}
+#caseGrid .case-rarity-chip.rarity-bomb{color:#ff8b98;border-color:#f05a6977}
+#caseGrid .case-bottom{margin-top:auto;padding-top:11px;border-top-color:#ffffff20}
+#caseGrid .price{color:#ffe0a0;font-size:13px}
+#caseGrid .case-bottom-actions{grid-template-columns:.9fr 1.1fr}
+#caseGrid .prize-preview-btn{border-color:#d7bd8a55;background:linear-gradient(145deg,#242a37,#111722);color:#f3d9a6}
+#caseGrid .open-btn{background:linear-gradient(115deg,#f65c70,#bd2948 58%,#75182f);border-color:#ff9baa66;box-shadow:0 7px 17px #e8345038}
+#caseGrid .daily-case-card{border-color:#e4bd6d88}
+#caseGrid .secret-case-card{border-color:#b47aff88}
+@media(max-width:850px){#caseGrid.cases{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}}
+@media(max-width:520px){#caseGrid.cases{gap:9px}#caseGrid .case-card{padding:9px;border-radius:15px}#caseGrid .case-visual{height:108px;margin:1px 0 6px}#caseGrid .crate{width:80px;height:80px;border-radius:21px}#caseGrid .crate-icon{font-size:41px}#caseGrid .case-info h3{font-size:12px}#caseGrid .case-info p{font-size:9px;min-height:25px}#caseGrid .case-rarity-strip{gap:3px;margin-top:6px}#caseGrid .case-rarity-chip{font-size:6px;padding:3px 4px}#caseGrid .case-bottom{gap:7px;padding-top:8px}#caseGrid .price{font-size:11px}#caseGrid .prize-preview-btn,#caseGrid .open-btn{height:33px;font-size:7px;padding:7px 2px}}
+@media(max-width:370px){#caseGrid .case-bottom-actions{grid-template-columns:1fr}#caseGrid .case-visual{height:98px}}
+@media(hover:none){#caseGrid .case-card:hover{transform:none}#caseGrid .case-card:hover .crate{transform:rotate(-7deg)}}
+@media(prefers-reduced-motion:reduce){#caseGrid .case-card,#caseGrid .crate{transition:none!important}}
+</style>
+
 </head>
 <body>
 <header><div class="wrap nav"><a class="brand" href="#"><span class="brand-mark">B</span><span>ADMINS <span style="color:#f04a5e">CASE TULA</span></span></a><nav aria-label="Основная навигация"><a href="#cases">Кейсы</a><a href="#progression">Прогресс</a><a href="#dailyMissions">Миссии</a><a href="#inventory">Инвентарь</a><a href="#history">История</a><a href="#how">Как это работает</a></nav><div class="right"><button id="installApp" type="button" aria-label="Установить приложение">＋ УСТАНОВИТЬ</button><button class="sound-toggle" id="soundToggle" type="button" aria-pressed="true">◖)) ЗВУК</button><label class="sound-level" for="soundVolume" title="Громкость звуковых эффектов"><span>VOL</span><input id="soundVolume" type="range" min="0" max="100" step="1" value="72" aria-label="Громкость звуковых эффектов"></label><button class="presentation-toggle" id="presentationToggle" type="button">⛶ <span>Презентация</span></button><a class="admin hidden" id="adminLink" href="#">⚙ Управление</a><div class="balance">Баллы <b id="balance">Войдите</b></div><button class="auth-open" id="authOpen">Войти</button></div></div></header>
@@ -345,7 +399,7 @@ main.wrap>section[id],main.wrap>section.drop-journal{scroll-margin-top:104px}
 @media(max-width:600px){#promoModal #reel{height:132px;min-height:132px;max-height:132px;}#promoModal #result{min-height:34px;font-size:12px;line-height:1.35;}}
 @media(prefers-reduced-motion:reduce){#promoModal #roulettePhaseText{transition:none!important}}
 </style>
-<script src="./app.js?v=nightshift-opening-system-v3-no-catalog-flash-20261228" defer></script>\n
+<script src="./app.js?v=nightshift-case-catalog-no-flicker-v5-20261228" defer></script>\n
 <style id="nightshift-premium-roulette-20261227">
 #reel{height:154px;position:relative;overflow:hidden;isolation:isolate;contain:layout paint style;padding:18px 0;border:1px solid #ffffff22;border-radius:14px;background:radial-gradient(ellipse at center,#25202a 0,#111722 66%,#0b1019 100%);box-shadow:inset 0 0 36px #0009,0 12px 30px #0005}
 #reel:before{content:"";position:absolute;z-index:4;top:0;bottom:0;left:50%;width:2px;transform:translateX(-50%);background:linear-gradient(180deg,transparent,#ffd27a 18%,#fff0b0 50%,#ffd27a 82%,transparent);box-shadow:0 0 12px #ffd27a,0 0 26px #e99c43;pointer-events:none}
@@ -474,7 +528,7 @@ button:focus-visible,a:focus-visible{outline:2px solid #f3cf91;outline-offset:3p
 </style>
 
 <style id="nightshift-recovery-states-20261227">
-#caseGrid[aria-busy="true"]{opacity:.72;pointer-events:none}
+#caseGrid[aria-busy="true"]{opacity:1!important;filter:none!important;pointer-events:none}
 .case-load-state{grid-column:1/-1;display:grid;justify-items:center;gap:10px;padding:26px 16px;border:1px solid #ffffff18;border-radius:14px;background:linear-gradient(145deg,#172131,#0d131d);color:#c4cedc;text-align:center;font-size:10px;letter-spacing:.6px}
 .case-load-state b{color:#f2d5a5;font-size:11px;letter-spacing:1px}
 .case-load-state span{max-width:440px;color:#a5b0c1;line-height:1.5;letter-spacing:0}
@@ -1034,13 +1088,8 @@ html{scroll-behavior:smooth}
   transform:translate(-50%,-50%) scale(0);animation:nsRipple .62s ease-out forwards;
 }
 @keyframes nsRipple{to{transform:translate(-50%,-50%) scale(17);opacity:0}}
-@keyframes nsCardIn{from{opacity:0;transform:translateY(18px) scale(.975);filter:blur(5px)}to{opacity:1;transform:translateY(0) scale(1);filter:blur(0)}}
-#caseGrid .case-card{animation:nsCardIn .62s var(--ns-ease) both}
-#caseGrid .case-card:nth-child(2){animation-delay:.045s}
-#caseGrid .case-card:nth-child(3){animation-delay:.09s}
-#caseGrid .case-card:nth-child(4){animation-delay:.135s}
-#caseGrid .case-card:nth-child(5){animation-delay:.18s}
-#caseGrid .case-card:nth-child(6){animation-delay:.225s}
+/* Case catalog stays visually stable: no entrance fade, blur, stagger or movement. */
+#caseGrid .case-card{animation:none!important;opacity:1!important;filter:none!important;}
 #liveTrack .live-item-new{animation:nsLiveArrival .7s cubic-bezier(.16,.9,.2,1) both}
 @keyframes nsLiveArrival{0%{opacity:0;transform:translateY(9px) scale(.92)}65%{opacity:1;transform:translateY(-2px) scale(1.035)}100%{transform:translateY(0) scale(1)}}
 #liveTrack .live-jackpot{animation:nsJackpotGlow 2.4s ease-in-out infinite}
