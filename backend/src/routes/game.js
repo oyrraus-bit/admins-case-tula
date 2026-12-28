@@ -26,6 +26,8 @@ async function idempotentCaseOpen(userId, requestKey, work) {
  });
 }
 
+await prisma.$executeRawUnsafe(`CREATE TABLE IF NOT EXISTS admin_case_grants (id BIGSERIAL PRIMARY KEY, promo_id TEXT NOT NULL UNIQUE REFERENCES "PromoCode"(id) ON DELETE CASCADE, code TEXT NOT NULL UNIQUE, user_id TEXT NOT NULL REFERENCES "User"(id) ON DELETE CASCADE, granted_by TEXT NOT NULL, claimed_at TIMESTAMPTZ, created_at TIMESTAMPTZ NOT NULL DEFAULT NOW())`);
+
 // Daily jackpot claims are stored separately from the daily login bonus.
 await prisma.$executeRawUnsafe(`CREATE TABLE IF NOT EXISTS daily_case_claims (
   user_id TEXT NOT NULL REFERENCES "User"(id) ON DELETE CASCADE,
@@ -260,6 +262,9 @@ router.post('/cases/:caseId/open',auth,async(req,res,next)=>{try{
   let promo=null;
   if(code){promo=await tx.promoCode.findUnique({where:{code:code.toUpperCase()}});
    if(!promo||!promo.active||promo.caseId!==selected.id||(promo.expiresAt&&promo.expiresAt<new Date()))throw Object.assign(new Error('Промокод недействителен'),{status:400});
+   const personalGrant=await tx.$queryRaw`SELECT user_id, claimed_at FROM admin_case_grants WHERE promo_id=${promo.id} FOR UPDATE`;
+   if(personalGrant.length && personalGrant[0].user_id!==req.user.id)throw Object.assign(new Error('Этот персональный код выдан другому игроку'),{status:403});
+   if(personalGrant.length && personalGrant[0].claimed_at)throw Object.assign(new Error('Персональный код уже использован'),{status:409});
    if(await tx.promoRedemption.findUnique({where:{promoId_userId:{promoId:promo.id,userId:req.user.id}}}))throw Object.assign(new Error('Промокод уже использован'),{status:409});
    const used=await tx.promoCode.updateMany({where:{id:promo.id,active:true,uses:{lt:promo.maxUses}},data:{uses:{increment:1}}});
    if(used.count!==1)throw Object.assign(new Error('Лимит использований промокода исчерпан'),{status:409});
@@ -272,6 +277,7 @@ router.post('/cases/:caseId/open',auth,async(req,res,next)=>{try{
   let roll=randomInt(total),reward=rewards[rewards.length-1];for(const r of rewards){if(roll<r.weight){reward=r;break;}roll-=r.weight;}
   const rarity=rewardRarity(reward.weight,total,reward.isLoss);
   if(promo)await tx.promoRedemption.create({data:{promoId:promo.id,userId:req.user.id}});
+  if(promo)await tx.$executeRaw`UPDATE admin_case_grants SET claimed_at=NOW() WHERE promo_id=${promo.id} AND user_id=${req.user.id} AND claimed_at IS NULL`;
   const opening=await tx.opening.create({data:{userId:req.user.id,caseId:selected.id,promoCode:promo?.code??null,rewardSnapshot:{id:reward.id,name:reward.name,icon:reward.icon,isLoss:reward.isLoss,rarity}}});
   if(!promo)await tx.walletTransaction.create({data:{userId:req.user.id,amount:-selected.price,type:'case_open',note:'Открытие кейса: '+selected.name,openingId:opening.id}});
   await recordProgress(tx,req.user.id,opening.id,{id:reward.id,name:reward.name,icon:reward.icon,isLoss:reward.isLoss,rarity});
