@@ -90,7 +90,7 @@ const SECRET_CASE_REWARDS=[
 ];
 const SECRET_CASE=await prisma.case.upsert({
  where:{slug:'secret-case'},
- create:{slug:'secret-case',name:'SECRET CASE',description:'Секретный дроп для тех, кто доказал своё мастерство. Открой 10 кейсов, чтобы получить доступ.',category:'secret',icon:'🗝️',price:15,active:true,rewards:{create:SECRET_CASE_REWARDS}},
+ create:{slug:'secret-case',name:'SECRET CASE',description:'Секретный дроп для тех, кто доказал своё мастерство. Открой 10 кейсов, чтобы получить доступ.',category:'secret',icon:'🗝️',price:20,active:true,rewards:{create:SECRET_CASE_REWARDS}},
  update:{name:'SECRET CASE',description:'Секретный дроп для тех, кто доказал своё мастерство. Открой 10 кейсов, чтобы получить доступ.',category:'secret',icon:'🗝️',price:15,active:true}
 });
 // Keep the database pool exactly aligned with the canonical SECRET CASE list.
@@ -175,7 +175,7 @@ router.post('/daily/claim',auth,asyncRoute(async(req,res)=>{
 }));
 router.get('/secret-case/status',auth,asyncRoute(async(req,res)=>{
  const openings=await prisma.opening.count({where:{userId:req.user.id}});
- res.json({required:10,openings,unlocked:openings>=10,remaining:Math.max(0,10-openings),price:15});
+ res.json({required:10,openings,unlocked:openings>=10,remaining:Math.max(0,10-openings),price:20});
 }));
 router.get('/cases', asyncRoute(async (_req,res) => {
   const cases=await prisma.case.findMany({where:{active:true},include:{rewards:{where:{active:true},select:{id:true,name:true,icon:true,weight:true,isLoss:true}}},orderBy:{createdAt:'asc'}});
