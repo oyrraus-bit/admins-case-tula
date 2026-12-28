@@ -75,20 +75,30 @@ const DAILY_MISSIONS=[
 ];
 
 // SECRET CASE is seeded idempotently; rewards are collectible items, not wallet credits.
+// SECRET CASE replaces the previous collectible pool with the nine administrator-defined prizes.
+// Tier odds preserve the previous distribution: common 80%, rare 15%, epic 4%, legendary 1%.
 const SECRET_CASE_REWARDS=[
- {name:'NEON SHARD',icon:'💠',weight:8000,isLoss:false},
- {name:'CRIMSON RELIC',icon:'🩸',weight:1500,isLoss:false},
- {name:'PHANTOM EMBLEM',icon:'👁️',weight:400,isLoss:false},
- {name:'VOID CROWN',icon:'👑',weight:100,isLoss:false}
+ {name:'5 админ-баллов — кэшбэк половины цены',icon:'🍪',weight:2667,isLoss:false},
+ {name:'Ещё одна попытка — бесплатный респин',icon:'🔁',weight:2667,isLoss:false},
+ {name:'500 000 игровой валюты — ручная выдача',icon:'💰',weight:2666,isLoss:false},
+ {name:'1 000 000 игровой валюты — ручная выдача',icon:'💎',weight:750,isLoss:false},
+ {name:'15 админ-баллов',icon:'🍪',weight:750,isLoss:false},
+ {name:'Выходной на 1 день — освобождение от дневной нормы',icon:'🌴',weight:200,isLoss:false},
+ {name:'25 админ-баллов',icon:'🍪',weight:200,isLoss:false},
+ {name:'Уникальный аксессуар Battle Pass на выбор',icon:'🏆',weight:50,isLoss:false},
+ {name:'Иммунитет от одного предупреждения',icon:'🛡️',weight:50,isLoss:false}
 ];
 const SECRET_CASE=await prisma.case.upsert({
  where:{slug:'secret-case'},
  create:{slug:'secret-case',name:'SECRET CASE',description:'Секретный дроп для тех, кто доказал своё мастерство. Открой 10 кейсов, чтобы получить доступ.',category:'secret',icon:'🗝️',price:350,active:true,rewards:{create:SECRET_CASE_REWARDS}},
  update:{name:'SECRET CASE',description:'Секретный дроп для тех, кто доказал своё мастерство. Открой 10 кейсов, чтобы получить доступ.',category:'secret',icon:'🗝️',price:350,active:true}
 });
-if(await prisma.reward.count({where:{caseId:SECRET_CASE.id}})===0){
- await prisma.reward.createMany({data:SECRET_CASE_REWARDS.map(reward=>({...reward,caseId:SECRET_CASE.id,active:true}))});
-}
+// Keep the database pool exactly aligned with the canonical SECRET CASE list.
+// Existing opening and inventory records retain their immutable reward snapshots.
+await prisma.$transaction(async tx=>{
+ await tx.reward.deleteMany({where:{caseId:SECRET_CASE.id}});
+ await tx.reward.createMany({data:SECRET_CASE_REWARDS.map(reward=>({...reward,caseId:SECRET_CASE.id,active:true}))});
+});
 
 
 
