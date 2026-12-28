@@ -84,7 +84,7 @@
       await loadMissions();
     }catch(e){$('dailyStatus').textContent='Не удалось загрузить прогресс: '+e.message}
   }
-  $('dailyClaimBtn').addEventListener('click',async()=>{const btn=$('dailyClaimBtn');btn.disabled=true;try{const d=await api('/api/daily/claim',{method:'POST',body:'{}'});if(s.user){s.user.balance=d.balance;updateUser()}toast('Ежедневный бонус: +'+d.bonus+' · серия '+d.streak);await loadProgression()}catch(e){toast(e.message);btn.disabled=false}});
+  $('dailyClaimBtn').addEventListener('click',async()=>{const btn=$('dailyClaimBtn');btn.disabled=true;try{const d=await api('/api/daily/claim',{method:'POST',body:'{}'});if(s.user){s.user.balance=d.balance;updateUser()}toast('Ежедневный бонус: +'+d.bonus+' баллов · серия '+d.streak);await loadProgression()}catch(e){toast(e.message);btn.disabled=false}});
 
   function logoutLocal(){saveTokens({});s.user=null;s.dailyCaseNextAt=null;s.dailyCaseAvailable=false;updateUser();updateDailyCaseCard();history();}
   function mode(m){s.mode=m;document.querySelectorAll('[data-mode]').forEach(b=>b.classList.toggle('active',b.dataset.mode===m));$('position').classList.toggle('hidden',m!=='register');$('email').placeholder='Nick_Name';$('email').type='text';$('email').required=true;$('authTitle').textContent=m==='register'?'Регистрация':'Вход в аккаунт';$('authSubmit').textContent=m==='register'?'СОЗДАТЬ АККАУНТ':'ВОЙТИ';say('authMessage','');}
