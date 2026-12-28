@@ -323,7 +323,7 @@ function celebrateBomb(){document.body.classList.remove('result-win');document.b
       const track=document.createElement('div');
       track.className='reel-track reel-final';
       const fragment=document.createDocumentFragment();
-      const winnerIndex=42;
+      const winnerIndex=34;
       const makeTile=(item,isWinner=false)=>{
         const tile=document.createElement('div');
         tile.className='reel-tile'+(['rare','epic','legendary'].includes(item.rarity)?' rarity-'+item.rarity:'')+(isWinner?' reel-winner':'');
