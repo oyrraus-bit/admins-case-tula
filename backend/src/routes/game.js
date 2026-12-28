@@ -61,6 +61,26 @@ const asyncRoute = handler => (req,res,next) => Promise.resolve(handler(req,res,
 const rewardRarity = (weight,total,isLoss=false) => isLoss?'bomb':weight/total<=0.01?'legendary':weight/total<=0.05?'epic':weight/total<=0.15?'rare':'common';
 const serializable = async work => { for(let attempt=0;;attempt++){try{return await prisma.$transaction(work,{isolationLevel:'Serializable'})}catch(error){if(error?.code!=='P2034'||attempt>=2)throw error;await new Promise(resolve=>setTimeout(resolve,40*(attempt+1)))}} };
 
+const levelForXp = xp => Math.floor(Math.sqrt(Math.max(0,Number(xp)||0)/100))+1;
+const xpForNextLevel = level => level*level*100;
+async function recordProgress(tx,userId,openingId,reward){
+ const rarity=String(reward.rarity||'common').toLowerCase();
+ const gained=10+(rarity==='legendary'?50:rarity==='epic'?25:rarity==='rare'?12:0);
+ await tx.user.update({where:{id:userId},data:{xp:{increment:gained}}});
+ if(!reward.isLoss) await tx.inventoryItem.create({data:{userId,openingId,rewardSnapshot:reward}});
+ const total=await tx.opening.count({where:{userId}});
+ const inventoryCount=await tx.inventoryItem.count({where:{userId}});
+ const earned=[];
+ if(total>=1)earned.push(['first-drop','Первый дроп','Открой свой первый кейс']);
+ if(total>=10)earned.push(['ten-drops','На волне','Открой 10 кейсов']);
+ if(total>=50)earned.push(['fifty-drops','Ветеран арены','Открой 50 кейсов']);
+ if(inventoryCount>=10)earned.push(['collector-10','Коллекционер','Собери 10 призов в инвентаре']);
+ if(['rare','epic','legendary'].includes(rarity))earned.push(['rare-drop','Редкий улов','Получи редкий или более ценный дроп']);
+ if(rarity==='legendary')earned.push(['legendary-drop','Легенда NIGHTSHIFT','Получи легендарную награду']);
+ for(const [code,title,description] of earned) await tx.userAchievement.upsert({where:{userId_code:{userId,code}},create:{userId,code,title,description},update:{}});
+ return gained;
+}
+
 router.get('/profile/progression',auth,asyncRoute(async(req,res)=>{
  const user=await prisma.user.findUnique({where:{id:req.user.id},select:{xp:true,dailyStreak:true}});
  const today=new Date().toISOString().slice(0,10);
