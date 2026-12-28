@@ -101,7 +101,7 @@ jobs:
           if(!html.includes('nightshift-overdrive-3-cinematic')||!html.includes('nsLegendaryImpact')||!html.includes('nsBombImpact')) throw new Error('OVERDRIVE 3 cinematic CSS is missing');
           if(!app.includes('batch-suspense')||!app.includes('let ultraWinTimer=null')) throw new Error('Delayed batch reveal or ULTRA WIN timer protection is missing');
           if(!html.includes('nightshift-reveal-timing-fix-v2')||!html.includes('reel-stopped:not(.reel-impact) .reel-winner')) throw new Error('Premature roulette winner glow guard is missing');
-          const ids=[...html.matchAll(/\\bid="([^"]+)"/g)].map(match=>match[1]);
+          const ids=[...html.matchAll(/\bid="([^"]+)"/g)].map(match=>match[1]);
           const duplicates=ids.filter((id,index)=>ids.indexOf(id)!==index);
           if(duplicates.length) throw new Error('Duplicate HTML ids: '+[...new Set(duplicates)].join(', '));
           const nav=html.match(/<nav aria-label="Основная навигация">([\s\S]*?)<\/nav>/);
