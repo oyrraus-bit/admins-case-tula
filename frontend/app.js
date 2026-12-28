@@ -159,6 +159,15 @@
     });
     updateDailyCaseCard();
   }
+  function updateSecretCaseButtons(){
+    document.querySelectorAll('.case-card.secret-case-card').forEach(card=>{
+      const button=card.querySelector('.open-btn');
+      if(!button)return;
+      button.disabled=!s.secretCaseUnlocked;
+      button.textContent=s.secretCaseUnlocked?'ОТКРЫТЬ SECRET CASE':'🔒 ЕЩЁ '+s.secretCaseRemaining+' ОТКРЫТИЙ';
+      button.title=s.secretCaseUnlocked?'':'Открой 10 кейсов, чтобы разблокировать';
+    });
+  }
   async function loadSecretCaseStatus(){
     if(!s.user){s.secretCaseUnlocked=false;s.secretCaseRemaining=10;return}
     try{const status=await api('/api/secret-case/status');s.secretCaseUnlocked=!!status.unlocked;s.secretCaseRemaining=Number(status.remaining)||0}
@@ -437,7 +446,7 @@ function celebrateBomb(){document.body.classList.remove('result-win');document.b
       $('result').classList.toggle('lose-result',lost);
       $('result').classList.toggle('win-result',!lost);
       s.code='';
-      await Promise.all([history(),loadSecretCaseStatus()]);renderCases();
+      await Promise.all([history(),loadSecretCaseStatus()]);updateSecretCaseButtons();
     }catch(e){if(e.status&&e.status<500){s.pendingOpenRequest=null;s.pendingOpenFingerprint=null;}if(s.selected?.daily&&e.status===409){try{const status=await api('/api/daily-case/status');s.dailyCaseNextAt=status.nextAvailableAt||e.nextAvailableAt||null;updateDailyCaseCard()}catch(_){}}reel.classList.remove('reel-loading','reel-stopped','win','lose','bomb-mode','rare-flash','reel-spinning','reel-impact');$('promoModal').classList.remove('cinematic-prep','cinematic-reveal-rare','cinematic-reveal-epic','cinematic-reveal-legendary','cinematic-bomb');reel.replaceChildren();reel.classList.add('hidden');say('result','Не удалось открыть кейс: '+e.message);$('result').classList.remove('win-result','lose-result');toast('Связь прервалась. Перед повтором проверь баланс и историю открытий.');}
     finally{s.busy=false;if(roulettePhaseTimer)clearTimeout(roulettePhaseTimer);roulettePhaseTimer=setTimeout(()=>setRoulettePhase('idle'),1800);$('openCase').disabled=!!(s.selected?.daily&&s.dailyCaseNextAt&&Date.parse(s.dailyCaseNextAt)>Date.now());setTimeout(()=>$('promoModal').classList.remove('cinematic-active','cinematic-prep','cinematic-reveal-rare','cinematic-reveal-epic','cinematic-reveal-legendary','cinematic-bomb'),2400)}
   };
