@@ -481,5 +481,24 @@ function celebrateBomb(){document.body.classList.remove('result-win');document.b
     setTimeout(()=>ripple.remove(),700);
   },{passive:true});
 
+  // Keep the primary navigation in sync with the section currently in view.
+  const primaryNav=document.querySelector('.nav nav[aria-label="Основная навигация"]');
+  if(primaryNav){
+    const primaryLinks=[...primaryNav.querySelectorAll('a[href^="#"]')];
+    const primaryTargets=primaryLinks.map(link=>$(decodeURIComponent(link.hash.slice(1)))).filter(Boolean);
+    const setPrimaryActive=id=>primaryLinks.forEach(link=>{
+      const active=link.hash==='#'+id;
+      if(active)link.setAttribute('aria-current','location');else link.removeAttribute('aria-current');
+    });
+    primaryLinks.forEach(link=>link.addEventListener('click',()=>setPrimaryActive(link.hash.slice(1))));
+    if('IntersectionObserver' in window){
+      const primaryObserver=new IntersectionObserver(entries=>{
+        const current=entries.filter(entry=>entry.isIntersecting).sort((a,b)=>a.boundingClientRect.top-b.boundingClientRect.top)[0];
+        if(current)setPrimaryActive(current.target.id);
+      },{rootMargin:'-120px 0px -62% 0px',threshold:[0,.12,.3]});
+      primaryTargets.forEach(target=>primaryObserver.observe(target));
+    }
+  }
+
   mode('login');updateUser();restore();
 })();
