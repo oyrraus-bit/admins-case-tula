@@ -1549,5 +1549,65 @@ button:active{transform:translateY(1px) scale(.975)}
   #promoModal.show .box,#prizePreviewModal.show .box,#authModal.show .box{animation:none!important}
 }
 </style>
+
+<style id="nightshift-premium-cinematic-v2">
+/* PREMIUM cinematic layer: restrained light, tactile feedback, no idle flashing. */
+#promoModal #roulettePhase{
+  border-color:#c9aa7540;
+  background:linear-gradient(105deg,#171b24,#211d1c 52%,#121821);
+  box-shadow:inset 0 1px #ffffff0a,0 8px 24px #0005;
+}
+#promoModal #roulettePhase[data-phase="spin"] .roulette-phase-dot{
+  background:#d9bd8a;box-shadow:0 0 13px #d9bd8a88;
+}
+#promoModal #roulettePhase[data-phase="suspense"]{
+  border-color:#e4c58a88;
+  box-shadow:inset 0 0 24px #d9bd8a0d,0 0 22px #d9bd8a18;
+}
+#promoModal #reel.reel-stopped:not(.reel-impact){
+  border-color:#c9aa7555;
+  background:linear-gradient(145deg,#171d27,#11151d);
+}
+#promoModal #reel.reel-impact{
+  border-color:#d8bd8b99;
+  box-shadow:inset 0 0 38px #d8bd8b12,0 0 0 1px #d8bd8b22,0 0 32px #d8bd8b22;
+}
+#promoModal #reel.reel-impact .reel-winner{
+  border-color:#ead5ad!important;
+  background:linear-gradient(145deg,#514535,#1d2027)!important;
+  box-shadow:0 0 0 1px #ead5ad55,0 0 28px #d8bd8b55,inset 0 0 24px #fff3d414!important;
+}
+#promoModal.cinematic-reveal-rare #reel.reel-impact .reel-winner{
+  border-color:#9ac8e8!important;box-shadow:0 0 30px #6aa9d655!important;
+}
+#promoModal.cinematic-reveal-epic #reel.reel-impact .reel-winner{
+  border-color:#c8a8ed!important;box-shadow:0 0 34px #a77bd966!important;
+}
+#promoModal.cinematic-reveal-legendary #reel.reel-impact .reel-winner{
+  border-color:#f4dfb1!important;box-shadow:0 0 0 2px #f4dfb155,0 0 46px #d9b66d99,inset 0 0 24px #fff4d522!important;
+}
+#promoModal.cinematic-reveal-legendary .cinematic-banner{
+  background:linear-gradient(110deg,#211e1a,#3a3021 48%,#171a20);
+}
+#promoModal.cinematic-reveal-legendary .cinematic-banner b{
+  color:#f7e5bf;text-shadow:0 0 18px #e6c27a55;
+}
+#soundToggle[aria-pressed="true"]{
+  border-color:#c8ad7b66;color:#ead8b5;
+  box-shadow:inset 0 1px #ffffff12,0 0 16px #c8ad7b12;
+}
+#soundToggle[aria-pressed="false"]{opacity:.72}
+#caseGrid .case-card:focus-within{
+  outline:1px solid #d5bd8b88;outline-offset:3px;
+}
+@media(max-width:720px){
+  #promoModal #reel.reel-impact{box-shadow:inset 0 0 28px #d8bd8b10,0 0 20px #d8bd8b1c}
+  #promoModal #reel.reel-impact .reel-winner{box-shadow:0 0 20px #d8bd8b44!important}
+}
+@media(prefers-reduced-motion:reduce){
+  #promoModal #roulettePhase,#promoModal #reel,#promoModal #reel .reel-winner{transition:none!important}
+}
+</style>
+
 </body>
 </html>
