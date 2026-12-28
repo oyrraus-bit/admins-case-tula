@@ -77,8 +77,8 @@ export function startTelegramBot() {
     const text = settings.welcome_text
       ? '🌙 <b>NIGHTSHIFT CASE ARENA</b>\n\n' + escapeHtml(settings.welcome_text)
       : defaultWelcome;
-    const reply_markup = settings.welcome_button_text && settings.welcome_button_url
-      ? { inline_keyboard: [[{ text: settings.welcome_button_text, url: settings.welcome_button_url }]] }
+    const reply_markup = settings.welcome_button_text && settings.welcome_button_url && isPrivate
+      ? { keyboard: [[{ text: settings.welcome_button_text, web_app: { url: settings.welcome_button_url } }]], resize_keyboard: true, is_persistent: true }
       : undefined;
     return send(chatId, text, reply_markup ? { reply_markup } : {});
   }
