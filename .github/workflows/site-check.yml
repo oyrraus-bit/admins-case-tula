@@ -104,6 +104,14 @@ jobs:
           const ids=[...html.matchAll(/\\bid="([^"]+)"/g)].map(match=>match[1]);
           const duplicates=ids.filter((id,index)=>ids.indexOf(id)!==index);
           if(duplicates.length) throw new Error('Duplicate HTML ids: '+[...new Set(duplicates)].join(', '));
+          const nav=html.match(/<nav aria-label="Основная навигация">([\\s\\S]*?)<\\/nav>/);
+          if(!nav) throw new Error('Accessible primary navigation is missing');
+          for(const match of nav[1].matchAll(/href="#([^"]+)"/g)){
+            if(!ids.includes(match[1])) throw new Error('Navigation target is missing: '+match[1]);
+          }
+          if(!html.includes('nightshift-information-architecture-v1-20261228')) throw new Error('Organized navigation styles are missing');
+          if(!html.includes('nightshift-roulette-startup-performance-v3-20261228')) throw new Error('Roulette startup performance v3 styles are missing');
+          if(!html.includes('nightshift-overflow-guard-v2')) throw new Error('Responsive overflow guard is missing');
           if(!html.includes('daily-drop-mobile-fit-v1')||!html.includes('.daily-case-card .daily-countdown-copy small')||!html.includes('overflow-wrap:anywhere')) throw new Error('Daily DROP mobile text-fit safeguards are missing');
           if(!html.includes('.daily-case-card .daily-countdown{width:100%')||!html.includes('white-space:normal')) throw new Error('Daily DROP countdown may overflow narrow case cards');
           if(!app.includes("s.dailyCaseNextAt&&Date.parse(s.dailyCaseNextAt)>Date.now()")) throw new Error('DAILY JACKPOT cooldown button lock is missing');
