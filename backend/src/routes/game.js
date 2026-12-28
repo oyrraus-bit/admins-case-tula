@@ -17,11 +17,11 @@ await prisma.$executeRawUnsafe(`CREATE TABLE IF NOT EXISTS case_open_requests (
 async function idempotentCaseOpen(userId, requestKey, work) {
  if (!requestKey) return { value: await serializable(work), replayed: false };
  return serializable(async tx => {
-  await tx.$executeRaw`INSERT INTO case_open_requests (user_id, request_key) VALUES (${userId}, ${requestKey}) ON CONFLICT DO NOTHING`;
-  const rows = await tx.$queryRaw`SELECT response FROM case_open_requests WHERE user_id=${userId} AND request_key=${requestKey} FOR UPDATE`;
+  await tx.$executeRaw`INSERT INTO case_open_requests (user_id, request_key) VALUES (${userId}, ${requestKey}::uuid) ON CONFLICT DO NOTHING`;
+  const rows = await tx.$queryRaw`SELECT response FROM case_open_requests WHERE user_id=${userId} AND request_key=${requestKey}::uuid FOR UPDATE`;
   if (rows[0]?.response) return { value: rows[0].response, replayed: true };
   const value = await work(tx);
-  await tx.$executeRaw`UPDATE case_open_requests SET response=${JSON.stringify(value)}::jsonb WHERE user_id=${userId} AND request_key=${requestKey}`;
+  await tx.$executeRaw`UPDATE case_open_requests SET response=${JSON.stringify(value)}::jsonb WHERE user_id=${userId} AND request_key=${requestKey}::uuid`;
   return { value, replayed: false };
  });
 }
