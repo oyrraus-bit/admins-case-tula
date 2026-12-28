@@ -103,9 +103,11 @@ const BLACK_RUSSIA_ADMIN_REWARDS=[
  {name:'10 000 000 игровой валюты — ДЕНЕЖНЫЙ ДЖЕКПОТ, ручная выдача',icon:'🏆',weight:100,isLoss:false},
  {name:'Секретный конверт — случайная сумма 100 000–1 000 000, ручная выдача',icon:'✉️',weight:700,isLoss:false},
  {name:'Автомобиль из утверждённого списка — ручная выдача',icon:'🚘',weight:300,isLoss:false},
- {name:'Выбор одного из трёх призов — согласовать с администрацией',icon:'🎯',weight:1000,isLoss:false},
- {name:'Роспись от любого ЗГА/ГА',icon:'⭐',weight:200,isLoss:false},
- {name:'Особая награда от руководства — по согласованию',icon:'👑',weight:100,isLoss:false}
+ {name:'Временный эксклюзивный транспорт — редкий или дорогой автомобиль на 3–7 дней',icon:'🚘',weight:500,isLoss:false},
+ {name:'Временный эксклюзивный скин — редкий или дорогой скин во временное пользование; срок устанавливает администрация',icon:'🎭',weight:400,isLoss:false},
+ {name:'Роспись от Технического администратора (Теха)',icon:'✍️',weight:200,isLoss:false},
+ {name:'Роспись от ЗКТС/КТС',icon:'✍️',weight:100,isLoss:false},
+ {name:'Роспись от ЗГА/ГА',icon:'✍️',weight:100,isLoss:false}
 ];
 const BLACK_RUSSIA_CASE=await prisma.case.findUnique({where:{slug:'bomb99'},select:{id:true}});
 if(BLACK_RUSSIA_CASE){
