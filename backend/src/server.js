@@ -25,14 +25,44 @@ const publicDir = path.join(serverDir, '../public');
 const frontendDir = path.join(serverDir, '../../frontend');
 app.set('trust proxy', 1);
 app.use(helmet({ contentSecurityPolicy: { directives: { connectSrc: ["'self'", 'https://admins-case-tula-api.onrender.com'] } } }));
-const origins = (process.env.FRONTEND_ORIGINS || '').split(',').map(x => x.trim()).filter(Boolean);
+// Normalize configured and incoming origins consistently (scheme + host + port).
+// Keep an explicit allowlist: never use "*" for an authenticated game API.
+function normalizeOrigin(value) {
+  try {
+    const parsed = new URL(value);
+    if (!['http:', 'https:'].includes(parsed.protocol)) return null;
+    return parsed.origin;
+  } catch {
+    return null;
+  }
+}
+const configuredOrigins = (process.env.FRONTEND_ORIGINS || '')
+  .split(',')
+  .map(value => value.trim())
+  .filter(Boolean);
+const allowedOrigins = new Set(configuredOrigins.map(normalizeOrigin).filter(Boolean));
+const invalidOrigins = configuredOrigins.filter(value => !normalizeOrigin(value));
+if (invalidOrigins.length) {
+  console.warn(`Ignoring ${invalidOrigins.length} invalid FRONTEND_ORIGINS entr(y/ies)`);
+}
+if (!allowedOrigins.size) {
+  console.error('FRONTEND_ORIGINS is empty: browser requests with an Origin header will be rejected');
+}
 app.use(cors({
-  origin(origin, cb) {
-    if (!origin || origins.includes(origin)) return cb(null, true);
-    return cb(new Error('Origin not allowed'));
+  origin(origin, callback) {
+    // Requests without Origin are server-to-server/health checks and remain allowed.
+    if (!origin) return callback(null, true);
+    const normalized = normalizeOrigin(origin);
+    if (normalized && allowedOrigins.has(normalized)) return callback(null, true);
+    const error = new Error('Origin not allowed');
+    error.status = 403;
+    console.warn('CORS rejected request origin:', origin);
+    return callback(error);
   },
-  methods: ['GET','POST','PUT','PATCH','DELETE'],
-  allowedHeaders: ['Content-Type','Authorization']
+  methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+  allowedHeaders: ['Content-Type', 'Authorization'],
+  optionsSuccessStatus: 204,
+  maxAge: 600
 }));
 app.use(express.static(publicDir, { index: false }));
 app.use(express.static(frontendDir));
@@ -52,6 +82,7 @@ app.use('/api', gameRoutes);
 app.use('/api/admin', adminRoutes);
 app.use((err,_req,res,_next) => {
   if (err instanceof z.ZodError) return res.status(400).json({ error: 'Проверьте введённые данные', details: err.issues.map(i => ({ path: i.path, message: i.message })) });
+  if (err?.message === 'Origin not allowed') return res.status(403).json({ error: 'Запрос с этого адреса не разрешён. Проверьте FRONTEND_ORIGINS.' });
   if (err?.code === 'P2002') return res.status(409).json({ error: 'Такая запись уже существует' });
   if (err?.code === 'P2025') return res.status(404).json({ error: 'Запись не найдена' });
   console.error(err);
