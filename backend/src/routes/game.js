@@ -111,6 +111,7 @@ const BLACK_RUSSIA_ADMIN_REWARDS=[
 ];
 const BLACK_RUSSIA_CASE=await prisma.case.findUnique({where:{slug:'bomb99'},select:{id:true}});
 if(BLACK_RUSSIA_CASE){
+ await prisma.case.update({where:{id:BLACK_RUSSIA_CASE.id},data:{name:'❄️НОВОГОДНИЙ ДЖИНГ БЕЛС',price:10}});
  await prisma.$transaction(async tx=>{
   await tx.reward.deleteMany({where:{caseId:BLACK_RUSSIA_CASE.id}});
   await tx.reward.createMany({data:BLACK_RUSSIA_ADMIN_REWARDS.map(reward=>({...reward,caseId:BLACK_RUSSIA_CASE.id,active:true}))});
