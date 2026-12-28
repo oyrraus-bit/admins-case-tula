@@ -78,10 +78,7 @@ export function startTelegramBot() {
       ? '🌙 <b>NIGHTSHIFT CASE ARENA</b>\n\n' + escapeHtml(settings.welcome_text)
       : defaultWelcome;
     const reply_markup = settings.welcome_button_text && settings.welcome_button_url
-      ? { inline_keyboard: [[isPrivate
-          ? { text: settings.welcome_button_text, web_app: { url: settings.welcome_button_url } }
-          : { text: settings.welcome_button_text, url: settings.welcome_button_url }
-        ]] }
+      ? { inline_keyboard: [[{ text: settings.welcome_button_text, url: settings.welcome_button_url }]] }
       : undefined;
     return send(chatId, text, reply_markup ? { reply_markup } : {});
   }
@@ -159,7 +156,7 @@ export function startTelegramBot() {
       return send(chatId, '⚙️ <b>НАСТРОЙКА ПРИВЕТСТВИЯ</b>\n\n' +
         `Текст: ${settings.welcome_text ? escapeHtml(settings.welcome_text) : 'стандартный'}${buttonInfo}\n\n` +
         '<code>/welcome text Ваш текст</code> — изменить приветствие\n' +
-        '<code>/welcome button Играть | https://site.example</code> — добавить кнопку Mini App (личный чат)\n' +
+        '<code>/welcome button Играть | https://site.example</code> — добавить обычную ссылку-кнопку\n' +
         '<code>/welcome button off</code> — убрать кнопку\n' +
         '/start — посмотреть результат');
     }
