@@ -230,7 +230,9 @@
   function tapHaptic(pattern=12){try{if(typeof navigator!=='undefined'&&typeof navigator.vibrate==='function')navigator.vibrate(pattern)}catch(_){}}
   function resultHaptic(reward,lost=false){if(lost){tapHaptic([38,28,58]);return}const rarity=String(reward?.rarity||'common').toLowerCase();if(rarity==='legendary')tapHaptic([22,35,38,35,62]);else if(rarity==='epic')tapHaptic([20,28,38]);else if(rarity==='rare')tapHaptic([18,24,28]);else tapHaptic(16)}
   let roulettePhaseTimer=null;
-  function setRoulettePhase(phase){if(roulettePhaseTimer){clearTimeout(roulettePhaseTimer);roulettePhaseTimer=null}const host=$('roulettePhase'),label=$('roulettePhaseText'),bar=$('roulettePhaseBar'),step=$('roulettePhaseStep');if(!host||!label||!bar||!step)return;const states={scan:['ПОДКЛЮЧЕНИЕ К СЕРВЕРУ','01 / 04',12],spin:['ПРОКРУТКА • РЕЗУЛЬТАТ ЗАФИКСИРОВАН','02 / 04',48],suspense:['ПОСЛЕДНИЕ СЕКУНДЫ…','03 / 04',78],reveal:['ПРИЗ РАСКРЫТ','04 / 04',100],idle:['ГОТОВ К ЗАПУСКУ','01 / 04',0]};const item=states[phase]||states.idle;host.dataset.phase=phase;label.textContent=item[0];step.textContent=item[1];bar.style.width=item[2]+'%';if(phase==='spin'){playSpinSound()}else if(phase==='suspense'){playSuspenseSound()}else if(phase==='reveal'||phase==='idle'){stopSoundPulse()}}
+  let rouletteRevealUnlocked=false;
+  let cinematicPrepTimer=null;
+  function setRoulettePhase(phase){if(phase==='reveal'&&!rouletteRevealUnlocked)return;if(roulettePhaseTimer){clearTimeout(roulettePhaseTimer);roulettePhaseTimer=null}const host=$('roulettePhase'),label=$('roulettePhaseText'),bar=$('roulettePhaseBar'),step=$('roulettePhaseStep');if(!host||!label||!bar||!step)return;const states={scan:['ПОДКЛЮЧЕНИЕ К СЕРВЕРУ','01 / 04',12],spin:['ПРОКРУТКА • РЕЗУЛЬТАТ ЗАФИКСИРОВАН','02 / 04',48],suspense:['ПОСЛЕДНИЕ СЕКУНДЫ…','03 / 04',78],reveal:['ПРИЗ РАСКРЫТ','04 / 04',100],idle:['ГОТОВ К ЗАПУСКУ','01 / 04',0]};const item=states[phase]||states.idle;host.dataset.phase=phase;label.textContent=item[0];step.textContent=item[1];bar.style.width=item[2]+'%';if(phase==='spin'){playSpinSound()}else if(phase==='suspense'){playSuspenseSound()}else if(phase==='reveal'||phase==='idle'){stopSoundPulse()}}
   function setOpenCount(count){s.openCount=[1,2,3,5].includes(count)?count:1;document.querySelectorAll('[data-open-count]').forEach(button=>{const active=Number(button.dataset.openCount)===s.openCount;button.classList.toggle('active',active);button.setAttribute('aria-pressed',String(active))});const batch=s.openCount>1;$('promoCode').classList.toggle('hidden',batch);$('checkPromo').classList.toggle('hidden',batch);if(batch){s.code='';$('promoCode').value=''}const price=Number(s.selected?.price||0);const total=price*s.openCount;if(s.selected?.daily){$('openCase').textContent=s.dailyCaseAvailable?'ЗАБРАТЬ ПРИЗ':'DAILY JACKPOT';$('openCase').disabled=!s.dailyCaseAvailable;say('promoMessage',s.dailyCaseAvailable?'Твой бесплатный шанс готов!':'Кейс перезаряжается 24 часа после открытия.')}else{$('openCase').textContent=batch?'ОТКРЫТЬ ×'+s.openCount+' ЗА '+total.toLocaleString('ru-RU')+' БАЛЛОВ':'ОТКРЫТЬ ЗА '+price.toLocaleString('ru-RU')+' БАЛЛОВ';say('promoMessage',batch?'Пакет из '+s.openCount+' кейсов · всего '+total.toLocaleString('ru-RU')+' БАЛЛОВ. Списание выполняется одной операцией.':'Стоимость открытия: '+price.toLocaleString('ru-RU')+' БАЛЛОВ')};}
   document.querySelectorAll('[data-open-count]').forEach(button=>button.addEventListener('click',()=>setOpenCount(Number(button.dataset.openCount))));
   function choose(i){tapHaptic();if(s.cases[i]?.secret&&!s.secretCaseUnlocked){toast('Открой ещё '+s.secretCaseRemaining+' кейсов для доступа к SECRET CASE');return}if(!s.user){mode('login');show('authModal');toast('Войди или зарегистрируй аккаунт');return}s.selected=s.cases[i];s.code='';$('promoModal').classList.toggle('daily-case-active',!!s.selected.daily);$('promoTitle').textContent=s.selected.name;$('promoCode').value='';say('result','');$('result').classList.remove('win-result','lose-result');$('checkPromo').classList.toggle('hidden',!!s.selected.daily||!!s.selected.secret);$('promoCode').classList.toggle('hidden',!!s.selected.daily||!!s.selected.secret);$('openCase').classList.remove('hidden');$('openCase').disabled=!!(s.selected.daily&&s.dailyCaseNextAt&&Date.parse(s.dailyCaseNextAt)>Date.now());$('openCase').textContent=s.selected.daily?(s.dailyCaseAvailable?'ЗАБРАТЬ ПРИЗ':'DAILY JACKPOT'):'ОТКРЫТЬ КЕЙС';if(s.selected.daily)say('promoMessage',s.dailyCaseAvailable?'Твой бесплатный шанс готов!':'Кейс перезаряжается 24 часа после открытия.');setOpenCount(1);$('reel').classList.add('hidden');$('reel').classList.remove('win','lose','bomb-mode','rare-flash','reel-stopped','batch-mode');$('promoModal').classList.remove('batch-active');show('promoModal')}
@@ -253,8 +255,13 @@ function celebrateBomb(){document.body.classList.remove('result-win');document.b
   $('openCase').onclick=async()=>{
     if(s.busy||!s.selected)return;
     s.busy=true;
+    // Reset every visible remnant of the previous drop before a new animation starts.
+    rouletteRevealUnlocked=false;
+    if(cinematicPrepTimer)clearTimeout(cinematicPrepTimer);
+    $('result').textContent='';$('result').classList.remove('win-result','lose-result');
+    $('promoModal').classList.remove('cinematic-reveal-rare','cinematic-reveal-epic','cinematic-reveal-legendary','cinematic-bomb');
     setRoulettePhase('scan');
-    $('promoModal').classList.remove('cinematic-reveal-rare','cinematic-reveal-epic','cinematic-reveal-legendary','cinematic-bomb');$('promoModal').classList.add('cinematic-active','cinematic-prep');$('cinematicBanner').querySelector('b').textContent='СИСТЕМА ПОДГОТАВЛИВАЕТ ОТКРЫТИЕ';setTimeout(()=>{$('promoModal').classList.remove('cinematic-prep');if($('promoModal').classList.contains('cinematic-active'))$('cinematicBanner').querySelector('b').textContent='РЕЗУЛЬТАТ ЗАФИКСИРОВАН СЕРВЕРОМ'},760);
+    $('promoModal').classList.add('cinematic-active','cinematic-prep');$('cinematicBanner').querySelector('b').textContent='СИСТЕМА ПОДГОТАВЛИВАЕТ ОТКРЫТИЕ';cinematicPrepTimer=setTimeout(()=>{$('promoModal').classList.remove('cinematic-prep');if($('promoModal').classList.contains('cinematic-active'))$('cinematicBanner').querySelector('b').textContent='РЕЗУЛЬТАТ ЗАФИКСИРОВАН СЕРВЕРОМ';cinematicPrepTimer=null},760);
     // Skip the opening tap vibration while isolating the mobile flash; keep reveal/result haptics.
     $('openCase').disabled=true;
     unlockAudio();
@@ -311,7 +318,9 @@ function celebrateBomb(){document.body.classList.remove('result-win');document.b
         say('result','✦ РЕЗУЛЬТАТ ЗАФИКСИРОВАН…');
         const reducedBatch=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         await new Promise(resolve=>setTimeout(resolve,reducedBatch?420:1450));
-        setRoulettePhase('reveal');
+        rouletteRevealUnlocked=true;
+        rouletteRevealUnlocked=true;
+      setRoulettePhase('reveal');
         for(const {card,item,index,rarity} of batchCards){
           const icon=document.createElement('span');icon.className='batch-result-icon';icon.textContent=item.icon||'🎁';
           const name=document.createElement('b');name.textContent=item.name||'Награда';
