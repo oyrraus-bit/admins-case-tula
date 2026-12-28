@@ -90,8 +90,8 @@ const SECRET_CASE_REWARDS=[
 ];
 const SECRET_CASE=await prisma.case.upsert({
  where:{slug:'secret-case'},
- create:{slug:'secret-case',name:'SECRET CASE',description:'Секретный дроп для тех, кто доказал своё мастерство. Открой 10 кейсов, чтобы получить доступ.',category:'secret',icon:'🗝️',price:350,active:true,rewards:{create:SECRET_CASE_REWARDS}},
- update:{name:'SECRET CASE',description:'Секретный дроп для тех, кто доказал своё мастерство. Открой 10 кейсов, чтобы получить доступ.',category:'secret',icon:'🗝️',price:350,active:true}
+ create:{slug:'secret-case',name:'SECRET CASE',description:'Секретный дроп для тех, кто доказал своё мастерство. Открой 10 кейсов, чтобы получить доступ.',category:'secret',icon:'🗝️',price:15,active:true,rewards:{create:SECRET_CASE_REWARDS}},
+ update:{name:'SECRET CASE',description:'Секретный дроп для тех, кто доказал своё мастерство. Открой 10 кейсов, чтобы получить доступ.',category:'secret',icon:'🗝️',price:15,active:true}
 });
 // Keep the database pool exactly aligned with the canonical SECRET CASE list.
 // Existing opening and inventory records retain their immutable reward snapshots.
@@ -175,11 +175,11 @@ router.post('/daily/claim',auth,asyncRoute(async(req,res)=>{
 }));
 router.get('/secret-case/status',auth,asyncRoute(async(req,res)=>{
  const openings=await prisma.opening.count({where:{userId:req.user.id}});
- res.json({required:10,openings,unlocked:openings>=10,remaining:Math.max(0,10-openings),price:350});
+ res.json({required:10,openings,unlocked:openings>=10,remaining:Math.max(0,10-openings),price:15});
 }));
 router.get('/cases', asyncRoute(async (_req,res) => {
   const cases=await prisma.case.findMany({where:{active:true},include:{rewards:{where:{active:true},select:{id:true,name:true,icon:true,weight:true,isLoss:true}}},orderBy:{createdAt:'asc'}});
-  res.json({cases:[...cases.map(c=>{const total=c.rewards.reduce((sum,r)=>sum+r.weight,0);return {...c,secret:c.slug==='secret-case',rewards:c.rewards.map(r=>({...r,weight:undefined,rarity:total>0?rewardRarity(r.weight,total,r.isLoss):'common'}))}}),{id:'daily-jackpot',slug:'daily-jackpot',name:'DAILY JACKPOT',description:'Бесплатный шанс каждый день. Выигрыш от 100 000 до 1 000 000 ИВ.',category:'daily',icon:'💰',price:0,daily:true,rewards:dailyCaseRewardCards}]});
+  res.json({cases:[...cases.map(c=>{const total=c.rewards.reduce((sum,r)=>sum+r.weight,0);return {...c,secret:c.slug==='secret-case',rewards:c.rewards.map(r=>({...r,weight:undefined,rarity:total>0?rewardRarity(r.weight,total,r.isLoss):'common'}))}}),{id:'daily-jackpot',slug:'daily-jackpot',name:'ПРОБНЫЙ КЕЙС',description:'Бесплатный шанс каждый день. Выигрыш от 100 000 до 1 000 000 ИВ.',category:'daily',icon:'💰',price:0,daily:true,rewards:dailyCaseRewardCards}]});
 }));
 router.get('/daily-case/status',auth,asyncRoute(async(req,res)=>{
  const rows=await prisma.$queryRaw`SELECT claimed_at + INTERVAL '24 hours' AS next_available_at
@@ -199,12 +199,12 @@ router.post('/daily-case/open',auth,asyncRoute(async(req,res)=>{
    RETURNING reward_amount, claimed_at + INTERVAL '24 hours' AS next_available_at`;
   if(!claimed.length){
    const current=await tx.$queryRaw`SELECT claimed_at + INTERVAL '24 hours' AS next_available_at FROM daily_case_cooldowns WHERE user_id=${req.user.id}`;
-   throw Object.assign(new Error('DAILY JACKPOT перезаряжается. Возвращайся после окончания таймера.'),{status:409,nextAvailableAt:current[0]?.next_available_at?new Date(current[0].next_available_at).toISOString():null});
+   throw Object.assign(new Error('ПРОБНЫЙ КЕЙС перезаряжается. Возвращайся после окончания таймера.'),{status:409,nextAvailableAt:current[0]?.next_available_at?new Date(current[0].next_available_at).toISOString():null});
   }
   const user=await tx.user.update({where:{id:req.user.id},data:{xp:{increment:20}},select:{xp:true}});
-  return {reward:{name:picked.amount.toLocaleString('ru-RU')+' ИВ',icon:'💰',rarity:picked.rarity,isLoss:false},caseName:'DAILY JACKPOT',xp:user.xp,amount:picked.amount,nextAvailableAt:new Date(claimed[0].next_available_at).toISOString()};
+  return {reward:{name:picked.amount.toLocaleString('ru-RU')+' ИВ',icon:'💰',rarity:picked.rarity,isLoss:false},caseName:'ПРОБНЫЙ КЕЙС',xp:user.xp,amount:picked.amount,nextAvailableAt:new Date(claimed[0].next_available_at).toISOString()};
  });
- void notifyAdminCaseDrop({player:req.user,caseName:'DAILY JACKPOT',reward:result.reward,price:0});
+ void notifyAdminCaseDrop({player:req.user,caseName:'ПРОБНЫЙ КЕЙС',reward:result.reward,price:0});
  res.status(201).json(result);
 }));
 router.get('/live-drops',asyncRoute(async(_req,res)=>{
