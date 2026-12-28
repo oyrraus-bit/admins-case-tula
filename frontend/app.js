@@ -144,7 +144,7 @@
       const theme=themes[c.slug]||['EXCLUSIVE DROP','#76533a','#251b17'];
       const rarityRank={common:0,uncommon:1,rare:2,epic:3,legendary:4,bomb:5};
       const bestRarity=(Array.isArray(c.rewards)?c.rewards:[]).reduce((best,reward)=>{const rarity=String(reward.rarity||'common').toLowerCase();return (rarityRank[rarity]??0)>(rarityRank[best]??0)?rarity:best},'common');
-      const card=document.createElement('article');card.className='case-card case-tier-'+bestRarity+(c.daily?' daily-case-card':'')+(c.secret?' secret-case-card':'');card.dataset.category=c.category;card.dataset.caseId=String(c.id);card.style.setProperty('--glow',theme[1]);
+      const card=document.createElement('article');card.className='case-card case-tier-'+bestRarity+(c.daily?' daily-case-card':'')+(c.secret?' secret-case-card':'')+(c.slug==='bomb99'?' winter-case-card':'');card.dataset.category=c.category;card.dataset.caseId=String(c.id);card.style.setProperty('--glow',theme[1]);
       const head=document.createElement('div');head.className='case-card-head';
       const badge=document.createElement('span');badge.className='badge';badge.textContent=theme[0];
       const serial=document.createElement('span');serial.className='case-serial';serial.textContent='DROP / '+String(position+1).padStart(2,'0');
