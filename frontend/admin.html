@@ -289,12 +289,28 @@ main,.wrap,.container,.page,.content,.panel,.section,.card,.modal,.modal .box{mi
 <style id="nightshift-admin-points-polish">
 .balance{color:#ffe2a0;font-weight:900;font-variant-numeric:tabular-nums}.studio-case-price{color:#ffe2a0!important;font-variant-numeric:tabular-nums}.studio-edit-grid label{min-width:0;overflow-wrap:anywhere}.panel h2{letter-spacing:-.4px}.btn{transition:filter .18s,transform .18s,box-shadow .18s}.btn:hover{filter:brightness(1.12);box-shadow:0 6px 18px #d8b45f20}.btn:active{transform:translateY(1px) scale(.985)}@media(max-width:520px){body{padding:12px 8px}.panel{padding:13px}.studio-case-head{min-width:0;flex-wrap:wrap}.studio-case-price{max-width:100%;overflow-wrap:anywhere}}
 </style>
+<style id="admin-section-navigation-v1-20261228">
+.admin-section-nav{position:sticky;top:8px;z-index:15;display:flex;align-items:center;gap:8px;margin:0 0 16px;padding:8px;overflow-x:auto;overscroll-behavior-inline:contain;scrollbar-width:none;border:1px solid #ffffff20;border-radius:14px;background:#0d131eeF;backdrop-filter:blur(14px);box-shadow:0 12px 30px #0005}
+.admin-section-nav::-webkit-scrollbar{display:none}
+.admin-section-nav a{flex:none;padding:9px 12px;border:1px solid transparent;border-radius:9px;color:#aab6c8;text-decoration:none;font-size:11px;font-weight:800;white-space:nowrap;transition:color .18s,border-color .18s,background .18s}
+.admin-section-nav a:hover,.admin-section-nav a:focus-visible,.admin-section-nav a[aria-current="location"]{color:#ffe0a0;border-color:#d8b45f55;background:#d8b45f12;outline:none}
+#adminApp section[id]{scroll-margin-top:90px}
+@media(max-width:600px){.admin-section-nav{top:5px;gap:5px;margin-inline:-2px;padding:6px}.admin-section-nav a{padding:9px 10px;font-size:10px}}
+@media(prefers-reduced-motion:reduce){.admin-section-nav a{transition:none}}
+</style>
 </head><body><main class="wrap">
 <header id="adminTop"><div><h1>NIGHTSHIFT OPERATIONS</h1><div class="muted">Control room · Пользователи и баллы</div></div><a href="/" class="btn secondary">На сайт</a></header>
 <nav class="admin-mobile-nav" aria-label="Быстрая навигация панели"><a href="#playersPanel">ИГРОКИ</a><a href="#balancePanel">БАЛЛЫ</a><a href="#caseStudio">КЕЙСЫ</a><a href="#auditPanel">ЖУРНАЛ</a></nav>
 <section class="panel" id="loginPanel"><h2>Вход администратора</h2><form id="loginForm"><input class="field" id="email" type="email" placeholder="Email администратора" required><input class="field" id="password" type="password" placeholder="Пароль" required><button class="btn" type="submit">Войти</button></form><div class="msg" id="loginMsg"></div></section>
 <div id="adminApp" class="hidden">
-<section class="panel overdrive-admin"><h2>OVERDRIVE / АКТИВНОСТЬ АРЕНЫ</h2><p class="muted">Сводка по прогрессии, ежедневным наградам и коллекциям.</p><div class="overdrive-stats" id="overdriveStats"><span class="muted">Загружаем аналитику…</span></div><button class="btn secondary" id="refreshOverview" type="button">↻ Обновить аналитику</button><div class="msg" id="overviewMsg"></div></section>\n<section class="panel" id="playersPanel"><div class="row" style="justify-content:space-between"><div><h2>Игроки арены</h2><div class="muted">Поиск аккаунта и управление игровыми баллами.</div></div><button class="btn secondary" id="logout">Выйти</button></div><div class="row"><input class="field" id="search" placeholder="Поиск по Nick_Name или email"><button class="btn" id="searchBtn">Найти</button></div><div class="msg" id="usersMsg"></div><div id="users"></div></section>
+<nav class="admin-section-nav" aria-label="Разделы управления">
+  <a href="#overviewPanel" aria-current="location">Сводка</a>
+  <a href="#playersPanel">Игроки</a>
+  <a href="#balancePanel">Баллы</a>
+  <a href="#auditPanel">Журнал</a>
+  <a href="#caseStudio">Конструктор кейсов</a>
+</nav>
+<section class="panel overdrive-admin" id="overviewPanel"><h2>OVERDRIVE / АКТИВНОСТЬ АРЕНЫ</h2><p class="muted">Сводка по прогрессии, ежедневным наградам и коллекциям.</p><div class="overdrive-stats" id="overdriveStats"><span class="muted">Загружаем аналитику…</span></div><button class="btn secondary" id="refreshOverview" type="button">↻ Обновить аналитику</button><div class="msg" id="overviewMsg"></div></section>\n<section class="panel" id="playersPanel"><div class="row" style="justify-content:space-between"><div><h2>Игроки арены</h2><div class="muted">Поиск аккаунта и управление игровыми баллами.</div></div><button class="btn secondary" id="logout">Выйти</button></div><div class="row"><input class="field" id="search" placeholder="Поиск по Nick_Name или email"><button class="btn" id="searchBtn">Найти</button></div><div class="msg" id="usersMsg"></div><div id="users"></div></section>
 <section class="panel" id="balancePanel"><h2>Настройка баллов</h2><div id="selected" class="muted">Выбери пользователя из списка.</div><form id="balanceForm" class="hidden"><label class="muted" for="newBalance">Количество баллов (БАЛЛОВ)</label><input class="field" id="newBalance" type="number" min="0" max="1000000000" step="1" required><label class="muted" for="note">Причина изменения (обязательно)</label><input class="field" id="note" minlength="3" maxlength="200" placeholder="Например: начисление администратором" required><button class="btn" type="submit">Сохранить баллы</button></form><div class="msg" id="balanceMsg"></div><div class="history-head"><h2>История операций</h2><button class="btn secondary" id="historyBtn" type="button" disabled>Загрузить историю</button></div><div id="history" class="history-list"><div class="muted">Выбери пользователя, чтобы посмотреть его операции.</div></div></section>
 <section class="panel" id="auditPanel"><div class="row" style="justify-content:space-between"><div><h2>Журнал действий</h2><p class="muted">Последние 100 административных изменений: баллы, кейсы, награды и промокоды.</p></div><button class="btn secondary" id="refreshAudit" type="button">↻ Обновить</button></div><div id="auditList" class="history-list"><div class="muted">Загрузка журнала…</div></div><div class="msg" id="auditMsg"></div></section>
 <section class="panel case-studio" id="caseStudio">
@@ -312,4 +328,4 @@ main,.wrap,.container,.page,.content,.panel,.section,.card,.modal,.modal .box{mi
 <div class="studio-section-title"><span>02</span><div><b>Каталог коллекций</b><small>Редактирование и управление наградами</small></div><button class="btn secondary" id="refreshCases" type="button">↻ Обновить</button></div>
 <div id="caseStudioList" class="case-studio-list"><div class="muted">Загрузка каталога…</div></div><div class="msg" id="casePriceMsg"></div>
 </section>
-</div></main><script src="./admin.js?v=overdrive-audit-v1-20261228" defer></script></body></html>
+</div></main><script src="./admin.js?v=admin-panel-navigation-v1-20261228" defer></script></body></html>
