@@ -399,7 +399,7 @@ main.wrap>section[id],main.wrap>section.drop-journal{scroll-margin-top:104px}
 @media(max-width:600px){#promoModal #reel{height:132px;min-height:132px;max-height:132px;}#promoModal #result{min-height:34px;font-size:12px;line-height:1.35;}}
 @media(prefers-reduced-motion:reduce){#promoModal #roulettePhaseText{transition:none!important}}
 </style>
-<script src="./app.js?v=nightshift-case-catalog-no-flicker-v5-20261228" defer></script>\n
+<script src="./app.js?v=nightshift-case-screen-stable-v6-20261228" defer></script>\n
 <style id="nightshift-premium-roulette-20261227">
 #reel{height:154px;position:relative;overflow:hidden;isolation:isolate;contain:layout paint style;padding:18px 0;border:1px solid #ffffff22;border-radius:14px;background:radial-gradient(ellipse at center,#25202a 0,#111722 66%,#0b1019 100%);box-shadow:inset 0 0 36px #0009,0 12px 30px #0005}
 #reel:before{content:"";position:absolute;z-index:4;top:0;bottom:0;left:50%;width:2px;transform:translateX(-50%);background:linear-gradient(180deg,transparent,#ffd27a 18%,#fff0b0 50%,#ffd27a 82%,transparent);box-shadow:0 0 12px #ffd27a,0 0 26px #e99c43;pointer-events:none}
@@ -1343,6 +1343,36 @@ body.modal-open{overflow:hidden!important;overscroll-behavior:none}
 #promoModal #reel.batch-mode{min-height:126px!important;height:auto!important;}
 #promoModal .result{box-sizing:border-box;min-height:46px;}
 #promoModal #reel.reel-spinning .reel-loading{min-height:100%;}
+</style>
+
+<style id="nightshift-no-screen-flicker-v6-20261228">
+/* Hard stop catalog/modal entrance flashes. Keep the roulette rail animation intact. */
+#caseGrid .case-card,
+#caseGrid .case-card .crate,
+#caseGrid .case-card .case-visual-aura,
+#caseGrid .case-card .case-visual-orbit,
+#caseGrid .case-card .crate-icon,
+#caseGrid .case-card .crate-seal{
+  animation:none!important;
+  transition:none!important;
+  filter:none!important;
+}
+#caseGrid .case-card:hover,
+#caseGrid .case-card:active,
+#caseGrid .case-card .crate:hover,
+#caseGrid .case-card .open-btn:active{
+  transform:none!important;
+  filter:none!important;
+}
+#promoModal.show .box,
+#prizePreviewModal.show .box{
+  animation:none!important;
+  transition:none!important;
+  transform:none!important;
+  filter:none!important;
+}
+.ns-ripple{display:none!important;animation:none!important}
+#caseGrid[aria-busy="true"]{opacity:1!important;filter:none!important}
 </style>
 </body>
 </html>
