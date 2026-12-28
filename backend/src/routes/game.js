@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { randomInt } from 'node:crypto';
 import { prisma } from '../db.js';
 import { auth } from '../security.js';
+import { notifyAdminCaseDrop } from '../telegram.js';
 const router = Router();
 
 // Daily jackpot claims are stored separately from the daily login bonus.
@@ -152,6 +153,7 @@ router.post('/daily-case/open',auth,asyncRoute(async(req,res)=>{
   const user=await tx.user.update({where:{id:req.user.id},data:{xp:{increment:20}},select:{xp:true}});
   return {reward:{name:picked.amount.toLocaleString('ru-RU')+' ИВ',icon:'💰',rarity:picked.rarity,isLoss:false},caseName:'DAILY JACKPOT',xp:user.xp,amount:picked.amount,nextAvailableAt:new Date(claimed[0].next_available_at).toISOString()};
  });
+ void notifyAdminCaseDrop({player:req.user,caseName:'DAILY JACKPOT',reward:result.reward,price:0});
  res.status(201).json(result);
 }));
 router.get('/live-drops',asyncRoute(async(_req,res)=>{
@@ -196,6 +198,7 @@ router.post('/cases/:caseId/open',auth,async(req,res,next)=>{try{
   const user=await tx.user.findUnique({where:{id:req.user.id},select:{balance:true,xp:true}});
   return {opening,reward:{name:reward.name,icon:reward.icon,isLoss:reward.isLoss,rarity},caseName:selected.name,price:promo?0:selected.price,balance:user.balance,xp:user.xp};
  });
+ void notifyAdminCaseDrop({player:req.user,caseName:outcome.caseName,reward:outcome.reward,price:outcome.price,promoCode:code||null,openingId:outcome.opening?.id});
  res.status(201).json(outcome);
 }catch(e){next(e)}});
 
@@ -224,6 +227,7 @@ router.post('/cases/:caseId/open-batch',auth,async(req,res,next)=>{try{
   const user=await tx.user.findUnique({where:{id:req.user.id},select:{balance:true,xp:true}});
   return {rewards:results,caseName:selected.name,count,totalPrice,balance:user.balance,xp:user.xp};
  });
+ outcome.rewards.forEach((reward,index)=>{void notifyAdminCaseDrop({player:req.user,caseName:outcome.caseName,reward,price:outcome.totalPrice/outcome.count,openingId:reward.openingId,batchIndex:index+1,batchCount:outcome.count});});
  res.status(201).json(outcome);
 }catch(error){next(error)}});
 export default router;
