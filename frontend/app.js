@@ -64,15 +64,12 @@
   }
   async function loadProgression(){
     const achievementHost=$('achievementList'),inventoryHost=$('inventoryList');
-    if(!s.user){$('xpLevel').textContent='LEVEL 1';$('xpValue').textContent='0 XP';$('xpProgress').style.width='0%';$('xpMeta').textContent='Войди, чтобы накапливать опыт.';$('dailyStatus').textContent='Войди, чтобы забрать ежедневную награду.';$('dailyClaimBtn').disabled=true;$('dailyStreak').textContent='СЕРИЯ 0 ДНЕЙ';$('achievementCount').textContent='0 / 6';$('inventoryCount').textContent='0 ПРЕДМЕТОВ';achievementHost.textContent='Войди, чтобы увидеть достижения.';inventoryHost.textContent='Здесь появятся выигранные призы.';$('missionList').textContent='Войди, чтобы выполнять ежедневные задания.';return}
+    if(!s.user){$('xpLevel').textContent='LEVEL 1';$('xpValue').textContent='0 XP';$('xpProgress').style.width='0%';$('xpMeta').textContent='Войди, чтобы накапливать опыт.';$('achievementCount').textContent='0 / 6';$('inventoryCount').textContent='0 ПРЕДМЕТОВ';achievementHost.textContent='Войди, чтобы увидеть достижения.';inventoryHost.textContent='Здесь появятся выигранные призы.';$('missionList').textContent='Войди, чтобы выполнять ежедневные задания.';return}
     try{
       const [p,inv]=await Promise.all([api('/api/profile/progression'),api('/api/inventory')]);
       $('xpLevel').textContent='LEVEL '+p.level;$('xpValue').textContent=Number(p.xp).toLocaleString('ru-RU')+' XP';
       const span=Math.max(1,p.nextLevelXp-p.levelStartXp);$('xpProgress').style.width=Math.max(0,Math.min(100,(p.xp-p.levelStartXp)/span*100))+'%';
       $('xpMeta').textContent='До уровня '+(p.level+1)+': '+Math.max(0,p.nextLevelXp-p.xp)+' XP';
-      $('dailyStreak').textContent='СЕРИЯ '+p.dailyStreak+' ДН.';
-      $('dailyStatus').textContent=p.dailyAvailable?'Бонус доступен: от 100 баллов + опыт.':'Сегодня награда уже получена. Возвращайся завтра.';
-      $('dailyClaimBtn').disabled=!p.dailyAvailable;$('dailyClaimBtn').textContent=p.dailyAvailable?'ЗАБРАТЬ БОНУС':'УЖЕ ПОЛУЧЕНО';
       $('achievementCount').textContent=(p.achievements?.length||0)+' / 6';
       achievementHost.replaceChildren();
       const icons={'first-drop':'🎯','ten-drops':'🔥','fifty-drops':'🏆','collector-10':'🎒','rare-drop':'💎','legendary-drop':'👑'};
@@ -82,9 +79,8 @@
       if(!items.length)inventoryHost.textContent='Пока нет выигранных призов.';
       items.slice(0,12).forEach(item=>{const r=item.rewardSnapshot||{};const row=document.createElement('div');row.className='inventory-item';const icon=document.createElement('span');icon.className='i-icon';icon.textContent=r.icon||'🎁';const copy=document.createElement('div');const name=document.createElement('b');name.textContent=r.name||'Награда';const meta=document.createElement('small');meta.textContent=(r.rarity||'DROP').toUpperCase()+' · '+new Date(item.createdAt).toLocaleDateString('ru-RU');copy.append(name,meta);row.append(icon,copy);inventoryHost.append(row)});
       await loadMissions();
-    }catch(e){$('dailyStatus').textContent='Не удалось загрузить прогресс: '+e.message}
+    }catch(e){toast('Не удалось загрузить прогресс: '+e.message)}
   }
-  $('dailyClaimBtn').addEventListener('click',async()=>{const btn=$('dailyClaimBtn');btn.disabled=true;try{const d=await api('/api/daily/claim',{method:'POST',body:'{}'});if(s.user){s.user.balance=d.balance;updateUser()}toast('Ежедневный бонус: +'+d.bonus+' баллов · серия '+d.streak);await loadProgression()}catch(e){toast(e.message);btn.disabled=false}});
 
   function logoutLocal(){saveTokens({});s.user=null;s.dailyCaseNextAt=null;s.dailyCaseAvailable=false;updateUser();updateDailyCaseCard();history();}
   function mode(m){s.mode=m;document.querySelectorAll('[data-mode]').forEach(b=>b.classList.toggle('active',b.dataset.mode===m));$('position').classList.toggle('hidden',m!=='register');$('email').placeholder='Nick_Name';$('email').type='text';$('email').required=true;$('authTitle').textContent=m==='register'?'Регистрация':'Вход в аккаунт';$('authSubmit').textContent=m==='register'?'СОЗДАТЬ АККАУНТ':'ВОЙТИ';say('authMessage','');}
