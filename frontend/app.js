@@ -255,7 +255,7 @@ function celebrateBomb(){document.body.classList.remove('result-win');document.b
     s.busy=true;
     setRoulettePhase('scan');
     $('promoModal').classList.remove('cinematic-reveal-rare','cinematic-reveal-epic','cinematic-reveal-legendary','cinematic-bomb');$('promoModal').classList.add('cinematic-active','cinematic-prep');$('cinematicBanner').querySelector('b').textContent='СИСТЕМА ПОДГОТАВЛИВАЕТ ОТКРЫТИЕ';setTimeout(()=>{$('promoModal').classList.remove('cinematic-prep');if($('promoModal').classList.contains('cinematic-active'))$('cinematicBanner').querySelector('b').textContent='РЕЗУЛЬТАТ ЗАФИКСИРОВАН СЕРВЕРОМ'},760);
-    tapHaptic(16);
+    // Skip the opening tap vibration while isolating the mobile flash; keep reveal/result haptics.
     $('openCase').disabled=true;
     unlockAudio();
     // Sound starts with the confirmed spin phase, after the server response.
