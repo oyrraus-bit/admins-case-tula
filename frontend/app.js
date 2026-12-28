@@ -351,27 +351,43 @@ function celebrateBomb(){document.body.classList.remove('result-win');document.b
       marker.className='reel-marker';
       marker.setAttribute('aria-hidden','true');
       reel.append(marker);
+      // Keep the rail in a fixed-height lane and animate only X. This avoids
+      // percentage-Y transforms being recalculated when Telegram changes its viewport.
       track.style.transition='none';
-      track.style.transform='translate3d(0,-50%,0)';
+      track.style.transform='translate3d(0,0,0)';
       track.getBoundingClientRect();
-      const reelRect=reel.getBoundingClientRect();
-      const winnerRect=winner.getBoundingClientRect();
-      const targetX=(reelRect.left+reelRect.width/2)-(winnerRect.left+winnerRect.width/2);
+      const getTargetX=()=>reel.clientWidth/2-(winner.offsetLeft+winner.offsetWidth/2);
+      let targetX=getTargetX();
       const reduced=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       const duration=reduced?900:7400;
       await new Promise(resolve=>{
         let finished=false;
-        const finish=()=>{if(finished)return;finished=true;track.removeEventListener('transitionend',onEnd);resolve()};
+        const cleanup=()=>{
+          track.removeEventListener('transitionend',onEnd);
+          window.removeEventListener('resize',retarget);
+          window.visualViewport?.removeEventListener('resize',retarget);
+          document.removeEventListener('visibilitychange',onVisible);
+        };
+        const finish=()=>{if(finished)return;finished=true;cleanup();resolve()};
         const onEnd=e=>{if(e.target===track&&e.propertyName==='transform')finish()};
+        const retarget=()=>{
+          if(finished)return;
+          targetX=getTargetX();
+          track.style.transform='translate3d('+targetX+'px,0,0)';
+        };
+        const onVisible=()=>{if(!document.hidden)retarget()};
         track.addEventListener('transitionend',onEnd);
+        window.addEventListener('resize',retarget,{passive:true});
+        window.visualViewport?.addEventListener('resize',retarget,{passive:true});
+        document.addEventListener('visibilitychange',onVisible);
         requestAnimationFrame(()=>requestAnimationFrame(()=>{
           track.style.transition='transform '+duration+'ms cubic-bezier(.075,.78,.12,1)';
-          track.style.transform='translate3d('+targetX+'px,-50%,0)';
+          track.style.transform='translate3d('+targetX+'px,0,0)';
         }));
-        setTimeout(finish,duration+450);
+        setTimeout(finish,duration+650);
       });
       track.style.transition='none';
-      track.style.transform='translate3d('+targetX+'px,-50%,0)';
+      track.style.transform='translate3d('+targetX+'px,0,0)';
       reel.classList.remove('reel-spinning');reel.classList.add('reel-stopped');
       setRoulettePhase('suspense');tapHaptic([10,22,10]);
       say('result','✦ РЕЗУЛЬТАТ ЗАФИКСИРОВАН…');
