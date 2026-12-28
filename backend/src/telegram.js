@@ -89,10 +89,11 @@ export function startTelegramBot() {
   };
 
   // Personal administrator case grants: codes can only be redeemed by the selected game account.
-  await prisma.$executeRaw`CREATE TABLE IF NOT EXISTS admin_case_grants (id BIGSERIAL PRIMARY KEY, promo_id TEXT NOT NULL UNIQUE REFERENCES "PromoCode"(id) ON DELETE CASCADE, code TEXT NOT NULL UNIQUE, user_id TEXT NOT NULL REFERENCES "User"(id) ON DELETE CASCADE, granted_by TEXT NOT NULL, claimed_at TIMESTAMPTZ, created_at TIMESTAMPTZ NOT NULL DEFAULT NOW())`;
+  const grantsReady = prisma.$executeRaw`CREATE TABLE IF NOT EXISTS admin_case_grants (id BIGSERIAL PRIMARY KEY, promo_id TEXT NOT NULL UNIQUE REFERENCES "PromoCode"(id) ON DELETE CASCADE, code TEXT NOT NULL UNIQUE, user_id TEXT NOT NULL REFERENCES "User"(id) ON DELETE CASCADE, granted_by TEXT NOT NULL, claimed_at TIMESTAMPTZ, created_at TIMESTAMPTZ NOT NULL DEFAULT NOW())`;
 
   async function giveCases(chatId, telegramId, parts) {
     if (!await adminOnly(chatId, telegramId)) return;
+    await grantsReady;
     const nick = String(parts[1] || '').trim();
     const slug = String(parts[2] || '').trim().toLowerCase();
     const count = Number(parts[3] || 1);
