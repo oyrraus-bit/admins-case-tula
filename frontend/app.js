@@ -142,13 +142,21 @@
     if(!visible.length){const empty=document.createElement('div');empty.className='case-load-state';const title=document.createElement('b');title.textContent=s.favoritesOnly?'В ИЗБРАННОМ ПОКА ПУСТО':'НИЧЕГО НЕ НАЙДЕНО';const detail=document.createElement('span');detail.textContent=s.favoritesOnly?'Нажми ☆ на карточке кейса, чтобы сохранить его здесь.':'Измени запрос или выбери другую категорию.';empty.append(title,detail);host.append(empty);return;}
     visible.forEach(({c,index},position)=>{
       const theme=themes[c.slug]||['EXCLUSIVE DROP','#76533a','#251b17'];
-      const card=document.createElement('article');card.className='case-card'+(c.daily?' daily-case-card':'')+(c.secret?' secret-case-card':'');card.dataset.category=c.category;card.dataset.caseId=String(c.id);card.style.setProperty('--glow',theme[1]);
+      const rarityRank={common:0,uncommon:1,rare:2,epic:3,legendary:4,bomb:5};
+      const bestRarity=(Array.isArray(c.rewards)?c.rewards:[]).reduce((best,reward)=>{const rarity=String(reward.rarity||'common').toLowerCase();return (rarityRank[rarity]??0)>(rarityRank[best]??0)?rarity:best},'common');
+      const card=document.createElement('article');card.className='case-card case-tier-'+bestRarity+(c.daily?' daily-case-card':'')+(c.secret?' secret-case-card':'');card.dataset.category=c.category;card.dataset.caseId=String(c.id);card.style.setProperty('--glow',theme[1]);
       const head=document.createElement('div');head.className='case-card-head';
       const badge=document.createElement('span');badge.className='badge';badge.textContent=theme[0];
       const serial=document.createElement('span');serial.className='case-serial';serial.textContent='DROP / '+String(position+1).padStart(2,'0');
       const favorite=document.createElement('button');favorite.type='button';favorite.className='case-fav';favorite.dataset.favIndex=String(index);favorite.setAttribute('aria-label',s.favorites.has(String(c.id))?'Убрать кейс из избранного':'Добавить кейс в избранное');favorite.setAttribute('aria-pressed',String(s.favorites.has(String(c.id))));favorite.textContent=s.favorites.has(String(c.id))?'★':'☆';
       head.append(badge,serial,favorite);
-      const visual=document.createElement('div');visual.className='case-visual';const crate=document.createElement('div');crate.className='crate';crate.style.setProperty('--crate1',theme[1]);crate.style.setProperty('--crate2',theme[2]);crate.textContent=c.icon||'🎁';visual.append(crate);
+      const visual=document.createElement('div');visual.className='case-visual';
+      const aura=document.createElement('span');aura.className='case-visual-aura';aura.setAttribute('aria-hidden','true');
+      const orbit=document.createElement('span');orbit.className='case-visual-orbit';orbit.setAttribute('aria-hidden','true');
+      const crate=document.createElement('div');crate.className='crate';crate.style.setProperty('--crate1',theme[1]);crate.style.setProperty('--crate2',theme[2]);
+      const crateIcon=document.createElement('span');crateIcon.className='crate-icon';crateIcon.textContent=c.icon||'🎁';
+      const crateSeal=document.createElement('span');crateSeal.className='crate-seal';crateSeal.textContent='NS';
+      crate.append(crateIcon,crateSeal);visual.append(aura,orbit,crate);
       const info=document.createElement('div');info.className='case-info';const title=document.createElement('h3');title.textContent=c.name;const desc=document.createElement('p');desc.textContent=c.description||'';
       const prizeCount=document.createElement('div');prizeCount.className='case-prize-count';prizeCount.textContent='✦ '+(Array.isArray(c.rewards)?c.rewards.length:0)+' ПРИЗОВ ВНУТРИ';
       const rarityStrip=document.createElement('div');rarityStrip.className='case-rarity-strip';const counts={};(Array.isArray(c.rewards)?c.rewards:[]).forEach(reward=>{const rarity=String(reward.rarity||'common').toLowerCase();counts[rarity]=(counts[rarity]||0)+1});
