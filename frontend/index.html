@@ -283,6 +283,47 @@ main.wrap>section[id],main.wrap>section.drop-journal{scroll-margin-top:104px}
 @media(prefers-reduced-motion:reduce){#caseGrid .case-card,#caseGrid .crate{transition:none!important}}
 </style>
 
+
+<style id="nightshift-inventory-horizontal-v1">
+/* Horizontal prize inventory: compact cards in a single swipeable rail. */
+#inventory .inventory-list{
+  display:flex;
+  align-items:stretch;
+  gap:10px;
+  width:100%;
+  max-width:100%;
+  overflow-x:auto;
+  overflow-y:hidden;
+  padding:4px 2px 12px;
+  scroll-snap-type:x proximity;
+  overscroll-behavior-x:contain;
+  -webkit-overflow-scrolling:touch;
+  scrollbar-width:thin;
+  scrollbar-color:#f3d49a55 #ffffff0a;
+}
+#inventory .inventory-item{
+  flex:0 0 clamp(155px,22vw,205px);
+  min-width:0;
+  min-height:76px;
+  scroll-snap-align:start;
+  flex-direction:column;
+  align-items:flex-start;
+  justify-content:center;
+  gap:7px;
+  padding:12px;
+  background:linear-gradient(145deg,#ffffff0a,#ffffff03);
+  border-color:#f3d49a22;
+}
+#inventory .inventory-item .i-icon{font-size:25px;line-height:1}
+#inventory .inventory-item>div{min-width:0;width:100%}
+#inventory .inventory-item b{font-size:11px;line-height:1.35;overflow-wrap:anywhere}
+#inventory .inventory-item small{font-size:9px;white-space:nowrap}
+#inventory .inventory-list>.muted{flex:0 0 100%;padding:8px 2px}
+@media(max-width:600px){
+  #inventory .inventory-item{flex-basis:160px;min-height:82px}
+}
+</style>
+
 </head>
 <body>
 <header><div class="wrap nav"><a class="brand" href="#"><span class="brand-mark">B</span><span>ADMINS <span style="color:#f04a5e">CASE TULA</span></span></a><nav aria-label="Основная навигация"><a href="#cases">Кейсы</a><a href="#progression">Прогресс</a><a href="#dailyMissions">Миссии</a><a href="#inventory">Инвентарь</a><a href="#history">История</a><a href="#how">Как это работает</a></nav><div class="right"><button id="installApp" type="button" aria-label="Установить приложение">＋ УСТАНОВИТЬ</button><button class="sound-toggle" id="soundToggle" type="button" aria-pressed="true">◖)) ЗВУК</button><label class="sound-level" for="soundVolume" title="Громкость звуковых эффектов"><span>VOL</span><input id="soundVolume" type="range" min="0" max="100" step="1" value="72" aria-label="Громкость звуковых эффектов"></label><button class="presentation-toggle" id="presentationToggle" type="button">⛶ <span>Презентация</span></button><a class="admin hidden" id="adminLink" href="#">⚙ Управление</a><div class="balance">Баллы <b id="balance">Войдите</b></div><button class="auth-open" id="authOpen">Войти</button></div></div></header>
