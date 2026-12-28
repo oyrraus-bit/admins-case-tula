@@ -6,6 +6,26 @@ import { auth } from '../security.js';
 import { notifyAdminCaseDrop } from '../telegram.js';
 const router = Router();
 
+// Idempotency ledger: retries with the same key replay the committed outcome.
+await prisma.$executeRawUnsafe(`CREATE TABLE IF NOT EXISTS case_open_requests (
+ user_id TEXT NOT NULL REFERENCES "User"(id) ON DELETE CASCADE,
+ request_key UUID NOT NULL,
+ response JSONB,
+ created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+ PRIMARY KEY (user_id, request_key)
+)`);
+async function idempotentCaseOpen(userId, requestKey, work) {
+ if (!requestKey) return { value: await serializable(work), replayed: false };
+ return serializable(async tx => {
+  await tx.$executeRaw`INSERT INTO case_open_requests (user_id, request_key) VALUES (${userId}, ${requestKey}) ON CONFLICT DO NOTHING`;
+  const rows = await tx.$queryRaw`SELECT response FROM case_open_requests WHERE user_id=${userId} AND request_key=${requestKey} FOR UPDATE`;
+  if (rows[0]?.response) return { value: rows[0].response, replayed: true };
+  const value = await work(tx);
+  await tx.$executeRaw`UPDATE case_open_requests SET response=${JSON.stringify(value)}::jsonb WHERE user_id=${userId} AND request_key=${requestKey}`;
+  return { value, replayed: false };
+ });
+}
+
 // Daily jackpot claims are stored separately from the daily login bonus.
 await prisma.$executeRawUnsafe(`CREATE TABLE IF NOT EXISTS daily_case_claims (
   user_id TEXT NOT NULL REFERENCES "User"(id) ON DELETE CASCADE,
@@ -194,8 +214,8 @@ router.post('/promos/validate',auth,async(req,res,next)=>{try{
  res.json({valid:true,case:{id:promo.case.id,name:promo.case.name}});
 }catch(e){next(e)}});
 router.post('/cases/:caseId/open',auth,async(req,res,next)=>{try{
- const {code}=z.object({code:z.string().trim().min(3).max(32).optional()}).parse(req.body||{});
- const outcome=await serializable(async tx=>{
+ const {code,requestId}=z.object({code:z.string().trim().min(3).max(32).optional(),requestId:z.string().uuid().optional()}).parse(req.body||{});
+  const execution=await idempotentCaseOpen(req.user.id,requestId,async tx=>{
   const selected=await tx.case.findFirst({where:{id:req.params.caseId,active:true},include:{rewards:{where:{active:true}}}});
   if(!selected)throw Object.assign(new Error('Кейс недоступен'),{status:404});
   if(selected.slug==='secret-case'){
@@ -223,13 +243,14 @@ router.post('/cases/:caseId/open',auth,async(req,res,next)=>{try{
   const user=await tx.user.findUnique({where:{id:req.user.id},select:{balance:true,xp:true}});
   return {opening,reward:{name:reward.name,icon:reward.icon,isLoss:reward.isLoss,rarity},caseName:selected.name,price:promo?0:selected.price,balance:user.balance,xp:user.xp};
  });
- void notifyAdminCaseDrop({player:req.user,caseName:outcome.caseName,reward:outcome.reward,price:outcome.price,promoCode:code||null,openingId:outcome.opening?.id});
- res.status(201).json(outcome);
+  const outcome=execution.value;
+  if(!execution.replayed)void notifyAdminCaseDrop({player:req.user,caseName:outcome.caseName,reward:outcome.reward,price:outcome.price,promoCode:code||null,openingId:outcome.opening?.id});
+  res.status(201).json(outcome);
 }catch(e){next(e)}});
 
 router.post('/cases/:caseId/open-batch',auth,async(req,res,next)=>{try{
- const {count}=z.object({count:z.number().int().min(2).max(5)}).parse(req.body||{});
- const outcome=await serializable(async tx=>{
+ const {count,requestId}=z.object({count:z.number().int().min(2).max(5),requestId:z.string().uuid().optional()}).parse(req.body||{});
+  const execution=await idempotentCaseOpen(req.user.id,requestId,async tx=>{
   const selected=await tx.case.findFirst({where:{id:req.params.caseId,active:true},include:{rewards:{where:{active:true}}}});
   if(!selected)throw Object.assign(new Error('Кейс недоступен'),{status:404});
   if(selected.slug==='secret-case'){
@@ -256,7 +277,8 @@ router.post('/cases/:caseId/open-batch',auth,async(req,res,next)=>{try{
   const user=await tx.user.findUnique({where:{id:req.user.id},select:{balance:true,xp:true}});
   return {rewards:results,caseName:selected.name,count,totalPrice,balance:user.balance,xp:user.xp};
  });
- outcome.rewards.forEach((reward,index)=>{void notifyAdminCaseDrop({player:req.user,caseName:outcome.caseName,reward,price:outcome.totalPrice/outcome.count,openingId:reward.openingId,batchIndex:index+1,batchCount:outcome.count});});
- res.status(201).json(outcome);
+  const outcome=execution.value;
+  if(!execution.replayed)outcome.rewards.forEach((reward,index)=>{void notifyAdminCaseDrop({player:req.user,caseName:outcome.caseName,reward,price:outcome.totalPrice/outcome.count,openingId:reward.openingId,batchIndex:index+1,batchCount:outcome.count});});
+  res.status(201).json(outcome);
 }catch(error){next(error)}});
 export default router;
