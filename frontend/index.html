@@ -231,7 +231,7 @@ main.wrap>section[id],main.wrap>section.drop-journal{scroll-margin-top:104px}
 </style>
 </head>
 <body>
-<header><div class="wrap nav"><a class="brand" href="#"><span class="brand-mark">B</span><span>ADMINS <span style="color:#f04a5e">CASE TULA</span></span></a><nav aria-label="Основная навигация"><a href="#cases">Кейсы</a><a href="#progression">Прогресс</a><a href="#dailyMissions">Миссии</a><a href="#inventory">Инвентарь</a><a href="#history">История</a><a href="#how">Как это работает</a></nav><div class="right"><button id="installApp" type="button" aria-label="Установить приложение">＋ УСТАНОВИТЬ</button><button class="sound-toggle" id="soundToggle" type="button" aria-pressed="true">🔊 ЗВУК ВКЛ</button><button class="presentation-toggle" id="presentationToggle" type="button">⛶ <span>Презентация</span></button><a class="admin hidden" id="adminLink" href="#">⚙ Управление</a><div class="balance">Баллы <b id="balance">Войдите</b></div><button class="auth-open" id="authOpen">Войти</button></div></div></header>
+<header><div class="wrap nav"><a class="brand" href="#"><span class="brand-mark">B</span><span>ADMINS <span style="color:#f04a5e">CASE TULA</span></span></a><nav aria-label="Основная навигация"><a href="#cases">Кейсы</a><a href="#progression">Прогресс</a><a href="#dailyMissions">Миссии</a><a href="#inventory">Инвентарь</a><a href="#history">История</a><a href="#how">Как это работает</a></nav><div class="right"><button id="installApp" type="button" aria-label="Установить приложение">＋ УСТАНОВИТЬ</button><button class="sound-toggle" id="soundToggle" type="button" aria-pressed="true">◖)) ЗВУК</button><label class="sound-level" for="soundVolume" title="Громкость звуковых эффектов"><span>VOL</span><input id="soundVolume" type="range" min="0" max="100" step="1" value="72" aria-label="Громкость звуковых эффектов"></label><button class="presentation-toggle" id="presentationToggle" type="button">⛶ <span>Презентация</span></button><a class="admin hidden" id="adminLink" href="#">⚙ Управление</a><div class="balance">Баллы <b id="balance">Войдите</b></div><button class="auth-open" id="authOpen">Войти</button></div></div></header>
 <div class="live-ticker"><span class="live-label">● LIVE DROPS</span><div class="live-track" id="liveTrack"><span class="live-item">Подключаем ленту открытий…</span></div></div>
 <main class="wrap"><section class="hero"><div><div class="eyebrow">BLACK EDITION • ADMINS CASE TULA</div><h1>ОТКРОЙ СВОЙ<br><span>ADMINS CASE</span></h1><p>Выбирай кейс, подтверди доступ персональным промокодом и узнай результат. Баллы и результаты хранятся на сервере и привязаны к аккаунту.</p><button class="primary" onclick="document.querySelector('#cases').scrollIntoView({behavior:'smooth'})">ВЫБРАТЬ КЕЙС ↗</button></div><div class="hero-art"><div class="orb"></div><div class="hero-case"><div class="case-emblem">◆</div><strong>BLACK</strong><small>LIMITED DROP</small></div><div class="float one">🔥 Редкий дроп</div><div class="float two">ДОСТУП ПО <b>ПРОМОКОДУ</b></div></div></section>
 <section id="cases"><div class="section-head"><div><div class="eyebrow">КОЛЛЕКЦИЯ DROP</div><h2>Выбери свой кейс</h2><p>Найди коллекцию, изучи состав и выбери формат открытия.</p></div><div class="tabs"><button class="tab active" data-filter="all">Все</button><button class="tab" data-filter="premium">Эксклюзив</button><button class="tab" data-filter="season">Сезонный</button></div></div><div class="case-tools"><label class="case-search"><span aria-hidden="true">⌕</span><input id="caseSearch" type="search" placeholder="Поиск по кейсам…" autocomplete="off" aria-label="Поиск по кейсам"></label><label class="case-sort-label"><span>СОРТИРОВКА</span><select id="caseSort" aria-label="Сортировка кейсов"><option value="featured">Рекомендуемые</option><option value="price-low">Сначала дешевле</option><option value="price-high">Сначала дороже</option><option value="rewards">Больше призов</option></select></label><button class="case-favorites-toggle" id="favoritesToggle" type="button" aria-pressed="false">☆ ИЗБРАННОЕ</button></div><div class="case-collection-meta" id="caseCollectionMeta" aria-live="polite">Загружаем коллекцию…</div><div class="cases" id="caseGrid"><p class="muted">Загрузка кейсов…</p></div></section>
@@ -333,7 +333,7 @@ main.wrap>section[id],main.wrap>section.drop-journal{scroll-margin-top:104px}
   .case-emblem{animation:none!important}
 }
 </style>
-\n<script src="./app.js?v=nightshift-auto-scroll-roulette-v1-20261228" defer></script>\n
+\n<script src="./app.js?v=nightshift-sound-overdrive-hybrid-v1-20261228" defer></script>\n
 <style id="nightshift-premium-roulette-20261227">
 #reel{height:154px;position:relative;overflow:hidden;isolation:isolate;contain:layout paint style;padding:18px 0;border:1px solid #ffffff22;border-radius:14px;background:radial-gradient(ellipse at center,#25202a 0,#111722 66%,#0b1019 100%);box-shadow:inset 0 0 36px #0009,0 12px 30px #0005}
 #reel:before{content:"";position:absolute;z-index:4;top:0;bottom:0;left:50%;width:2px;transform:translateX(-50%);background:linear-gradient(180deg,transparent,#ffd27a 18%,#fff0b0 50%,#ffd27a 82%,transparent);box-shadow:0 0 12px #ffd27a,0 0 26px #e99c43;pointer-events:none}
@@ -1228,7 +1228,7 @@ body.modal-open{overflow:hidden!important;overscroll-behavior:none}
   #promoModal #reel .reel-loading{animation:none!important}
 }
 
-<style id="nightshift-roulette-stable-geometry-v1-20261228">
+</style>\n<style id="nightshift-roulette-stable-geometry-v1-20261228">
 /* Lock every rail tile to one box model for the entire spin and reveal lifecycle. */
 #promoModal #reel .reel-track{display:flex!important;align-items:center!important;gap:9px!important;box-sizing:border-box!important;min-height:100%!important;padding:0 10px!important;}
 #promoModal #reel .reel-tile{
@@ -1268,5 +1268,12 @@ body.modal-open{overflow:hidden!important;overscroll-behavior:none}
 #promoModal.cinematic-prep .box{animation:none!important;filter:none!important;box-shadow:0 20px 70px #000b!important}
 @media(prefers-reduced-motion:reduce){#promoModal #reel.reel-spinning .reel-track{will-change:auto}}
 </style>
-</body>
+\n<style id="nightshift-sound-overdrive-hybrid-v1-20261228">
+.sound-level{display:flex;align-items:center;gap:6px;min-width:76px;color:#aab5c5;font-size:8px;font-weight:950;letter-spacing:1px}
+.sound-level input{width:64px;min-width:0;height:18px;margin:0;accent-color:#e8c98f;cursor:pointer}
+.sound-toggle{white-space:nowrap}
+@media(max-width:700px){.sound-level{min-width:58px;gap:4px}.sound-level input{width:48px}.sound-toggle{font-size:8px;padding-inline:8px}}
+@media(max-width:390px){.sound-level span{display:none}.sound-level input{width:42px}}
+@media(prefers-reduced-motion:reduce){.sound-level input{scroll-behavior:auto}}
+</style>\n</body>
 </html>
