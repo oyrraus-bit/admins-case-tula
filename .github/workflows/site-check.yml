@@ -75,6 +75,7 @@ jobs:
           if(!app.includes('nightshift_case_favorites')||!app.includes('s.favoritesOnly')) throw new Error('Case favorites/search controls are missing');
           const game=fs.readFileSync('backend/src/routes/game.js','utf8');
           if(!game.includes('case_open_requests')||!game.includes('idempotentCaseOpen')||!app.includes('pendingOpenRequest')) throw new Error('Idempotent case opening protection is missing');
+          if(app.includes('await Promise.all([history(),loadSecretCaseStatus()]);renderCases();')||!app.includes('updateSecretCaseButtons();')) throw new Error('Opening a case must not rebuild the full case catalog');
           if(!game.includes("/cases/:caseId/open-batch")||!app.includes("/open-batch")) throw new Error('Batch case opening route or client flow is missing');
           if(!game.includes("/daily-case/open")||!game.includes('daily_case_claims')||!app.includes('DAILY JACKPOT')||!app.includes('daily-case-card')) throw new Error('Daily jackpot case is missing');
           if(!game.includes("/daily-case/status")||!game.includes('daily_case_cooldowns')||!game.includes("INTERVAL '24 hours'")) throw new Error('24-hour DAILY JACKPOT server cooldown is missing');
