@@ -24,7 +24,7 @@ export async function notifyAdminCaseDrop({ player, caseName, reward, price = 0,
   if (promoCode) lines.push('🎟 Промокод: <code>' + safe(promoCode) + '</code>');
   if (batchIndex && batchCount) lines.push('📦 Пакет: ' + batchIndex + '/' + batchCount);
   if (openingId) lines.push('🔖 Открытие: <code>' + safe(openingId) + '</code>');
-  const text = lines.join('\\n');
+  const text = lines.join('\n');
   await Promise.all(admins.map(async chatId => {
     try {
       const response = await fetch('https://api.telegram.org/bot' + token + '/sendMessage', {
