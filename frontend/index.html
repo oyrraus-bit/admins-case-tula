@@ -224,6 +224,11 @@ main.wrap>section[id],main.wrap>section.drop-journal{scroll-margin-top:104px}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.nav nav a{transition:none}}
 </style>
+<style id="nightshift-roulette-startup-performance-v3-20261228">
+/* During the long rail movement use flat tile fills: avoid rasterizing gradients and shadows on the first frame. */
+#promoModal #reel.reel-spinning .reel-tile{background:#202735!important;border-color:#48556b!important;box-shadow:none!important}
+#promoModal #reel.reel-spinning .reel-track{contain:layout paint style}
+</style>
 </head>
 <body>
 <header><div class="wrap nav"><a class="brand" href="#"><span class="brand-mark">B</span><span>ADMINS <span style="color:#f04a5e">CASE TULA</span></span></a><nav aria-label="Основная навигация"><a href="#cases">Кейсы</a><a href="#progression">Прогресс</a><a href="#dailyMissions">Миссии</a><a href="#inventory">Инвентарь</a><a href="#history">История</a><a href="#how">Как это работает</a></nav><div class="right"><button id="installApp" type="button" aria-label="Установить приложение">＋ УСТАНОВИТЬ</button><button class="sound-toggle" id="soundToggle" type="button" aria-pressed="true">🔊 ЗВУК ВКЛ</button><button class="presentation-toggle" id="presentationToggle" type="button">⛶ <span>Презентация</span></button><a class="admin hidden" id="adminLink" href="#">⚙ Управление</a><div class="balance">Баллы <b id="balance">Войдите</b></div><button class="auth-open" id="authOpen">Войти</button></div></div></header>
@@ -328,7 +333,7 @@ main.wrap>section[id],main.wrap>section.drop-journal{scroll-margin-top:104px}
   .case-emblem{animation:none!important}
 }
 </style>
-\n<script src="./app.js?v=nightshift-roulette-startup-performance-v2-20261228" defer></script>\n
+\n<script src="./app.js?v=nightshift-roulette-startup-performance-v3-20261228" defer></script>\n
 <style id="nightshift-premium-roulette-20261227">
 #reel{height:154px;position:relative;overflow:hidden;isolation:isolate;contain:layout paint style;padding:18px 0;border:1px solid #ffffff22;border-radius:14px;background:radial-gradient(ellipse at center,#25202a 0,#111722 66%,#0b1019 100%);box-shadow:inset 0 0 36px #0009,0 12px 30px #0005}
 #reel:before{content:"";position:absolute;z-index:4;top:0;bottom:0;left:50%;width:2px;transform:translateX(-50%);background:linear-gradient(180deg,transparent,#ffd27a 18%,#fff0b0 50%,#ffd27a 82%,transparent);box-shadow:0 0 12px #ffd27a,0 0 26px #e99c43;pointer-events:none}
@@ -1233,7 +1238,6 @@ body.modal-open{overflow:hidden!important;overscroll-behavior:none}
 #promoModal #reel.reel-loading .reel-loading-tile{animation:none!important;filter:none!important;opacity:1!important}
 #promoModal.cinematic-prep .box{animation:none!important;filter:none!important;box-shadow:0 20px 70px #000b!important}
 @media(prefers-reduced-motion:reduce){#promoModal #reel.reel-spinning .reel-track{will-change:auto}}
-</style>
 </style>
 </body>
 </html>
