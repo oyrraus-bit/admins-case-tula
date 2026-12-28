@@ -111,14 +111,14 @@ jobs:
           }
           if(!html.includes('nightshift-information-architecture-v1-20261228')) throw new Error('Organized navigation styles are missing');
           if(!fs.readFileSync('frontend/app.js','utf8').includes('primaryObserver')) throw new Error('Active section navigation behavior is missing');
-          const adminHtml=fs.readFileSync('frontend/admin.html','utf8');
-          const adminJs=fs.readFileSync('frontend/admin.js','utf8');
-          if(!adminHtml.includes('admin-section-navigation-v1-20261228')||!adminJs.includes('adminNavObserver')) throw new Error('Admin section navigation is missing');
-          const adminNav=adminHtml.match(/<nav class="admin-section-nav" aria-label="Разделы управления">([\s\S]*?)<\/nav>/);
+          const adminNavHtml=fs.readFileSync('frontend/admin.html','utf8');
+          const adminNavJs=fs.readFileSync('frontend/admin.js','utf8');
+          if(!adminNavHtml.includes('admin-section-navigation-v1-20261228')||!adminNavJs.includes('adminNavObserver')) throw new Error('Admin section navigation is missing');
+          const adminNav=adminNavHtml.match(/<nav class="admin-section-nav" aria-label="Разделы управления">([\s\S]*?)<\/nav>/);
           if(!adminNav) throw new Error('Accessible admin navigation is missing');
-          const adminIds=[...adminHtml.matchAll(/\bid="([^"]+)"/g)].map(match=>match[1]);
+          const adminIds=[...adminNavHtml.matchAll(/\bid="([^"]+)"/g)].map(match=>match[1]);
           for(const match of adminNav[1].matchAll(/href="#([^"]+)"/g)) if(!adminIds.includes(match[1])) throw new Error('Missing admin navigation target: '+match[1]);
-          const activeAdminScript=adminHtml.match(/<script src="(\.\/admin\.js\?v=[^"]+)"/);
+          const activeAdminScript=adminNavHtml.match(/<script src="(\.\/admin\.js\?v=[^"]+)"/);
           if(!activeAdminScript||!fs.readFileSync('frontend/sw.js','utf8').includes(activeAdminScript[1].slice(2))) throw new Error('PWA shell does not cache the active admin.js URL');
           if(!html.includes('nightshift-roulette-startup-performance-v4-20261228')) throw new Error('Roulette startup performance v4 styles are missing');
           if(!html.includes('nightshift-overflow-guard-v2')) throw new Error('Responsive overflow guard is missing');
