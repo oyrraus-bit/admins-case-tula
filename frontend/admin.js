@@ -56,5 +56,21 @@
  $('searchBtn').onclick=loadUsers;$('search').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();loadUsers()}};
  $('balanceForm').onsubmit=async e=>{e.preventDefault();if(!selected)return;const balance=Number($('newBalance').value),note=$('note').value.trim();if(!Number.isSafeInteger(balance)||balance<0){message('balanceMsg','Укажи целое неотрицательное число');return}try{const d=await authRequest('/api/admin/users/'+encodeURIComponent(selected.id)+'/balance',{method:'PUT',body:JSON.stringify({balance,note})});message('balanceMsg','Сохранено. Новые баллы: '+Number(d.balance).toLocaleString('ru-RU')+' БАЛЛОВ');selected=null;$('selected').textContent='Баллы обновлены. Выбери следующего пользователя.';$('balanceForm').classList.add('hidden');await loadUsers()}catch(e){message('balanceMsg',e.message)}};
  $('logout').onclick=async()=>{try{if(refresh)await request('/api/auth/logout',{method:'POST',body:JSON.stringify({refreshToken:refresh})},'')}catch(_){}sessionStorage.removeItem('act_access');sessionStorage.removeItem('act_refresh');access='';refresh='';showLogin();message('loginMsg','Вы вышли из панели')};
+  const adminSectionNav=document.querySelector('.admin-section-nav');
+  if(adminSectionNav){
+    const adminNavLinks=[...adminSectionNav.querySelectorAll('a[href^="#"]')];
+    const adminTargets=adminNavLinks.map(link=>document.getElementById(decodeURIComponent(link.hash.slice(1)))).filter(Boolean);
+    const setAdminSection=id=>adminNavLinks.forEach(link=>{
+      if(link.hash==='#'+id)link.setAttribute('aria-current','location');else link.removeAttribute('aria-current');
+    });
+    adminNavLinks.forEach(link=>link.addEventListener('click',()=>setAdminSection(link.hash.slice(1))));
+    if('IntersectionObserver' in window){
+      const adminNavObserver=new IntersectionObserver(entries=>{
+        const current=entries.filter(entry=>entry.isIntersecting).sort((a,b)=>a.boundingClientRect.top-b.boundingClientRect.top)[0];
+        if(current)setAdminSection(current.target.id);
+      },{rootMargin:'-90px 0px -62% 0px',threshold:[0,.12,.3]});
+      adminTargets.forEach(target=>adminNavObserver.observe(target));
+    }
+  }
  verify();
 })();
