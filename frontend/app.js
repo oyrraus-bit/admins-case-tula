@@ -260,6 +260,14 @@ function celebrateBomb(){document.body.classList.remove('result-win');document.b
     unlockAudio();
     playSpinSound();
     const reel=$('reel');
+    // Reset any previous rail before clearing it: never carry a translated or transitioning track into a new spin.
+    reel.querySelectorAll('.reel-track').forEach(previousTrack=>{
+      previousTrack.style.transition='none';
+      previousTrack.style.animation='none';
+      previousTrack.style.transform='translate3d(0,0,0)';
+      previousTrack.getAnimations?.().forEach(animation=>animation.cancel());
+      previousTrack.getBoundingClientRect();
+    });
     reel.classList.remove('hidden','win','lose','bomb-mode','rare-flash','reel-stopped','batch-mode','reel-spinning','reel-impact');
     reel.classList.add('reel-spinning');reel.replaceChildren();
     // Bring the active roulette into view as soon as the player starts opening a case.
@@ -348,7 +356,13 @@ function celebrateBomb(){document.body.classList.remove('result-win');document.b
         fragment.append(makeTile(item));
       }
       track.append(fragment);
+      // Establish the exact start frame with transitions disabled before measuring the winner.
+      track.style.transition='none';
+      track.style.animation='none';
+      track.style.transform='translate3d(0,0,0)';
+      track.style.willChange='transform';
       loadingTrack.replaceWith(track);
+      track.getBoundingClientRect();
       const marker=document.createElement('div');
       marker.className='reel-marker';
       marker.setAttribute('aria-hidden','true');
