@@ -1147,7 +1147,23 @@ html{scroll-behavior:smooth}
 }
 </style>
 
-</body></html>
+
 <style id="nightshift-roulette-full-4-0">
 .roulette-phase{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:9px;margin:12px 0 8px;padding:10px 12px;border:1px solid #ffffff17;border-radius:11px;background:linear-gradient(100deg,#111722,#171d28 55%,#111722);color:#d5deeb;font-size:9px;font-weight:900;letter-spacing:1px}.roulette-phase-dot{width:7px;height:7px;border-radius:50%;background:#697789;box-shadow:0 0 0 4px #ffffff0a}.roulette-phase-track{grid-column:2;grid-row:2;height:3px;overflow:hidden;border-radius:9px;background:#ffffff13}.roulette-phase-track i{display:block;width:0;height:100%;border-radius:9px;background:linear-gradient(90deg,#e7475e,#ffd27a);box-shadow:0 0 12px #f04b6188;transition:width .45s cubic-bezier(.2,.8,.2,1)}.roulette-phase small{grid-column:3;grid-row:1/3;color:#9aa6b9;font-size:8px;white-space:nowrap}.roulette-phase[data-phase="scan"] .roulette-phase-dot,.roulette-phase[data-phase="spin"] .roulette-phase-dot{background:#f04b61;box-shadow:0 0 12px #f04b61;animation:nsPhasePulse .8s ease-in-out infinite alternate}.roulette-phase[data-phase="suspense"] .roulette-phase-dot{background:#ffd27a;box-shadow:0 0 14px #ffd27a;animation:nsPhasePulse .45s ease-in-out infinite alternate}.roulette-phase[data-phase="reveal"] .roulette-phase-dot{background:#8ee6b0;box-shadow:0 0 14px #8ee6b0}@keyframes nsPhasePulse{to{opacity:.35;transform:scale(.7)}}#promoModal .roulette-phase[data-phase="reveal"]{border-color:#f3d49a66;background:linear-gradient(100deg,#211b20,#29212a,#111722)}@media(max-width:380px){.roulette-phase{gap:7px;padding:9px;font-size:8px;letter-spacing:.5px}}@media(prefers-reduced-motion:reduce){.roulette-phase *{animation:none!important;transition:none!important}}
 </style>
+<style id="nightshift-roulette-scroll-release-v1">
+/* Stable case-opening scroll: lock the page behind the dialog, keep the reel viewport clipped, and allow vertical modal scrolling on touch devices. */
+html.modal-open{overscroll-behavior:none;scrollbar-gutter:stable}
+body.modal-open{overflow:hidden!important;overscroll-behavior:none}
+#promoModal{overscroll-behavior:contain;touch-action:pan-y;scrollbar-gutter:stable}
+#promoModal .box{touch-action:pan-y;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#66758b transparent}
+#promoModal .box::-webkit-scrollbar{width:5px}
+#promoModal .box::-webkit-scrollbar-thumb{border-radius:8px;background:#66758b88}
+#promoModal #reel{position:relative;isolation:isolate;touch-action:pan-y;contain:layout paint;}
+#promoModal #reel .reel-track{pointer-events:none;user-select:none;-webkit-user-select:none}
+#promoModal .actions{position:sticky;bottom:-1px;z-index:7;padding-top:12px;background:linear-gradient(180deg,transparent,#111722 35%)}
+@media(max-height:620px){#promoModal{align-items:start;padding-top:max(8px,env(safe-area-inset-top));padding-bottom:max(8px,env(safe-area-inset-bottom))}#promoModal .box{margin-block:0;max-height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 16px);padding-top:44px}}
+@media(prefers-reduced-motion:reduce){#promoModal .box{scroll-behavior:auto}}
+</style>
+</body>
+</html>
