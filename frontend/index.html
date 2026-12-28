@@ -146,6 +146,12 @@ main,.wrap,.container,.page,.content,.panel,.section,.card,.modal,.modal .box{mi
 }
 </style>
 
+<style id="nightshift-delayed-reveal-20261228">
+/* Keep prize neutral while spinning; reveal its glow only after the suspense pause. */
+#promoModal #reel.reel-spinning .reel-winner{border-color:#ffffff20!important;box-shadow:none!important;transform:none!important;filter:none!important}
+#promoModal #reel.reel-stopped:not(.reel-impact) .reel-winner{border-color:#ffffff24!important;box-shadow:none!important;transform:none!important;filter:none!important}
+#promoModal #reel.reel-impact .reel-winner{border-color:#ffe0a0!important;box-shadow:0 0 0 1px #ffe0a066,0 0 30px #ffd27a88,inset 0 0 22px #fff0bf33!important;transform:scale(1.055);filter:brightness(1.2)}
+</style>
 <style id="nightshift-secret-ultrawin-20261228">
 .secret-case-card{border-color:#b99cff66;background:radial-gradient(ellipse at 50% 12%,#6b4d9b26,transparent 58%),linear-gradient(155deg,#211b31,#111520 70%,#17121f);box-shadow:0 18px 48px #0008,0 0 28px #9a6cff18}
 .secret-case-card .crate{border-color:#b99cff66!important;background:linear-gradient(145deg,#5b477c,#1b1729)!important;box-shadow:0 18px 42px #000b,0 0 32px #9b75ff35,inset 0 1px #ffffff55}
@@ -305,7 +311,8 @@ main,.wrap,.container,.page,.content,.panel,.section,.card,.modal,.modal .box{mi
 #reel .reel-tile.rarity-rare{border-color:#4b9cdb;background:linear-gradient(145deg,#244c6b,#172334)}
 #reel .reel-tile.rarity-epic{border-color:#9c65e5;background:linear-gradient(145deg,#533078,#21172e)}
 #reel .reel-tile.rarity-legendary{border-color:#d6a64c;background:linear-gradient(145deg,#70501f,#2b2114)}
-#reel .reel-winner{border:2px solid #ffd27a;box-shadow:0 0 0 1px #ffd27a55,0 0 24px #ffd27a66,inset 0 0 20px #ffd27a18;transform:scale(1.035)}
+#reel .reel-winner{border:1px solid #ffffff24;box-shadow:none;transform:none;filter:none;transition:border-color .35s ease,box-shadow .45s ease,transform .45s ease,filter .45s ease}
+#reel.reel-impact .reel-winner{border:2px solid #ffd27a;box-shadow:0 0 0 1px #ffd27a55,0 0 24px #ffd27a66,inset 0 0 20px #ffd27a18;transform:scale(1.035);filter:brightness(1.12)}
 #reel .reel-loading{animation:rouletteIdle 1.8s linear infinite}
 #reel .reel-loading-tile{opacity:.72}
 #reel.reel-stopped:before{animation:rouletteMarker .55s ease-out}
