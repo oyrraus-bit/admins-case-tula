@@ -298,6 +298,13 @@ function celebrateBomb(){document.body.classList.remove('result-win');document.b
     });
     reel.classList.remove('hidden','win','lose','bomb-mode','rare-flash','reel-stopped','batch-mode','reel-spinning','reel-impact');
     reel.classList.add('reel-spinning');reel.replaceChildren();
+    // Bring the roulette into view inside the modal when an opening starts.
+    requestAnimationFrame(()=>{
+      const box=reel.closest('.box');
+      if(!box)return;
+      const top=reel.getBoundingClientRect().top-box.getBoundingClientRect().top+box.scrollTop;
+      box.scrollTo({top:Math.max(0,top-18),behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+    });
     // The roulette is already inside the active modal; avoid scrolling the page on mobile.
     say('result','Сервер определяет результат…');
     const loadingTrack=document.createElement('div');

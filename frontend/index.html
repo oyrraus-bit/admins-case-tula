@@ -1345,6 +1345,18 @@ body.modal-open{overflow:hidden!important;overscroll-behavior:none}
 #promoModal #reel.reel-spinning .reel-loading{min-height:100%;}
 </style>
 
+<style id="nightshift-case-opening-autoscroll-v1-20261228">
+/* Keep the opening dialog scrollable on small screens; JS scrolls to the reel when opening starts. */
+#promoModal .box{
+  box-sizing:border-box;
+  max-height:calc(100dvh - 32px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  overflow-y:auto;
+  overscroll-behavior:contain;
+  -webkit-overflow-scrolling:touch;
+  scroll-behavior:smooth;
+}
+@media(prefers-reduced-motion:reduce){#promoModal .box{scroll-behavior:auto}}
+</style>
 <style id="nightshift-no-screen-flicker-v6-20261228">
 /* Hard stop catalog/modal entrance flashes. Keep the roulette rail animation intact. */
 #caseGrid .case-card,
