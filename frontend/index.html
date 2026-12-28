@@ -394,6 +394,149 @@ main.wrap>section[id],main.wrap>section.drop-journal{scroll-margin-top:104px}
 }
 </style>
 
+
+<style id="nightshift-global-premium-polish-20261228">
+/* NIGHTSHIFT — cohesive premium interface pass */
+:root{
+ --ns-ice:#a9eaff;--ns-violet:#9b8cff;--ns-panel:rgba(17,24,37,.88);
+ --ns-stroke:rgba(190,213,239,.13);--ns-soft:rgba(170,205,235,.07)
+}
+html{scroll-behavior:smooth;scroll-padding-top:92px}
+body{
+ background:
+  radial-gradient(ellipse at 8% 0%,rgba(75,105,155,.17),transparent 34%),
+  radial-gradient(ellipse at 94% 16%,rgba(122,57,91,.13),transparent 32%),
+  radial-gradient(ellipse at 48% 78%,rgba(43,83,125,.09),transparent 40%),
+  linear-gradient(180deg,#080d16 0%,#090c14 50%,#080b12 100%)!important;
+}
+header{
+ background:rgba(8,12,20,.82)!important;border-bottom-color:#b9d8f01c!important;
+ box-shadow:0 10px 35px #0003
+}
+.nav{min-height:70px}
+.brand{display:inline-flex;align-items:center;gap:10px;letter-spacing:1.6px}
+.brand-mark{border:1px solid #ffffff3b;box-shadow:0 8px 25px #e8335040,inset 0 1px #fff5}
+.nav nav a{position:relative;text-decoration:none;transition:color .2s ease}
+.nav nav a:after{
+ content:'';position:absolute;left:0;right:100%;bottom:-9px;height:2px;
+ border-radius:3px;background:linear-gradient(90deg,#f05b70,#b7eaff);
+ transition:right .22s ease
+}
+.nav nav a:hover:after,.nav nav a[aria-current="location"]:after{right:0}
+.balance,.auth-open,.admin,.profile,.presentation-toggle{
+ border-color:#c3d9f021!important;border-radius:12px!important;
+ box-shadow:inset 0 1px #ffffff09,0 5px 16px #0002;
+ transition:transform .18s ease,border-color .18s ease,background .18s ease
+}
+.balance{background:linear-gradient(145deg,#172333,#101925)!important}
+.balance b{color:#ffe0a2!important}
+.auth-open{background:linear-gradient(120deg,#a52d48,#702039)!important;box-shadow:0 7px 22px #b72d4b35}
+.hero{position:relative}
+.hero:after{
+ content:'';position:absolute;left:0;right:0;bottom:0;height:1px;
+ background:linear-gradient(90deg,transparent,#9bc7e52b,transparent)
+}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;color:#b9eaff!important}
+.eyebrow:before{content:'';width:19px;height:1px;background:currentColor;opacity:.8}
+.hero h1{max-width:760px;text-wrap:balance}
+.hero p{font-size:14px;line-height:1.8;color:#aab8ca}
+.hero-art{isolation:isolate}
+.hero-art:before{background:radial-gradient(circle,#6bbbe72a,transparent 68%)!important;filter:blur(42px)!important}
+.hero-case,.case-emblem{
+ border-color:#c4eaff3a!important;
+ background:linear-gradient(145deg,#293b52,#121e30 55%,#241c2c)!important;
+ box-shadow:0 30px 90px #000a,0 0 60px #7bcfff17,inset 0 1px #fff2!important
+}
+.hero-case{overflow:hidden}
+.hero-case:after{
+ content:'✦  ✧  ❄  ✧  ✦';position:absolute;left:0;right:0;bottom:17px;
+ text-align:center;color:#d9f6ff8c;font-size:10px;letter-spacing:8px;pointer-events:none
+}
+section{scroll-margin-top:90px}
+.section-head h2{letter-spacing:-.7px}
+.section-head p{line-height:1.6}
+.cases{align-items:stretch}
+.case-card{
+ border-color:var(--ns-stroke)!important;
+ background:linear-gradient(150deg,rgba(27,39,57,.94),rgba(12,19,30,.97) 72%,rgba(19,22,34,.97))!important;
+ box-shadow:0 16px 42px #0005,inset 0 1px #ffffff0b!important;
+ transition:transform .24s cubic-bezier(.2,.8,.2,1),border-color .24s ease,box-shadow .24s ease!important
+}
+.case-card:before{
+ content:'';position:absolute;inset:0;pointer-events:none;opacity:0;
+ background:linear-gradient(118deg,transparent 18%,#ffffff0b 42%,transparent 65%);
+ transform:translateX(-65%);transition:opacity .2s ease
+}
+.case-card:hover:before{opacity:1;animation:nsCardSheen .8s ease both}
+@keyframes nsCardSheen{to{transform:translateX(65%)}}
+.case-card:hover{border-color:#b5d8f04d!important;box-shadow:0 24px 58px #0008,0 0 25px #75bce812!important}
+.case-card .case-card-head{position:relative;z-index:1}
+.case-card .case-info{position:relative;z-index:1}
+.case-card h3{line-height:1.35;letter-spacing:-.2px}
+.case-card p{color:#9eacc0!important}
+.case-rarity-chip{border-radius:999px!important;letter-spacing:.5px}
+.case-bottom{gap:10px}
+.price{letter-spacing:.3px}
+.open-btn,.primary,.secondary,.tab,.case-fav,.prize-preview-btn{
+ transition:transform .16s ease,box-shadow .2s ease,border-color .2s ease,background .2s ease!important
+}
+.open-btn,.primary{
+ border-radius:11px!important;letter-spacing:.35px;
+ box-shadow:0 7px 18px #0003,inset 0 1px #ffffff20
+}
+.open-btn:active,.primary:active,.secondary:active,.tab:active{transform:scale(.97)}
+.open-btn:focus-visible,.primary:focus-visible,.secondary:focus-visible,
+.tab:focus-visible,.case-fav:focus-visible,input:focus-visible,select:focus-visible{
+ outline:2px solid #9de7ff!important;outline-offset:3px
+}
+.tabs{gap:9px}
+.tab{border-radius:999px!important;padding:10px 15px!important;background:#111b29!important}
+.tab.active{background:linear-gradient(120deg,#713047,#293c55)!important;border-color:#a9cce855!important;box-shadow:0 5px 18px #0003}
+.journal,.drop-journal,.progression-panel{
+ border-color:var(--ns-stroke)!important;
+ background:linear-gradient(145deg,rgba(22,31,46,.92),rgba(11,17,27,.96))!important;
+ box-shadow:0 18px 48px #0004,inset 0 1px #ffffff09!important
+}
+.journal-entry{transition:background .18s ease,padding .18s ease;border-radius:9px}
+.journal-entry:hover{background:#ffffff07;padding-left:9px;padding-right:9px}
+.modal{background:rgba(2,5,11,.82)!important;backdrop-filter:blur(16px) saturate(125%)!important}
+.modal .box{
+ border-color:#b7d9f02c!important;border-radius:20px!important;
+ box-shadow:0 35px 100px #000c,0 0 45px #75bce80b!important
+}
+.field{
+ border-color:#8ba8c52b!important;border-radius:11px!important;
+ background:linear-gradient(145deg,#0b1420,#0a1019)!important;
+ transition:border-color .2s ease,box-shadow .2s ease
+}
+.field:focus{border-color:#8bdcff9c!important;box-shadow:0 0 0 3px #79cfff16!important;outline:0}
+.reel{border-color:#a9c9e72b!important;border-radius:16px!important;background:radial-gradient(ellipse at 50% 50%,#27354a,#0d1420 72%)}
+.result{letter-spacing:.2px;text-wrap:balance}
+.badge,.level-pill{backdrop-filter:blur(8px)}
+.live-prize-card{border-color:#b9d5ee24!important;background:linear-gradient(145deg,#1b2839,#101a29)!important}
+footer{border-color:#ffffff16!important}
+.ns-ripple{pointer-events:none}
+@media(hover:hover) and (pointer:fine){
+ .balance:hover,.auth-open:hover,.admin:hover,.profile:hover,.presentation-toggle:hover{transform:translateY(-1px);border-color:#a8d7f04d!important}
+}
+@media(max-width:720px){
+ html{scroll-padding-top:120px}
+ .hero{padding-top:46px}
+ .hero h1{letter-spacing:-1.8px}
+ .hero p{font-size:13px}
+ .case-card{box-shadow:0 10px 26px #0005,inset 0 1px #ffffff09!important}
+ .case-card:hover{transform:none!important}
+ .section-head h2{font-size:25px}
+ .tabs{flex-wrap:nowrap;overflow-x:auto;padding:2px 1px 8px;scrollbar-width:none}
+ .tabs::-webkit-scrollbar{display:none}
+ .tab{white-space:nowrap;flex:0 0 auto}
+}
+@media(prefers-reduced-motion:reduce){
+ html{scroll-behavior:auto}
+ *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
+</style>
+
 </head>
 <body>
 <header><div class="wrap nav"><a class="brand" href="#"><span class="brand-mark">B</span><span>ADMINS <span style="color:#f04a5e">CASE TULA</span></span></a><nav aria-label="Основная навигация"><a href="#cases">Кейсы</a><a href="#progression">Прогресс</a><a href="#dailyMissions">Миссии</a><a href="#inventory">Инвентарь</a><a href="#history">История</a><a href="#how">Как это работает</a></nav><div class="right"><button id="installApp" type="button" aria-label="Установить приложение">＋ УСТАНОВИТЬ</button><button class="sound-toggle" id="soundToggle" type="button" aria-pressed="true">◖)) ЗВУК</button><label class="sound-level" for="soundVolume" title="Громкость звуковых эффектов"><span>VOL</span><input id="soundVolume" type="range" min="0" max="100" step="1" value="72" aria-label="Громкость звуковых эффектов"></label><button class="presentation-toggle" id="presentationToggle" type="button">⛶ <span>Презентация</span></button><a class="admin hidden" id="adminLink" href="#">⚙ Управление</a><div class="balance">Баллы <b id="balance">Войдите</b></div><button class="auth-open" id="authOpen">Войти</button></div></div></header>
