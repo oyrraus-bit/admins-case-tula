@@ -195,6 +195,16 @@ main,.wrap,.container,.page,.content,.panel,.section,.card,.modal,.modal .box{mi
 @media(max-width:720px){.mission-section{padding:14px;margin:12px 0 24px}.mission-grid{grid-template-columns:minmax(0,1fr);gap:8px}.mission-card{grid-template-columns:38px minmax(0,1fr) auto;padding:10px}.mission-claim{grid-column:3;grid-row:1;width:auto;min-width:92px;padding:0 8px}.mission-copy small{font-size:8px}.balance{font-size:10px;padding:8px}.balance b{font-size:12px}}
 @media(prefers-reduced-motion:reduce){.mission-card,.mission-track i{transition:none!important}}
 </style>
+
+<style id="daily-drop-mobile-fit-v1">
+/* Keep the daily DROP copy inside narrow case cards. */
+.daily-case-card .price{display:block;max-width:100%;font-size:clamp(7px,2.1vw,9px);line-height:1.3;letter-spacing:.1px;white-space:normal;overflow-wrap:anywhere}
+.daily-case-card .daily-countdown{width:100%;max-width:100%;gap:6px;padding:7px;}
+.daily-case-card .daily-countdown-copy{flex:1;min-width:0;max-width:100%;}
+.daily-case-card .daily-countdown-copy small{font-size:clamp(5px,1.55vw,6px);letter-spacing:.35px;line-height:1.25;white-space:normal;overflow-wrap:anywhere}
+.daily-case-card .daily-countdown-copy b{font-size:clamp(9px,2.7vw,11px);letter-spacing:.35px;line-height:1.2;white-space:nowrap}
+@media(max-width:520px){.daily-case-card .price{font-size:7px}.daily-case-card .daily-countdown{gap:5px;padding:6px}.daily-case-card .daily-countdown-copy small{font-size:5px;letter-spacing:.2px}.daily-case-card .daily-countdown-copy b{font-size:9px;letter-spacing:0}}
+</style>
 </head>
 <body>
 <header><div class="wrap nav"><a class="brand" href="#"><span class="brand-mark">B</span><span>ADMINS <span style="color:#f04a5e">CASE TULA</span></span></a><nav><a href="#cases">Кейсы</a><a href="#how">Как это работает</a><a href="#journalTitle">История</a></nav><div class="right"><button id="installApp" type="button" aria-label="Установить приложение">＋ УСТАНОВИТЬ</button><button class="sound-toggle" id="soundToggle" type="button" aria-pressed="true">🔊 ЗВУК ВКЛ</button><button class="presentation-toggle" id="presentationToggle" type="button">⛶ <span>Презентация</span></button><a class="admin hidden" id="adminLink" href="#">⚙ Управление</a><div class="balance">Баллы <b id="balance">Войдите</b></div><button class="auth-open" id="authOpen">Войти</button></div></div></header>
