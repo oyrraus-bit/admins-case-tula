@@ -91,8 +91,30 @@ const SECRET_CASE_REWARDS=[
 const SECRET_CASE=await prisma.case.upsert({
  where:{slug:'secret-case'},
  create:{slug:'secret-case',name:'SECRET CASE',description:'Секретный дроп для тех, кто доказал своё мастерство. Открой 10 кейсов, чтобы получить доступ.',category:'secret',icon:'🗝️',price:20,active:true,rewards:{create:SECRET_CASE_REWARDS}},
- update:{name:'SECRET CASE',description:'Секретный дроп для тех, кто доказал своё мастерство. Открой 10 кейсов, чтобы получить доступ.',category:'secret',icon:'🗝️',price:15,active:true}
+ update:{name:'SECRET CASE',description:'Секретный дроп для тех, кто доказал своё мастерство. Открой 10 кейсов, чтобы получить доступ.',category:'secret',icon:'🗝️',price:20,active:true}
 });
+// BLACK RUSSIA administration case: manual fulfillment only; never credit game currency automatically.
+const BLACK_RUSSIA_ADMIN_REWARDS=[
+ {name:'100 000 игровой валюты — ручная выдача',icon:'💵',weight:2500,isLoss:false},
+ {name:'500 000 игровой валюты — ручная выдача',icon:'💵',weight:2000,isLoss:false},
+ {name:'1 000 000 игровой валюты — ручная выдача',icon:'💰',weight:1500,isLoss:false},
+ {name:'3 000 000 игровой валюты — ручная выдача',icon:'💰',weight:1000,isLoss:false},
+ {name:'5 000 000 игровой валюты — ручная выдача',icon:'💎',weight:600,isLoss:false},
+ {name:'10 000 000 игровой валюты — ДЕНЕЖНЫЙ ДЖЕКПОТ, ручная выдача',icon:'🏆',weight:100,isLoss:false},
+ {name:'Секретный конверт — случайная сумма 100 000–1 000 000, ручная выдача',icon:'✉️',weight:700,isLoss:false},
+ {name:'Автомобиль из утверждённого списка — ручная выдача',icon:'🚘',weight:300,isLoss:false},
+ {name:'Выбор одного из трёх призов — согласовать с администрацией',icon:'🎯',weight:1000,isLoss:false},
+ {name:'Отметка «Администратор удачи» на сайте',icon:'⭐',weight:200,isLoss:false},
+ {name:'Особая награда от руководства — по согласованию',icon:'👑',weight:100,isLoss:false}
+];
+const BLACK_RUSSIA_CASE=await prisma.case.findUnique({where:{slug:'bomb99'},select:{id:true}});
+if(BLACK_RUSSIA_CASE){
+ await prisma.$transaction(async tx=>{
+  await tx.reward.deleteMany({where:{caseId:BLACK_RUSSIA_CASE.id}});
+  await tx.reward.createMany({data:BLACK_RUSSIA_ADMIN_REWARDS.map(reward=>({...reward,caseId:BLACK_RUSSIA_CASE.id,active:true}))});
+ });
+}
+
 // Keep the database pool exactly aligned with the canonical SECRET CASE list.
 // Existing opening and inventory records retain their immutable reward snapshots.
 await prisma.$transaction(async tx=>{
