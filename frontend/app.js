@@ -85,10 +85,21 @@
   function logoutLocal(){saveTokens({});s.user=null;s.dailyCaseNextAt=null;s.dailyCaseAvailable=false;updateUser();updateDailyCaseCard();history();}
   function mode(m){s.mode=m;document.querySelectorAll('[data-mode]').forEach(b=>b.classList.toggle('active',b.dataset.mode===m));$('position').classList.toggle('hidden',m!=='register');$('email').placeholder='Nick_Name';$('email').type='text';$('email').required=true;$('authTitle').textContent=m==='register'?'Регистрация':'Вход в аккаунт';$('authSubmit').textContent=m==='register'?'СОЗДАТЬ АККАУНТ':'ВОЙТИ';say('authMessage','');}
   let modalReturnFocus=null;
+  let modalScrollY=0;
+  let modalBodyStyle=null;
   function syncModalScroll(){
     const opened=!!document.querySelector('.modal.show');
+    const body=document.body;
     document.documentElement.classList.toggle('modal-open',opened);
-    document.body.classList.toggle('modal-open',opened);
+    body.classList.toggle('modal-open',opened);
+    if(opened&&!modalBodyStyle){
+      modalScrollY=window.scrollY||window.pageYOffset||0;
+      modalBodyStyle={position:body.style.position,top:body.style.top,left:body.style.left,right:body.style.right,width:body.style.width};
+      body.style.position='fixed';body.style.top=(-modalScrollY)+'px';body.style.left='0';body.style.right='0';body.style.width='100%';
+    }else if(!opened&&modalBodyStyle){
+      body.style.position=modalBodyStyle.position;body.style.top=modalBodyStyle.top;body.style.left=modalBodyStyle.left;body.style.right=modalBodyStyle.right;body.style.width=modalBodyStyle.width;
+      modalBodyStyle=null;window.scrollTo(0,modalScrollY);
+    }
   }
   function show(id){
     const modal=$(id);if(!modal)return;
