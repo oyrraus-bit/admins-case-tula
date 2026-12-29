@@ -31,6 +31,45 @@ header{position:sticky;top:0;z-index:5;border-bottom:1px solid var(--line);backg
 @media(max-width:800px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:540px){.wrap{width:calc(100% - 22px)}.nav{min-height:60px}.brand{font-size:11px}.pill,.back{padding:8px 9px;font-size:9px}.hero{padding:28px 0 14px}.grid{grid-template-columns:1fr;gap:10px}.product{padding:15px}.product p{min-height:0}.outcomes{grid-template-columns:1fr 1fr}.outcome{font-size:9px}.section-head{align-items:flex-start;flex-direction:column}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+
+/* CURATOR STORE — cinematic interaction layer */
+.product{opacity:0;transform:translateY(22px) scale(.985);animation:kfCardEnter .65s cubic-bezier(.2,.8,.2,1) forwards;animation-delay:calc(var(--card-index,0)*75ms);transition:transform .28s,border-color .28s,box-shadow .28s}
+.product:hover{transform:translateY(-7px) scale(1.012);border-color:#d8bd8a66;box-shadow:0 24px 55px #0009,0 0 30px #d8bd8a16}
+.product:after{content:"";position:absolute;inset:-70% -40%;pointer-events:none;background:linear-gradient(110deg,transparent 42%,#ffffff0d 50%,transparent 58%);transform:translateX(-65%) rotate(12deg);transition:transform .8s}
+.product:hover:after{transform:translateX(65%) rotate(12deg)}
+.icon{transition:transform .35s cubic-bezier(.2,.8,.2,1),filter .35s}
+.product:hover .icon{transform:translateY(-3px) rotate(-7deg) scale(1.08);filter:drop-shadow(0 8px 14px #f2d39a35)}
+.outcome{padding:5px 7px;border-radius:7px;transition:background .2s,transform .2s}
+.product:hover .outcome{background:#ffffff08}
+.outcome:nth-child(odd){animation:kfRewardIn .5s both;animation-delay:calc(var(--card-index,0)*55ms + 180ms)}
+.buy{position:relative;overflow:hidden;transition:transform .2s,filter .2s,box-shadow .2s}
+.buy:hover{transform:translateY(-2px);filter:brightness(1.12);box-shadow:0 8px 22px #d8bd8a25}
+.buy:active{transform:scale(.985)}
+.overlay{opacity:0;transition:opacity .28s ease}
+.overlay.show{opacity:1}
+.modal{transform:translateY(18px) scale(.96);opacity:0;transition:transform .35s cubic-bezier(.2,.8,.2,1),opacity .3s}
+.overlay.show .modal{transform:translateY(0) scale(1);opacity:1}
+.modal-icon{display:inline-grid;place-items:center;min-width:66px;min-height:66px;border-radius:22px;background:#d8bd8a10;border:1px solid #d8bd8a2c;animation:kfIconFloat 2.8s ease-in-out infinite}
+.spin{position:relative}
+.spin i{animation:spin .72s ease-in-out infinite alternate}
+.roulette-stage{height:118px;position:relative;overflow:hidden;margin:17px 0;border:1px solid #d8bd8a44;border-radius:14px;background:linear-gradient(90deg,#0b111a,#202b3b,#0b111a);box-shadow:inset 0 0 30px #0008}
+.roulette-stage:before,.roulette-stage:after{content:"";position:absolute;z-index:2;top:0;bottom:0;width:25%;pointer-events:none}
+.roulette-stage:before{left:0;background:linear-gradient(90deg,#0b111a,transparent)}
+.roulette-stage:after{right:0;background:linear-gradient(270deg,#0b111a,transparent)}
+.roulette-track{position:absolute;left:0;top:0;height:100%;display:flex;align-items:center;gap:9px;padding:9px;will-change:transform}
+.roulette-tile{width:102px;height:94px;flex:0 0 102px;display:grid;place-items:center;align-content:center;gap:5px;border:1px solid #ffffff20;border-radius:11px;background:linear-gradient(145deg,#293548,#111a27);font-size:27px}
+.roulette-tile b{font-size:9px;color:#e8d8b8;text-align:center;line-height:1.3}
+.roulette-stage.running .roulette-track{animation:kfRouletteRun 1.15s cubic-bezier(.12,.72,.12,1) forwards}
+.roulette-stage.winner{border-color:#f2d39a;box-shadow:0 0 32px #f2d39a30,inset 0 0 28px #f2d39a12;animation:kfWinner .8s ease 2}
+.roulette-stage.winner .roulette-tile{border-color:#f2d39a;background:linear-gradient(145deg,#604c2e,#1b2636)}
+@keyframes kfCardEnter{to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes kfRewardIn{from{opacity:0;transform:translateX(-7px)}to{opacity:1;transform:translateX(0)}}
+@keyframes kfIconFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+@keyframes kfRouletteRun{0%{transform:translateX(0)}100%{transform:translateX(-72%)}}
+@keyframes kfWinner{50%{filter:brightness(1.45);transform:scale(1.015)}}
+@media(hover:none){.product:hover{transform:none}.product:hover .icon{transform:none}}
+@media(prefers-reduced-motion:reduce){.product,.product:after,.icon,.outcome,.buy,.overlay,.modal,.modal-icon,.spin i,.roulette-stage,.roulette-track{animation:none!important;transition:none!important;opacity:1;transform:none}}
+
 </style>
 </head>
 <body>
@@ -42,7 +81,7 @@ header{position:sticky;top:0;z-index:5;border-bottom:1px solid var(--line);backg
 <div class="section-head"><div><h2>Мои покупки</h2><small>История заказов и результаты рулеток</small></div></div>
 <div class="history" id="history"><div class="empty">Загружаем историю…</div></div>
 </main>
-<div class="overlay" id="resultModal" role="dialog" aria-modal="true" aria-labelledby="resultTitle"><div class="modal"><div class="eyebrow">NIGHTSHIFT / DROP RESULT</div><div class="modal-icon" id="resultIcon">🎁</div><h2 id="resultTitle">Покупка</h2><p id="resultText">Подготовка результата…</p><div class="spin" id="spin"><i></i></div><button class="close" id="closeResult" type="button">ЗАКРЫТЬ</button></div></div>
+<div class="overlay" id="resultModal" role="dialog" aria-modal="true" aria-labelledby="resultTitle"><div class="modal"><div class="eyebrow">NIGHTSHIFT / DROP RESULT</div><div class="modal-icon" id="resultIcon">🎁</div><h2 id="resultTitle">Покупка</h2><p id="resultText">Подготовка результата…</p><div class="spin" id="spin"><i></i></div><div class="roulette-stage hidden" id="rouletteStage" aria-label="Анимация прокрутки приза"><div class="roulette-track" id="rouletteTrack"></div></div><button class="close" id="closeResult" type="button">ЗАКРЫТЬ</button></div></div>
 <script>
 (()=>{
  const API=(document.querySelector('meta[name="api-base"]')?.content||location.origin).replace(/\/$/,'');
@@ -56,13 +95,13 @@ header{position:sticky;top:0;z-index:5;border-bottom:1px solid var(--line);backg
   if(res.status===401&&auth&&refresh){const rr=await fetch(API+'/api/auth/refresh',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({refreshToken:refresh})});const rd=await rr.json().catch(()=>({}));if(rr.ok){access=rd.accessToken;refresh=rd.refreshToken;try{localStorage.setItem('act_access',access);localStorage.setItem('act_refresh',refresh)}catch(_){}return request(path,opts,auth)}}
   if(!res.ok)throw new Error(data.error||'Ошибка запроса');return data
  }
- function showResult(icon,title,copy,loading=false){$('resultIcon').textContent=icon;$('resultTitle').textContent=title;$('resultText').textContent=copy;$('spin').style.display=loading?'block':'none';$('resultModal').classList.add('show')}
+ function showResult(icon,title,copy,loading=false){$('rouletteStage')?.classList.add('hidden');$('rouletteStage')?.classList.remove('running','winner');$('rouletteTrack')?.replaceChildren();$('resultIcon').textContent=icon;$('resultTitle').textContent=title;$('resultText').textContent=copy;$('spin').style.display=loading?'block':'none';$('resultModal').classList.add('show')}
  function hideResult(){$('resultModal').classList.remove('show')}
  $('closeResult').onclick=hideResult;$('resultModal').onclick=e=>{if(e.target===$('resultModal'))hideResult()};
  function renderProducts(){
   const host=$('products');host.replaceChildren();
-  products.forEach(p=>{
-   const card=document.createElement('article');card.className='product';
+  products.forEach((p,index)=>{
+   const card=document.createElement('article');card.className='product';card.style.setProperty('--card-index',index);
    const top=document.createElement('div');top.className='product-top';
    const icon=document.createElement('div');icon.className='icon';icon.textContent=p.icon||'🎁';
    const price=document.createElement('span');price.className='price';price.textContent=p.cost+' БАЛЛОВ';top.append(icon,price);
@@ -79,13 +118,27 @@ header{position:sticky;top:0;z-index:5;border-bottom:1px solid var(--line);backg
    card.append(top,title,desc,outcomes,buy);host.append(card)
   });
  }
+ async function animateRoulette(product,reward){
+  $('spin').style.display='none';$('rouletteStage').classList.remove('hidden','winner');$('rouletteStage').classList.add('running');
+  const track=$('rouletteTrack');track.replaceChildren();
+  const pool=product.outcomes||[];
+  const sequence=Array.from({length:18},(_,i)=>pool[i%Math.max(1,pool.length)]||{icon:'✦',name:'Приз'});
+  sequence.push(reward||{icon:product.icon||'🎁',name:'Ваш приз'});
+  sequence.forEach(item=>{const tile=document.createElement('div');tile.className='roulette-tile';const icon=document.createElement('span');icon.textContent=item.icon||'✦';const name=document.createElement('b');name.textContent=item.name||'Награда';tile.append(icon,name);track.append(tile)});
+  $('resultText').textContent='Прокрутка запущена… сервер уже определил результат.';
+  await wait(1450);
+  $('rouletteStage').classList.remove('running');$('rouletteStage').classList.add('winner');
+  track.style.transform='translateX(-'+Math.max(0,track.scrollWidth-track.parentElement.clientWidth)+'px)';
+  $('resultText').textContent='Есть результат! Награда зафиксирована сервером.';
+  await wait(650);
+ }
  async function purchase(p,button){
   if(!confirm('Купить «'+p.name+'» за '+p.cost+' баллов?'))return;
   button.disabled=true;button.textContent='ОФОРМЛЯЕМ…';
   showResult(p.icon,'Запускаем…','Сервер проверяет баланс и доступность покупки.',true);
   try{
    const result=await request('/api/kf-shop/purchase',{method:'POST',body:JSON.stringify({productKey:p.key})});
-   if(p.kind==='roulette'){ $('resultText').textContent='Рулетка вращается…';await wait(1900)}
+   if(p.kind==='roulette'){await animateRoulette(p,result.reward)}
    $('spin').style.display='none';$('resultIcon').textContent=result.reward?.icon||p.icon;
    $('resultTitle').textContent=result.reward?.name||'Покупка оформлена';
    $('resultText').textContent=result.status==='pending'?'Заявка отправлена администрации. Выдача будет выполнена вручную.':result.credited>0?'Начислено '+Number(result.credited).toLocaleString('ru-RU')+' баллов. Новый баланс: '+Number(result.balance).toLocaleString('ru-RU')+'.':'Результат сохранён. Новый баланс: '+Number(result.balance).toLocaleString('ru-RU')+' баллов.';
