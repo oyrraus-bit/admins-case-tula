@@ -198,7 +198,7 @@ html{scroll-behavior:smooth;scroll-padding-top:82px}
    if(p.kind==='roulette'){await animateRoulette(p,result.reward)}
    $('spin').style.display='none';$('resultIcon').textContent=result.reward?.icon||p.icon;
    $('resultTitle').textContent=result.reward?.name||'Покупка оформлена';
-   $('resultText').textContent=result.status==='pending'?'Заявка отправлена администрации. Выдача будет выполнена вручную.':result.credited>0?'Начислено '+Number(result.credited).toLocaleString('ru-RU')+' баллов КФ. Новый баланс КФ: '+Number(result.balance).toLocaleString('ru-RU')+'.':'Результат сохранён. Новый баланс: '+Number(result.balance).toLocaleString('ru-RU')+' баллов.';
+   $('resultText').textContent=result.status==='pending'?'Заявка отправлена администрации. Выдача будет выполнена вручную.':result.credited>0?'Начислено '+Number(result.credited).toLocaleString('ru-RU')+' баллов КФ. Новый баланс КФ: '+Number(result.balance).toLocaleString('ru-RU')+'.':'Результат сохранён. Новый баланс КФ: '+Number(result.balance).toLocaleString('ru-RU')+' баллов КФ.';
    const rewardName=String(result.reward?.name||'').toLocaleLowerCase('ru-RU');const lost=result.status!=='pending'&&/(проигрыш|ничего не выпало|пусто|не повезло|0 баллов)/i.test(rewardName);
    const resultModal=$('resultModal').querySelector('.modal');resultModal.classList.remove('result-error','result-lose','result-win');resultModal.classList.add(lost?'result-lose':'result-win');
    if(lost){$('resultTitle').textContent='В этот раз без приза';$('resultText').textContent='Попробуй ещё раз — удача может улыбнуться в следующий раз.'}
