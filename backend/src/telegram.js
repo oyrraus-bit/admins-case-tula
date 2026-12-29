@@ -190,8 +190,51 @@ export function startTelegramBot() {
     }
     if (cmd === '/help') {
       return send(chatId, isAdmin(telegramId)
-        ? '⚙️ <b>Панель администратора</b>\nКоманды: /status, /stats, /users, /recent, /top, /welcome, /givecase.'
+        ? '⚙️ <b>Панель администратора</b>\nКоманды: /status, /stats, /users, /recent, /top, /botstats, /botusers, /botrecent, /welcome, /givecase.'
         : '🌙 <b>NIGHTSHIFT CASE ARENA</b>\nДобро пожаловать! Используйте кнопку ниже, чтобы открыть арену.');
+    }
+    if (cmd === '/botstats') {
+      if (!await adminOnly(chatId, telegramId)) return;
+      const since = new Date(Date.now() - 24 * 60 * 60 * 1000);
+      const [total, day, named, latest] = await Promise.all([
+        prisma.$queryRaw`SELECT COUNT(*)::int AS count FROM bot_visitors`,
+        prisma.$queryRaw`SELECT COUNT(*)::int AS count FROM bot_visitors WHERE first_seen_at >= ${since}`,
+        prisma.$queryRaw`SELECT COUNT(*)::int AS count FROM bot_visitors WHERE username IS NOT NULL AND username <> ''`,
+        prisma.$queryRaw`SELECT first_name, last_name, username, first_seen_at FROM bot_visitors ORDER BY first_seen_at DESC LIMIT 1`
+      ]);
+      const last = latest[0];
+      const lastName = last ? [last.first_name, last.last_name].filter(Boolean).join(' ') : '—';
+      const lastAt = last ? new Date(last.first_seen_at).toLocaleString('ru-RU', { timeZone: 'Europe/Warsaw' }) : '—';
+      return send(chatId, '🤖 <b>СТАТИСТИКА TELEGRAM-БОТА</b>\\n\\n' +
+        '👥 Запустили бота: <b>' + Number(total[0]?.count || 0) + '</b>\\n' +
+        '🆕 За последние 24 часа: <b>' + Number(day[0]?.count || 0) + '</b>\\n' +
+        '🔗 С username: <b>' + Number(named[0]?.count || 0) + '</b>\\n' +
+        '🕘 Последний: <b>' + escapeHtml(lastName || 'Без имени') + '</b> ' + (last?.username ? '@' + escapeHtml(last.username) : '') + '\\n' +
+        'Время: <i>' + escapeHtml(lastAt) + '</i>\\n\\nСписок: /botusers');
+    }
+    if (cmd === '/botusers' || cmd === '/botrecent') {
+      if (!await adminOnly(chatId, telegramId)) return;
+      const pageSize = cmd === '/botrecent' ? 10 : 15;
+      const requestedPage = Number.parseInt(parts[1] || '1', 10);
+      const page = Number.isFinite(requestedPage) ? Math.max(1, Math.min(100000, requestedPage)) : 1;
+      const [countRows, rows] = await Promise.all([
+        prisma.$queryRaw`SELECT COUNT(*)::int AS count FROM bot_visitors`,
+        prisma.$queryRaw`SELECT telegram_id, username, first_name, last_name, first_seen_at FROM bot_visitors ORDER BY first_seen_at DESC LIMIT ${pageSize} OFFSET ${(page - 1) * pageSize}`
+      ]);
+      const total = Number(countRows[0]?.count || 0);
+      const pages = Math.max(1, Math.ceil(total / pageSize));
+      if (!total) return send(chatId, '📭 Пока никто не запускал бота через /start.');
+      if (!rows.length) return send(chatId, 'Такой страницы нет. Всего страниц: ' + pages + '.');
+      const lines = rows.map((row, i) => {
+        const name = [row.first_name, row.last_name].filter(Boolean).join(' ') || 'Без имени';
+        const username = row.username ? ' · @' + escapeHtml(row.username) : '';
+        const date = new Date(row.first_seen_at).toLocaleString('ru-RU', { timeZone: 'Europe/Warsaw', day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+        const profile = '<a href="tg://user?id=' + encodeURIComponent(row.telegram_id) + '">Профиль</a>';
+        return '<b>' + ((page - 1) * pageSize + i + 1) + '.</b> ' + escapeHtml(name) + username + '\\n   ID: <code>' + escapeHtml(row.telegram_id) + '</code> · ' + profile + '\\n   <i>' + escapeHtml(date) + '</i>';
+      });
+      return send(chatId, '🤖 <b>ПОЛЬЗОВАТЕЛИ TELEGRAM-БОТА</b>\\nВсего: <b>' + total + '</b> · Страница <b>' + page + '/' + pages + '</b>\\n\\n' + lines.join('\\n\\n') +
+        (page < pages ? '\\n\\nСледующая: /botusers ' + (page + 1) : '') +
+        (page > 1 ? '\\nПредыдущая: /botusers ' + (page - 1) : ''));
     }
     if (cmd === '/id') {
       return send(chatId, `Ваш Telegram ID: <code>${escapeHtml(telegramId)}</code>\nДля назначения администратором передайте этот ID владельцу проекта.`);
