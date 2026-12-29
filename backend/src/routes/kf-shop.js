@@ -44,7 +44,7 @@ const serializable = async work => {
   catch(error){if(error?.code!=='P2034'||attempt>=2)throw error;await new Promise(resolve=>setTimeout(resolve,40*(attempt+1)))}
  }
 };
-router.use(auth,(req,res,next)=>req.user.role==='kf'||req.user.role==='admin'?next():res.status(403).json({error:'Магазин доступен только кураторам форума'}));
+router.use(auth);
 router.get('/catalog',asyncRoute(async(req,res)=>{
  const day=MOSCOW_DAY();
  const counts=await prisma.$queryRawUnsafe('SELECT product_key AS key,COUNT(*)::int AS used FROM kf_shop_purchases WHERE user_id=$1 AND day_key=$2 GROUP BY product_key',req.user.id,day);
@@ -56,6 +56,7 @@ router.get('/purchases',asyncRoute(async(req,res)=>{
  res.json({purchases:rows});
 }));
 router.post('/purchase',asyncRoute(async(req,res)=>{
+ if(req.user.role!=='kf'&&req.user.role!=='admin')return res.status(403).json({error:'Покупать в магазине могут только кураторы форума'});
  const key=String(req.body?.productKey||'');
  const product=PRODUCTS[key];
  if(!product)return res.status(400).json({error:'Такого товара нет в магазине'});
