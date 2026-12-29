@@ -202,7 +202,9 @@ html{scroll-behavior:smooth;scroll-padding-top:82px}
  }
  async function loadData(){
   const [catalog,history]=await Promise.all([request('/api/kf-shop/catalog'),request('/api/kf-shop/purchases')]);
-  products=catalog.products||[];\n  const limitRule=$('limitRule');if(limitRule)limitRule.textContent=products.some(p=>p.unlimited)?'Для этого аккаунта дневного лимита рулеток нет':'До 3 рулеток каждого вида за день';\n  renderProducts();
+  products=catalog.products||[];
+  const limitRule=$('limitRule');if(limitRule)limitRule.textContent=products.some(p=>p.unlimited)?'Для этого аккаунта дневного лимита рулеток нет':'До 3 рулеток каждого вида за день';
+  renderProducts();
   const host=$('history');host.replaceChildren();
   if(!history.purchases?.length){host.append(Object.assign(document.createElement('div'),{className:'empty',textContent:'Покупок пока нет.'}));return}
   history.purchases.forEach(p=>{
