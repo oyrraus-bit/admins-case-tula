@@ -108,7 +108,7 @@ html{scroll-behavior:smooth;scroll-padding-top:82px}
 <body>
 <header><div class="wrap nav"><a class="brand" href="/">NIGHTSHIFT <span>· МАГАЗИН КФ</span></a><div class="nav-right"><div class="pill">БАЛАНС: <b id="balance">—</b></div><a class="back" href="/">← НА САЙТ</a></div></div></header>
 <main class="wrap">
-<section class="hero"><div class="eyebrow">CURATOR ACCESS / PRIVATE STORE</div><h1>Магазин кураторов форума</h1><p>Покупки оплачиваются обычными баллами аккаунта. Результаты рулеток выбирает сервер. Денежные награды и снятие взысканий оформляются как заявки для ручной выдачи администрацией.</p><div class="rules"><span class="rule">До 3 рулеток каждого вида за день</span><span class="rule">Сброс лимита ежедневно в 00:00 МСК</span><span class="rule">ИВ выдаются вручную</span></div></section>
+<section class="hero"><div class="eyebrow">CURATOR ACCESS / PRIVATE STORE</div><h1>Магазин кураторов форума</h1><p>Покупки оплачиваются обычными баллами аккаунта. Результаты рулеток выбирает сервер. Денежные награды и снятие взысканий оформляются как заявки для ручной выдачи администрацией.</p><div class="rules"><span class="rule" id="limitRule">До 3 рулеток каждого вида за день</span><span class="rule">Сброс лимита ежедневно в 00:00 МСК</span><span class="rule">ИВ выдаются вручную</span></div></section>
 <div class="section-head"><div><h2>Каталог</h2><small>Выбери товар или испытай удачу</small></div><button class="back" id="refresh">↻ ОБНОВИТЬ</button></div>
 <div class="grid" id="products"><div class="empty">Загружаем магазин…</div></div>
 <div class="section-head"><div><h2>Мои покупки</h2><small>История заказов и результаты рулеток</small></div></div>
@@ -202,7 +202,7 @@ html{scroll-behavior:smooth;scroll-padding-top:82px}
  }
  async function loadData(){
   const [catalog,history]=await Promise.all([request('/api/kf-shop/catalog'),request('/api/kf-shop/purchases')]);
-  products=catalog.products||[];renderProducts();
+  products=catalog.products||[];\n  const limitRule=$('limitRule');if(limitRule)limitRule.textContent=products.some(p=>p.unlimited)?'Для этого аккаунта дневного лимита рулеток нет':'До 3 рулеток каждого вида за день';\n  renderProducts();
   const host=$('history');host.replaceChildren();
   if(!history.purchases?.length){host.append(Object.assign(document.createElement('div'),{className:'empty',textContent:'Покупок пока нет.'}));return}
   history.purchases.forEach(p=>{
