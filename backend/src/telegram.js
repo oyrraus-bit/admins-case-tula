@@ -348,7 +348,7 @@ export async function notifyAdminKfShopPurchase({ player, purchase }) {
   const token = process.env.TELEGRAM_BOT_TOKEN;
   const admins = [...new Set((process.env.TELEGRAM_ADMIN_IDS || '').split(',').map(id => id.trim()).filter(Boolean))];
   if (!token || !admins.length) return;
-  const safe = value => String(value ?? '').replace(/[&<>\"]/g, ch => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '\"':'&quot;' }[ch]));
+  const safe = value => String(value ?? '').replace(/[&<>"]/g, ch => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[ch]));
   const reward = purchase.reward || {};
   const lines = [
     '🛍 <b>ПОКУПКА В МАГАЗИНЕ КФ</b>',
