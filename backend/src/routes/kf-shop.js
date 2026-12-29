@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { randomInt } from 'node:crypto';
+import { randomInt, randomUUID } from 'node:crypto';
 import { prisma } from '../db.js';
 import { auth } from '../security.js';
 
