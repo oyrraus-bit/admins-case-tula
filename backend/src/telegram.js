@@ -159,7 +159,7 @@ export function startTelegramBot() {
     const page = Number.isFinite(requestedPage) ? Math.max(1, Math.min(100000, requestedPage)) : 1;
     const [countRows, rows] = await Promise.all([
       prisma.$queryRaw`SELECT COUNT(*)::int AS count FROM kf_shop_purchases`,
-      prisma.$queryRaw`SELECT p.product_name, p.cost, p.reward, p.status, p.created_at, u.game_nick
+      prisma.$queryRaw`SELECT p.product_name, p.cost, p.reward, p.status, p.created_at, u."gameNick" AS game_nick
         FROM kf_shop_purchases p JOIN "User" u ON u.id = p.user_id
         ORDER BY p.created_at DESC LIMIT ${pageSize} OFFSET ${(page - 1) * pageSize}`
     ]);
