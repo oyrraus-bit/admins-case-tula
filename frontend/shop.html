@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#080b12"><meta name="api-base" content="https://admins-case-tula-api.onrender.com">
+<title>NIGHTSHIFT — Магазин КФ</title>
+<style>
+:root{color-scheme:dark;--gold:#f2d39a;--red:#e94b62;--muted:#9ba8ba;--line:#ffffff1a;font-family:Inter,Manrope,Arial,sans-serif}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;color:#f5f2ec;background:radial-gradient(ellipse at 10% 0,#26354b88,transparent 38%),radial-gradient(ellipse at 100% 20%,#641b302c,transparent 35%),#080b12}
+a{color:inherit;text-decoration:none}.wrap{width:min(1120px,calc(100% - 28px));margin:auto}
+header{position:sticky;top:0;z-index:5;border-bottom:1px solid var(--line);background:#090e17eF;backdrop-filter:blur(16px)}
+.nav{min-height:68px;display:flex;align-items:center;justify-content:space-between;gap:12px}.brand{font-weight:1000;letter-spacing:1.5px}.brand span{color:var(--gold)}
+.nav-right{display:flex;align-items:center;gap:9px}.pill,.back{border:1px solid var(--line);border-radius:11px;padding:10px 13px;background:#151e2b;color:#e8e1d3;font-size:11px;font-weight:800}.pill b{color:var(--gold)}
+.hero{padding:42px 0 25px}.eyebrow{font-size:9px;letter-spacing:2.4px;color:var(--gold);font-weight:900}.hero h1{font-size:clamp(30px,5vw,48px);letter-spacing:-1.8px;margin:9px 0}.hero p{color:var(--muted);font-size:12px;line-height:1.65;max-width:720px}
+.rules{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}.rule{padding:9px 12px;border:1px solid #d6b77c33;border-radius:10px;background:#d6b77c0b;color:#ddc99f;font-size:10px}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;padding:12px 0 28px}
+.product{position:relative;overflow:hidden;padding:18px;border:1px solid var(--line);border-radius:17px;background:linear-gradient(150deg,#1b2636,#0d1420 75%);box-shadow:0 18px 40px #0005}
+.product:before{content:"";position:absolute;inset:0 0 auto;height:2px;background:linear-gradient(90deg,transparent,#d8bd8a,transparent);opacity:.7}
+.product-top{display:flex;align-items:center;justify-content:space-between;gap:8px}.icon{width:46px;height:46px;display:grid;place-items:center;border:1px solid #d8bd8a33;border-radius:14px;background:#d8bd8a0d;font-size:25px}
+.price{color:var(--gold);font-size:13px;font-weight:1000;white-space:nowrap}.product h2{font-size:16px;margin:15px 0 6px}.product p{min-height:36px;color:var(--muted);font-size:10px;line-height:1.5;margin:0}
+.outcomes{display:grid;gap:6px;margin:14px 0;padding-top:12px;border-top:1px solid #ffffff12}.outcome{display:flex;justify-content:space-between;gap:8px;color:#c5cfdd;font-size:10px}.outcome small{color:#8794a7;white-space:nowrap}
+.buy{width:100%;border:0;border-radius:10px;padding:12px;background:linear-gradient(110deg,#f0d7a8,#bd8955 58%,#a63a51);color:#17131a;font-size:10px;font-weight:1000;letter-spacing:.7px;cursor:pointer}.buy:disabled{opacity:.42;cursor:not-allowed}
+.section-head{display:flex;align-items:end;justify-content:space-between;gap:12px;margin:10px 0 14px}.section-head h2{font-size:18px;margin:0}.section-head small{color:var(--muted);font-size:10px}
+.history{display:grid;gap:8px;padding-bottom:50px}.history-item{padding:13px;border:1px solid var(--line);border-radius:12px;background:#111a27}.history-top{display:flex;justify-content:space-between;gap:10px}.history-item b{font-size:11px}.history-item small{display:block;color:var(--muted);font-size:9px;line-height:1.6;margin-top:5px}.status{color:var(--gold);font-size:9px;font-weight:900}
+.empty,.message{padding:16px;border:1px dashed #ffffff22;border-radius:12px;color:var(--muted);font-size:11px;text-align:center}
+.overlay{position:fixed;inset:0;z-index:20;display:none;place-items:center;padding:16px;background:#02050ae8;backdrop-filter:blur(10px)}.overlay.show{display:grid}.modal{width:min(480px,100%);padding:24px;border:1px solid #d8bd8a44;border-radius:18px;background:linear-gradient(145deg,#1b2636,#0b111a);box-shadow:0 30px 90px #000c;text-align:center}
+.modal-icon{font-size:42px;margin:4px}.modal h2{font-size:20px;margin:8px 0}.modal p{color:var(--muted);font-size:11px;line-height:1.6}
+.spin{height:8px;overflow:hidden;border-radius:20px;background:#ffffff13;margin:20px 0}.spin i{display:block;width:35%;height:100%;border-radius:20px;background:linear-gradient(90deg,#e94b62,#f2d39a);animation:spin 1s ease-in-out infinite alternate}
+@keyframes spin{from{transform:translateX(-10%)}to{transform:translateX(205%)}}
+.close{border:1px solid var(--line);border-radius:9px;padding:10px 16px;background:#202b3b;color:white;font-size:10px;font-weight:900;cursor:pointer}
+@media(max-width:800px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:540px){.wrap{width:calc(100% - 22px)}.nav{min-height:60px}.brand{font-size:11px}.pill,.back{padding:8px 9px;font-size:9px}.hero{padding:28px 0 14px}.grid{grid-template-columns:1fr;gap:10px}.product{padding:15px}.product p{min-height:0}.outcomes{grid-template-columns:1fr 1fr}.outcome{font-size:9px}.section-head{align-items:flex-start;flex-direction:column}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header><div class="wrap nav"><a class="brand" href="/">NIGHTSHIFT <span>· МАГАЗИН КФ</span></a><div class="nav-right"><div class="pill">БАЛАНС: <b id="balance">—</b></div><a class="back" href="/">← НА САЙТ</a></div></div></header>
+<main class="wrap">
+<section class="hero"><div class="eyebrow">CURATOR ACCESS / PRIVATE STORE</div><h1>Магазин кураторов форума</h1><p>Покупки оплачиваются обычными баллами аккаунта. Результаты рулеток выбирает сервер. Денежные награды и снятие взысканий оформляются как заявки для ручной выдачи администрацией.</p><div class="rules"><span class="rule">До 3 рулеток каждого вида за день</span><span class="rule">Сброс лимита ежедневно в 00:00 МСК</span><span class="rule">ИВ выдаются вручную</span></div></section>
+<div class="section-head"><div><h2>Каталог</h2><small>Выбери товар или испытай удачу</small></div><button class="back" id="refresh">↻ ОБНОВИТЬ</button></div>
+<div class="grid" id="products"><div class="empty">Загружаем магазин…</div></div>
+<div class="section-head"><div><h2>Мои покупки</h2><small>История заказов и результаты рулеток</small></div></div>
+<div class="history" id="history"><div class="empty">Загружаем историю…</div></div>
+</main>
+<div class="overlay" id="resultModal" role="dialog" aria-modal="true" aria-labelledby="resultTitle"><div class="modal"><div class="eyebrow">NIGHTSHIFT / DROP RESULT</div><div class="modal-icon" id="resultIcon">🎁</div><h2 id="resultTitle">Покупка</h2><p id="resultText">Подготовка результата…</p><div class="spin" id="spin"><i></i></div><button class="close" id="closeResult" type="button">ЗАКРЫТЬ</button></div></div>
+<script>
+(()=>{
+ const API=(document.querySelector('meta[name="api-base"]')?.content||location.origin).replace(/\/$/,'');
+ const $=id=>document.getElementById(id);
+ const token=key=>{try{return localStorage.getItem(key)||sessionStorage.getItem(key)||''}catch(_){return ''}};
+ let access=token('act_access'),refresh=token('act_refresh'),products=[];
+ const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+ async function request(path,opts={},auth=true){
+  const headers={'Content-Type':'application/json',...(opts.headers||{})};if(auth&&access)headers.Authorization='Bearer '+access;
+  let res=await fetch(API+path,{...opts,headers});let data=await res.json().catch(()=>({}));
+  if(res.status===401&&auth&&refresh){const rr=await fetch(API+'/api/auth/refresh',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({refreshToken:refresh})});const rd=await rr.json().catch(()=>({}));if(rr.ok){access=rd.accessToken;refresh=rd.refreshToken;try{localStorage.setItem('act_access',access);localStorage.setItem('act_refresh',refresh)}catch(_){}return request(path,opts,auth)}}
+  if(!res.ok)throw new Error(data.error||'Ошибка запроса');return data
+ }
+ function showResult(icon,title,copy,loading=false){$('resultIcon').textContent=icon;$('resultTitle').textContent=title;$('resultText').textContent=copy;$('spin').style.display=loading?'block':'none';$('resultModal').classList.add('show')}
+ function hideResult(){$('resultModal').classList.remove('show')}
+ $('closeResult').onclick=hideResult;$('resultModal').onclick=e=>{if(e.target===$('resultModal'))hideResult()};
+ function renderProducts(){
+  const host=$('products');host.replaceChildren();
+  products.forEach(p=>{
+   const card=document.createElement('article');card.className='product';
+   const top=document.createElement('div');top.className='product-top';
+   const icon=document.createElement('div');icon.className='icon';icon.textContent=p.icon||'🎁';
+   const price=document.createElement('span');price.className='price';price.textContent=p.cost+' БАЛЛОВ';top.append(icon,price);
+   const title=document.createElement('h2');title.textContent=p.name;
+   const desc=document.createElement('p');
+   desc.textContent=p.key==='conversion_100'?'Обмен 100 баллов на 500 000 игровых валют. Выдача вручную.':p.kind==='roulette'?'Шанс на каждый приз одинаковый. Результат определяется сервером.': 'Оформи заявку на снятие взыскания. Администратор проверит и выполнит её.';
+   const outcomes=document.createElement('div');outcomes.className='outcomes';
+   if(p.outcomes?.length)p.outcomes.forEach(o=>{const row=document.createElement('div');row.className='outcome';const name=document.createElement('span');name.textContent=(o.icon||'✦')+' '+o.name;const chance=document.createElement('small');chance.textContent=(100/p.outcomes.length).toFixed(p.outcomes.length===6?1:0).replace('.',',')+'%';row.append(name,chance);outcomes.append(row)});
+   else{const row=document.createElement('div');row.className='outcome';row.textContent=p.key==='remove_warning'?'Снятие предупреждения по заявке':'Снятие выговора по заявке';outcomes.append(row)}
+   const buy=document.createElement('button');buy.className='buy';buy.type='button';
+   const left=p.limits===null?null:Math.max(0,p.limits-(p.usedToday||0));
+   buy.textContent=left===null?'КУПИТЬ':left>0?'КРУТИТЬ · ОСТАЛОСЬ '+left+'/3':'ЛИМИТ НА СЕГОДНЯ';
+   buy.disabled=left===0;buy.onclick=()=>purchase(p,buy);
+   card.append(top,title,desc,outcomes,buy);host.append(card)
+  });
+ }
+ async function purchase(p,button){
+  if(!confirm('Купить «'+p.name+'» за '+p.cost+' баллов?'))return;
+  button.disabled=true;button.textContent='ОФОРМЛЯЕМ…';
+  showResult(p.icon,'Запускаем…','Сервер проверяет баланс и доступность покупки.',true);
+  try{
+   const result=await request('/api/kf-shop/purchase',{method:'POST',body:JSON.stringify({productKey:p.key})});
+   if(p.kind==='roulette'){ $('resultText').textContent='Рулетка вращается…';await wait(1900)}
+   $('spin').style.display='none';$('resultIcon').textContent=result.reward?.icon||p.icon;
+   $('resultTitle').textContent=result.reward?.name||'Покупка оформлена';
+   $('resultText').textContent=result.status==='pending'?'Заявка отправлена администрации. Выдача будет выполнена вручную.':result.credited>0?'Начислено '+Number(result.credited).toLocaleString('ru-RU')+' баллов. Новый баланс: '+Number(result.balance).toLocaleString('ru-RU')+'.':'Результат сохранён. Новый баланс: '+Number(result.balance).toLocaleString('ru-RU')+' баллов.';
+   $('balance').textContent=Number(result.balance).toLocaleString('ru-RU');
+   await loadData();
+  }catch(e){hideResult();alert(e.message);await loadData()}
+  finally{button.disabled=false}
+ }
+ async function loadData(){
+  const [catalog,history]=await Promise.all([request('/api/kf-shop/catalog'),request('/api/kf-shop/purchases')]);
+  products=catalog.products||[];renderProducts();
+  const host=$('history');host.replaceChildren();
+  if(!history.purchases?.length){host.append(Object.assign(document.createElement('div'),{className:'empty',textContent:'Покупок пока нет.'}));return}
+  history.purchases.forEach(p=>{
+   const item=document.createElement('article');item.className='history-item';const top=document.createElement('div');top.className='history-top';
+   const title=document.createElement('b');title.textContent=p.productName;
+   const status=document.createElement('span');status.className='status';status.textContent=p.status==='pending'?'ОЖИДАЕТ ВЫДАЧИ':p.status==='rejected'?'ОТКЛОНЕНО':'ВЫПОЛНЕНО';
+   top.append(title,status);const reward=document.createElement('small');reward.textContent='Результат: '+(p.reward?.name||'—')+' · '+p.cost+' баллов · '+new Date(p.createdAt).toLocaleString('ru-RU');item.append(top,reward);host.append(item)
+  });
+ }
+ async function init(){
+  if(!access&&!refresh){location.href='/';return}
+  try{
+   const me=await request('/api/auth/me');
+   if(me.user.role!=='kf'&&me.user.role!=='admin'){alert('Магазин доступен только кураторам форума.');location.href='/';return}
+   $('balance').textContent=Number(me.user.balance).toLocaleString('ru-RU');await loadData();
+  }catch(e){alert(e.message);location.href='/'}
+ }
+ $('refresh').onclick=async()=>{try{await loadData()}catch(e){alert(e.message)}};
+ init();
+})();
+</script>
+</body></html>
