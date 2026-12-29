@@ -45,8 +45,11 @@ const serializable = async work => {
  }
 };
 router.use(auth,(req,res,next)=>req.user.role==='kf'||req.user.role==='admin'?next():res.status(403).json({error:'Магазин доступен только кураторам форума'}));
-router.get('/catalog',asyncRoute(async(_req,res)=>{
- res.json({products:Object.entries(PRODUCTS).map(([key,p])=>({key,...p,limits:p.kind==='roulette'?3:null,outcomes:OUTCOMES[key]||[]}))});
+router.get('/catalog',asyncRoute(async(req,res)=>{
+ const day=MOSCOW_DAY();
+ const counts=await prisma.$queryRawUnsafe('SELECT product_key AS key,COUNT(*)::int AS used FROM kf_shop_purchases WHERE user_id=$1 AND day_key=$2 GROUP BY product_key',req.user.id,day);
+ const used=Object.fromEntries(counts.map(row=>[row.key,Number(row.used)]));
+ res.json({day,products:Object.entries(PRODUCTS).map(([key,p])=>({key,...p,limits:p.kind==='roulette'?3:null,usedToday:used[key]||0,outcomes:OUTCOMES[key]||[]}))});
 }));
 router.get('/purchases',asyncRoute(async(req,res)=>{
  const rows=await prisma.$queryRawUnsafe('SELECT id,product_key AS "productKey",product_name AS "productName",cost,reward,status,created_at AS "createdAt" FROM kf_shop_purchases WHERE user_id=$1 ORDER BY created_at DESC LIMIT 100',req.user.id);
