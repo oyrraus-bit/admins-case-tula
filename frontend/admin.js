@@ -57,7 +57,7 @@
    d.purchases.forEach(p=>{
     const item=make('div','history-item');const top=make('div','history-item-top');
     top.append(make('strong','',(p.gameNick||'Без ника')+' · '+p.productName),make('small','',new Date(p.createdAt).toLocaleString('ru-RU')));
-    const reward=make('small','',((p.reward?.name)||'Награда')+' · '+p.cost+' баллов · '+(p.status==='pending'?'ОЖИДАЕТ':'ВЫПОЛНЕНО'));
+    const stateLabel=p.status==='pending'?'ОЖИДАЕТ ВЫДАЧИ':p.status==='rejected'?'ОТКЛОНЕНО':'ВЫПОЛНЕНО';const reward=make('small','',((p.reward?.name)||'Награда')+' · '+p.cost+' баллов · '+stateLabel);
     item.append(top,reward);
     if(p.status==='pending'){
      const actions=make('div','studio-actions');const done=make('button','btn','Отметить выполненной');const reject=make('button','btn secondary','Отклонить');done.type=reject.type='button';
