@@ -185,8 +185,10 @@ html{scroll-behavior:smooth;scroll-padding-top:82px}
    $('spin').style.display='none';$('resultIcon').textContent=result.reward?.icon||p.icon;
    $('resultTitle').textContent=result.reward?.name||'Покупка оформлена';
    $('resultText').textContent=result.status==='pending'?'Заявка отправлена администрации. Выдача будет выполнена вручную.':result.credited>0?'Начислено '+Number(result.credited).toLocaleString('ru-RU')+' баллов. Новый баланс: '+Number(result.balance).toLocaleString('ru-RU')+'.':'Результат сохранён. Новый баланс: '+Number(result.balance).toLocaleString('ru-RU')+' баллов.';
-   $('resultModal').querySelector('.modal').classList.remove('result-error','result-lose');$('resultModal').querySelector('.modal').classList.add('result-win');
-   toast(result.status==='pending'?'Заявка отправлена администрации':'Покупка успешно оформлена','success');
+   const rewardName=String(result.reward?.name||'').toLocaleLowerCase('ru-RU');const lost=result.status!=='pending'&&/(проигрыш|ничего не выпало|пусто|не повезло|0 баллов)/i.test(rewardName);
+   const resultModal=$('resultModal').querySelector('.modal');resultModal.classList.remove('result-error','result-lose','result-win');resultModal.classList.add(lost?'result-lose':'result-win');
+   if(lost){$('resultTitle').textContent='В этот раз без приза';$('resultText').textContent='Попробуй ещё раз — удача может улыбнуться в следующий раз.'}
+   toast(lost?'Раунд завершён':'Покупка успешно оформлена',lost?'error':'success');
    $('balance').textContent=Number(result.balance).toLocaleString('ru-RU');
    await loadData();
   }catch(e){const low=insufficient(e.message);showResult(low?'🪙':'⚠️',low?'Недостаточно баллов':'Не удалось выполнить действие',low?'На балансе не хватает баллов для этой покупки. Пополни баланс и попробуй снова.':e.message,false,'error');toast(low?'Недостаточно баллов для покупки':e.message,'error');try{await loadData()}catch(_){}}
