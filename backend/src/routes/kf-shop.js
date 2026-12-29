@@ -83,8 +83,8 @@ router.post('/purchase',asyncRoute(async(req,res)=>{
   result=await serializable(async tx=>{
    const previous=await tx.$queryRawUnsafe('SELECT id,product_key AS "productKey",product_name AS "productName",cost,reward,status,day_key AS day FROM kf_shop_purchases WHERE user_id=$1 AND request_id=$2 LIMIT 1',req.user.id,requestId);
    if(previous.length){
-    const current=await tx.user.findUnique({where:{id:req.user.id},select:{balance:true}});
-    return {...previous[0],credited:0,balance:current?.balance??0,replayed:true};
+    const current=await tx.user.findUnique({where:{id:req.user.id},select:{kfBalance:true}});
+    return {...previous[0],credited:0,balance:current?.kfBalance??0,replayed:true};
    }
    const user=await tx.user.findUnique({where:{id:req.user.id},select:{id:true,kfBalance:true}});
    if(!user)throw Object.assign(new Error('Аккаунт не найден'),{status:404});
