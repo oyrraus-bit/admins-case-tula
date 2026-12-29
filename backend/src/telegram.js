@@ -128,7 +128,7 @@ export function startTelegramBot() {
     if (!await kfManagerOnly(chatId, telegramId)) return;
     const nick = String(parts[1] || '').trim();
     const amount = Number(parts[2]);
-    if (!nick || !Number.isSafeInteger(amount) || amount < 1 || amount > 100000000) return send(chatId, 'Формат: <code>/givepoints ИгровойНик Количество</code>\\nПример: <code>/givepoints Player_Nick 50</code>\\nМожно выдать от 1 до 100 000 000 баллов.');
+    if (!nick || !Number.isSafeInteger(amount) || amount < 1 || amount > 100000000) return send(chatId, 'Формат: <code>/givepoints ИгровойНик Количество</code>\nПример: <code>/givepoints Player_Nick 50</code>\nМожно выдать от 1 до 100 000 000 баллов.');
     const user = await prisma.user.findFirst({ where: { gameNick: { equals: nick, mode: 'insensitive' } }, select: { id: true, gameNick: true } });
     if (!user) return send(chatId, '❌ Игрок с таким игровым ником не найден.');
     const updated = await prisma.$transaction(async tx => {
@@ -137,7 +137,7 @@ export function startTelegramBot() {
       await tx.$executeRawUnsafe('INSERT INTO kf_leader_actions (telegram_id, action, user_id, game_nick, amount) VALUES ($1,$2,$3,$4,$5)', telegramId, 'give_points', user.id, user.gameNick || nick, amount);
       return result;
     });
-    return send(chatId, '✅ <b>БАЛЛЫ ВЫДАНЫ</b>\\n\\n👤 Игрок: <b>' + escapeHtml(user.gameNick || nick) + '</b>\\n➕ Выдано: <b>' + amount.toLocaleString('ru-RU') + ' баллов</b>\\n💰 Новый баланс: <b>' + Number(updated.balance).toLocaleString('ru-RU') + '</b>');
+    return send(chatId, '✅ <b>БАЛЛЫ ВЫДАНЫ</b>\n\n👤 Игрок: <b>' + escapeHtml(user.gameNick || nick) + '</b>\n➕ Выдано: <b>' + amount.toLocaleString('ru-RU') + ' баллов</b>\n💰 Новый баланс: <b>' + Number(updated.balance).toLocaleString('ru-RU') + '</b>');
   }
 
   async function changeKfRole(chatId, telegramId, parts, enable) {
@@ -153,7 +153,7 @@ export function startTelegramBot() {
       await tx.user.update({ where: { id: user.id }, data: { role } });
       await tx.$executeRawUnsafe('INSERT INTO kf_leader_actions (telegram_id, action, user_id, game_nick, previous_role, new_role) VALUES ($1,$2,$3,$4,$5,$6)', telegramId, enable ? 'set_kf' : 'remove_kf', user.id, user.gameNick || nick, user.role, role);
     });
-    return send(chatId, (enable ? '✅ <b>РОЛЬ КФ ВЫДАНА</b>' : '✅ <b>РОЛЬ КФ СНЯТА</b>') + '\\n\\n👤 Игрок: <b>' + escapeHtml(user.gameNick || nick) + '</b>\\n🔐 Роль: <b>' + (enable ? 'КФ' : 'Обычный пользователь') + '</b>');
+    return send(chatId, (enable ? '✅ <b>РОЛЬ КФ ВЫДАНА</b>' : '✅ <b>РОЛЬ КФ СНЯТА</b>') + '\n\n👤 Игрок: <b>' + escapeHtml(user.gameNick || nick) + '</b>\n🔐 Роль: <b>' + (enable ? 'КФ' : 'Обычный пользователь') + '</b>');
   }
 
   async function handle(message) {
@@ -411,7 +411,7 @@ export function startTelegramBot() {
   }
 
   prisma.$executeRaw`CREATE TABLE IF NOT EXISTS kf_leader_actions (id BIGSERIAL PRIMARY KEY, telegram_id TEXT NOT NULL, action TEXT NOT NULL, user_id TEXT NOT NULL, game_nick TEXT NOT NULL DEFAULT '', amount INTEGER, previous_role TEXT, new_role TEXT, created_at TIMESTAMPTZ NOT NULL DEFAULT NOW())`
-    .then(() => prisma.$executeRaw`CREATE TABLE IF NOT EXISTS bot_settings (key TEXT PRIMARY KEY, value TEXT NOT NULL, updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW())`
+    .then(() => prisma.$executeRaw`CREATE TABLE IF NOT EXISTS bot_settings (key TEXT PRIMARY KEY, value TEXT NOT NULL, updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW())`)
     .then(() => prisma.$executeRaw`CREATE TABLE IF NOT EXISTS bot_visitors (telegram_id TEXT PRIMARY KEY, username TEXT, first_name TEXT NOT NULL DEFAULT '', last_name TEXT NOT NULL DEFAULT '', first_seen_at TIMESTAMPTZ NOT NULL DEFAULT NOW())`)
     .then(() => prisma.$executeRaw`ALTER TABLE bot_visitors ADD COLUMN IF NOT EXISTS notified_at TIMESTAMPTZ`)
     .then(() => prisma.$executeRaw`CREATE TABLE IF NOT EXISTS bot_runtime_lock (name TEXT PRIMARY KEY, owner TEXT NOT NULL, lease_until TIMESTAMPTZ NOT NULL)`)
