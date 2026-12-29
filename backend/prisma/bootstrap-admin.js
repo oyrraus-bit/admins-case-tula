@@ -66,7 +66,7 @@ try {
       create: { slug: item.slug, name: item.name, description: item.description, category: item.category, icon: item.icon, ...(item.price !== undefined ? { price: item.price } : {}) }
     });
     const rewardCount = await prisma.reward.count({ where: { caseId: savedCase.id } });
-    if (rewardCount === 0) {
+    if (rewardCount === 0 && item.rewards.length > 0) {
       await prisma.reward.createMany({
         data: item.rewards.map(([name, icon, weight, isLoss]) => ({
           caseId: savedCase.id, name, icon, weight, isLoss, active: true
