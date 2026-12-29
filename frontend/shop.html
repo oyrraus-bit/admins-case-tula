@@ -24,7 +24,7 @@ header{position:sticky;top:0;z-index:5;border-bottom:1px solid var(--line);backg
 .history{display:grid;gap:8px;padding-bottom:50px}.history-item{padding:13px;border:1px solid var(--line);border-radius:12px;background:#111a27}.history-top{display:flex;justify-content:space-between;gap:10px}.history-item b{font-size:11px}.history-item small{display:block;color:var(--muted);font-size:9px;line-height:1.6;margin-top:5px}.status{color:var(--gold);font-size:9px;font-weight:900}
 .hidden{display:none!important}
 .empty,.message{padding:16px;border:1px dashed #ffffff22;border-radius:12px;color:var(--muted);font-size:11px;text-align:center}
-.overlay{position:fixed;inset:0;z-index:20;display:none;place-items:center;padding:16px;background:#02050ae8;backdrop-filter:blur(10px)}.overlay.show{display:grid}.modal{width:min(480px,100%);padding:24px;border:1px solid #d8bd8a44;border-radius:18px;background:linear-gradient(145deg,#1b2636,#0b111a);box-shadow:0 30px 90px #000c;text-align:center}
+.overlay{position:fixed;inset:0;z-index:20;display:none;place-items:center;padding:16px;background:#02050ae8;backdrop-filter:blur(10px)}.overlay.show{display:grid}.modal{width:min(480px,100%);max-height:calc(100dvh - 32px);overflow-y:auto;padding:24px;border:1px solid #d8bd8a44;border-radius:18px;background:linear-gradient(145deg,#1b2636,#0b111a);box-shadow:0 30px 90px #000c;text-align:center}
 .modal-icon{font-size:42px;margin:4px}.modal h2{font-size:20px;margin:8px 0}.modal p{color:var(--muted);font-size:11px;line-height:1.6}
 .spin{height:8px;overflow:hidden;border-radius:20px;background:#ffffff13;margin:20px 0}.spin i{display:block;width:35%;height:100%;border-radius:20px;background:linear-gradient(90deg,#e94b62,#f2d39a);animation:spin 1s ease-in-out infinite alternate}
 @keyframes spin{from{transform:translateX(-10%)}to{transform:translateX(205%)}}
@@ -54,7 +54,7 @@ header{position:sticky;top:0;z-index:5;border-bottom:1px solid var(--line);backg
 .spin{position:relative}
 .spin i{animation:spin .72s ease-in-out infinite alternate}
 .roulette-stage{height:118px;position:relative;overflow:hidden;margin:17px 0;border:1px solid #d8bd8a44;border-radius:14px;background:linear-gradient(90deg,#0b111a,#202b3b,#0b111a);box-shadow:inset 0 0 30px #0008}
-.roulette-stage:before,.roulette-stage:after{content:"";position:absolute;z-index:2;top:0;bottom:0;width:25%;pointer-events:none}
+.roulette-stage:before,.roulette-stage:after{content:"";position:absolute;z-index:2;top:0;bottom:0;width:12%;pointer-events:none}
 .roulette-stage:before{left:0;background:linear-gradient(90deg,#0b111a,transparent)}
 .roulette-stage:after{right:0;background:linear-gradient(270deg,#0b111a,transparent)}
 .roulette-track{position:absolute;left:0;top:0;height:100%;display:flex;align-items:center;gap:9px;padding:9px;will-change:transform}
@@ -63,6 +63,10 @@ header{position:sticky;top:0;z-index:5;border-bottom:1px solid var(--line);backg
 .roulette-stage.running .roulette-track{transition:transform 1.75s cubic-bezier(.12,.72,.12,1)}
 .roulette-stage.winner{border-color:#f2d39a;box-shadow:0 0 32px #f2d39a30,inset 0 0 28px #f2d39a12;animation:kfWinner .8s ease 2}
 .roulette-stage.winner .roulette-tile{border-color:#f2d39a;background:linear-gradient(145deg,#604c2e,#1b2636)}
+.roulette-stage:after{right:50%;width:2px;left:calc(50% - 1px);background:linear-gradient(180deg,transparent,#f2d39a,transparent);opacity:.9;z-index:3}
+.reward-reveal{display:grid;grid-template-columns:52px 1fr;align-items:center;gap:12px;margin:12px 0 16px;padding:13px;border:1px solid #f2d39a88;border-radius:13px;background:linear-gradient(120deg,#d8bd8a18,#d8bd8a06);text-align:left;animation:kfRewardIn .4s ease both}
+.reward-reveal .reward-emoji{width:48px;height:48px;display:grid;place-items:center;border-radius:12px;background:#f2d39a18;font-size:27px}
+.reward-reveal b{display:block;color:#f2d39a;font-size:13px}.reward-reveal small{display:block;margin-top:4px;color:#aeb9c8;font-size:10px;line-height:1.45}
 @keyframes kfCardEnter{to{opacity:1;transform:translateY(0) scale(1)}}
 @keyframes kfRewardIn{from{opacity:0;transform:translateX(-7px)}to{opacity:1;transform:translateX(0)}}
 @keyframes kfIconFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
@@ -114,7 +118,7 @@ html{scroll-behavior:smooth;scroll-padding-top:82px}
 <div class="section-head"><div><h2>Мои покупки</h2><small>История заказов и результаты рулеток</small></div></div>
 <div class="history" id="history"><div class="empty">Загружаем историю…</div></div>
 </main>
-<div class="toast-stack" id="toastStack" aria-live="polite"></div><div class="overlay" id="resultModal" role="dialog" aria-modal="true" aria-labelledby="resultTitle"><div class="modal"><div class="eyebrow">NIGHTSHIFT / DROP RESULT</div><div class="modal-icon" id="resultIcon">🎁</div><h2 id="resultTitle">Покупка</h2><p id="resultText">Подготовка результата…</p><div class="spin" id="spin"><i></i></div><div class="roulette-stage hidden" id="rouletteStage" aria-label="Анимация прокрутки приза"><div class="roulette-track" id="rouletteTrack"></div></div><button class="close" id="closeResult" type="button">ЗАКРЫТЬ</button></div></div>
+<div class="toast-stack" id="toastStack" aria-live="polite"></div><div class="overlay" id="resultModal" role="dialog" aria-modal="true" aria-labelledby="resultTitle"><div class="modal"><div class="eyebrow">NIGHTSHIFT / DROP RESULT</div><div class="modal-icon" id="resultIcon">🎁</div><h2 id="resultTitle">Покупка</h2><p id="resultText">Подготовка результата…</p><div class="spin" id="spin"><i></i></div><div class="roulette-stage hidden" id="rouletteStage" aria-label="Анимация прокрутки приза"><div class="roulette-track" id="rouletteTrack"></div></div><div class="reward-reveal hidden" id="rewardReveal"><div class="reward-emoji" id="finalRewardIcon">🎁</div><div><b id="finalRewardName">Ваш приз</b><small id="finalRewardCaption">Награда определена сервером</small></div></div><button class="close" id="closeResult" type="button">ЗАКРЫТЬ</button></div></div>
 <script>
 (()=>{
  const API=(document.querySelector('meta[name="api-base"]')?.content||location.origin).replace(/\/$/,'');
@@ -130,7 +134,7 @@ html{scroll-behavior:smooth;scroll-padding-top:82px}
   if(res.status===401&&auth&&refresh){const rr=await fetch(API+'/api/auth/refresh',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({refreshToken:refresh})});const rd=await rr.json().catch(()=>({}));if(rr.ok){access=rd.accessToken;refresh=rd.refreshToken;try{localStorage.setItem('act_access',access);localStorage.setItem('act_refresh',refresh)}catch(_){}return request(path,opts,auth)}}
   if(!res.ok)throw new Error(data.error||'Ошибка запроса');return data
  }
- function showResult(icon,title,copy,loading=false,mode='neutral'){$('rouletteStage')?.classList.add('hidden');$('rouletteStage')?.classList.remove('running','winner');$('rouletteTrack')?.replaceChildren();$('resultIcon').textContent=icon;$('resultTitle').textContent=title;$('resultText').textContent=copy;$('spin').style.display=loading?'block':'none';const modal=$('resultModal').querySelector('.modal');modal.classList.remove('result-win','result-lose','result-error');if(mode!=='neutral')modal.classList.add('result-'+mode);$('resultModal').classList.add('show')}
+ function showResult(icon,title,copy,loading=false,mode='neutral'){$('rewardReveal')?.classList.add('hidden');$('rouletteStage')?.classList.add('hidden');$('rouletteStage')?.classList.remove('running','winner');$('rouletteTrack')?.replaceChildren();$('resultIcon').textContent=icon;$('resultTitle').textContent=title;$('resultText').textContent=copy;$('spin').style.display=loading?'block':'none';const modal=$('resultModal').querySelector('.modal');modal.classList.remove('result-win','result-lose','result-error');if(mode!=='neutral')modal.classList.add('result-'+mode);$('resultModal').classList.add('show')}
  function hideResult(){$('resultModal').classList.remove('show')}
  function toast(message,type='neutral'){const host=$('toastStack');const el=document.createElement('div');el.className='kf-toast '+type;el.textContent=message;host.append(el);requestAnimationFrame(()=>el.classList.add('show'));setTimeout(()=>{el.classList.remove('show');setTimeout(()=>el.remove(),250)},3000)}
  function insufficient(message){return /недостат|баланс|не хватает|insufficient/i.test(message||'')}
@@ -168,13 +172,17 @@ html{scroll-behavior:smooth;scroll-padding-top:82px}
   $('resultText').textContent='Прокрутка запущена… сервер уже определил результат.';
   await wait(80);
   const selectedIndex=sequence.length-1;
-  const tileWidth=111;
-  const target=Math.max(0,selectedIndex*tileWidth-( $('rouletteStage').clientWidth/2-51));
+  const selectedTile=track.children[selectedIndex];
+  const target=Math.max(0,selectedTile.offsetLeft+selectedTile.offsetWidth/2-$('rouletteStage').clientWidth/2);
   track.style.transition='transform 1.75s cubic-bezier(.12,.72,.12,1)';
   track.style.transform='translateX(-'+target+'px)';
   await wait(1850);
   $('rouletteStage').classList.remove('running');$('rouletteStage').classList.add('winner');
   $('resultText').textContent='Есть результат! Награда зафиксирована сервером.';
+  $('finalRewardIcon').textContent=reward?.icon||product.icon||'🎁';
+  $('finalRewardName').textContent=reward?.name||'Ваш приз';
+  $('finalRewardCaption').textContent='Выигрыш успешно зафиксирован сервером';
+  $('rewardReveal').classList.remove('hidden');
   await wait(650);
  }
  async function purchase(p,button){
