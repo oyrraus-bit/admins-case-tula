@@ -10,6 +10,7 @@ import { prisma } from './db.js';
 import authRoutes from './routes/auth.js';
 import gameRoutes from './routes/game.js';
 import adminRoutes from './routes/admin.js';
+import kfShopRoutes from './routes/kf-shop.js';
 import { startTelegramBot } from './telegram.js';
 
 for (const key of ['DATABASE_URL','JWT_ACCESS_SECRET','JWT_REFRESH_SECRET']) {
@@ -80,6 +81,7 @@ app.use('/api', rateLimit({ windowMs: 15*60*1000, limit: 300, standardHeaders: t
 app.use('/api/auth', rateLimit({ windowMs: 15*60*1000, limit: 20, standardHeaders: true, legacyHeaders: false }), authRoutes);
 app.use('/api', gameRoutes);
 app.use('/api/admin', adminRoutes);
+app.use('/api/kf-shop', kfShopRoutes);
 app.use((err,_req,res,_next) => {
   if (err instanceof z.ZodError) return res.status(400).json({ error: 'Проверьте введённые данные', details: err.issues.map(i => ({ path: i.path, message: i.message })) });
   if (err?.message === 'Origin not allowed') return res.status(403).json({ error: 'Запрос с этого адреса не разрешён. Проверьте FRONTEND_ORIGINS.' });
