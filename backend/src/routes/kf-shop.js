@@ -1,0 +1,93 @@
+import { Router } from 'express';
+import { randomInt } from 'node:crypto';
+import { prisma } from '../db.js';
+import { auth } from '../security.js';
+
+const router = Router();
+const asyncRoute = handler => (req,res,next) => Promise.resolve(handler(req,res,next)).catch(next);
+const MOSCOW_DAY = () => new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Moscow',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+const PRODUCTS = {
+  remove_warning:{name:'Снять предупреждение',cost:17,kind:'manual',icon:'🛡️'},
+  remove_reprimand:{name:'Снять выговор',cost:22,kind:'manual',icon:'📄'},
+  conversion_100:{name:'Конвертация 100 баллов в 500 000 ИВ',cost:100,kind:'manual',icon:'💱'},
+  roulette_1:{name:'Рулетка №1 · Испытай удачу',cost:30,kind:'roulette',icon:'🎡'},
+  roulette_2:{name:'Рулетка №2 · Балловая',cost:20,kind:'roulette',icon:'🪙'},
+  roulette_3:{name:'Рулетка №3 · ИВ',cost:40,kind:'roulette',icon:'💰'}
+};
+const OUTCOMES = {
+ roulette_1:[
+  {key:'double_balance',name:'Удвоение имеющихся баллов',icon:'✨',kind:'points_double'},
+  {key:'immunity_warning',name:'Иммунитет на предупреждение',icon:'🛡️',kind:'manual'},
+  {key:'immunity_reprimand',name:'Иммунитет на выговор',icon:'📄',kind:'manual'},
+  {key:'norm_free_2_days',name:'Освобождение от нормы на 2 дня',icon:'📅',kind:'manual'},
+  {key:'norm_points_x2',name:'Баллы от нормы ×2',icon:'⚡',kind:'manual'},
+  {key:'iv_1m',name:'1 000 000 ИВ',icon:'💰',kind:'manual'}
+ ],
+ roulette_2:[10,20,30,40,50].map(n=>({key:'points_'+n,name:n+' баллов',icon:'🪙',kind:'points',amount:n})),
+ roulette_3:[100000,300000,500000,750000,1000000].map(n=>({key:'iv_'+n,name:n.toLocaleString('ru-RU')+' ИВ',icon:'💰',kind:'manual',amount:n}))
+};
+await prisma.$executeRawUnsafe(\`CREATE TABLE IF NOT EXISTS kf_shop_purchases (
+ id TEXT PRIMARY KEY,
+ user_id TEXT NOT NULL REFERENCES "User"(id) ON DELETE CASCADE,
+ product_key TEXT NOT NULL,
+ product_name TEXT NOT NULL,
+ cost INTEGER NOT NULL,
+ reward JSONB NOT NULL,
+ status TEXT NOT NULL DEFAULT 'pending',
+ day_key VARCHAR(10) NOT NULL,
+ created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+)\`);
+await prisma.$executeRawUnsafe('CREATE INDEX IF NOT EXISTS kf_shop_purchases_user_day_idx ON kf_shop_purchases(user_id, product_key, day_key)');
+const serializable = async work => {
+ for(let attempt=0;;attempt++){
+  try{return await prisma.$transaction(work,{isolationLevel:'Serializable'})}
+  catch(error){if(error?.code!=='P2034'||attempt>=2)throw error;await new Promise(resolve=>setTimeout(resolve,40*(attempt+1)))}
+ }
+};
+router.use(auth,(req,res,next)=>req.user.role==='kf'||req.user.role==='admin'?next():res.status(403).json({error:'Магазин доступен только кураторам форума'}));
+router.get('/catalog',asyncRoute(async(_req,res)=>{
+ res.json({products:Object.entries(PRODUCTS).map(([key,p])=>({key,...p,limits:p.kind==='roulette'?3:null,outcomes:OUTCOMES[key]||[]}))});
+}));
+router.get('/purchases',asyncRoute(async(req,res)=>{
+ const rows=await prisma.$queryRawUnsafe('SELECT id,product_key AS "productKey",product_name AS "productName",cost,reward,status,created_at AS "createdAt" FROM kf_shop_purchases WHERE user_id=$1 ORDER BY created_at DESC LIMIT 100',req.user.id);
+ res.json({purchases:rows});
+}));
+router.post('/purchase',asyncRoute(async(req,res)=>{
+ const key=String(req.body?.productKey||'');
+ const product=PRODUCTS[key];
+ if(!product)return res.status(400).json({error:'Такого товара нет в магазине'});
+ const day=MOSCOW_DAY();
+ const result=await serializable(async tx=>{
+  const user=await tx.user.findUnique({where:{id:req.user.id},select:{id:true,balance:true}});
+  if(!user)throw Object.assign(new Error('Аккаунт не найден'),{status:404});
+  if(user.balance<product.cost)throw Object.assign(new Error('Недостаточно баллов'),{status:400});
+  if(product.kind==='roulette'){
+   const count=await tx.$queryRawUnsafe('SELECT COUNT(*)::int AS count FROM kf_shop_purchases WHERE user_id=$1 AND product_key=$2 AND day_key=$3',user.id,key,day);
+   if(Number(count[0]?.count||0)>=3)throw Object.assign(new Error('Лимит: не более 3 рулеток этого вида за календарный день (МСК)'),{status:429});
+  }
+  const outcome=product.kind==='roulette'?OUTCOMES[key][randomInt(OUTCOMES[key].length)]:{key,name:product.name,icon:product.icon,kind:'manual'};
+  const newBalance=user.balance-product.cost;
+  await tx.user.update({where:{id:user.id},data:{balance:newBalance}});
+  await tx.walletTransaction.create({data:{userId:user.id,amount:-product.cost,type:'kf_shop_purchase',note:'Магазин КФ: '+product.name}});
+  let status='pending',credited=0;
+  if(outcome.kind==='points'){
+   credited=outcome.amount;
+   await tx.user.update({where:{id:user.id},data:{balance:{increment:credited}}});
+   await tx.walletTransaction.create({data:{userId:user.id,amount:credited,type:'kf_roulette_reward',note:'Рулетка №2: '+outcome.name}});
+   status='completed';
+  } else if(outcome.kind==='points_double'){
+   credited=user.balance;
+   if(credited>0){
+    await tx.user.update({where:{id:user.id},data:{balance:{increment:credited}}});
+    await tx.walletTransaction.create({data:{userId:user.id,amount:credited,type:'kf_roulette_reward',note:'Рулетка №1: удвоение баланса'}});
+   }
+   status='completed';
+  }
+  const id='kf_'+randomInt(1e9).toString(36)+'_'+Date.now().toString(36);
+  await tx.$executeRawUnsafe('INSERT INTO kf_shop_purchases (id,user_id,product_key,product_name,cost,reward,status,day_key) VALUES ($1,$2,$3,$4,$5,$6::jsonb,$7,$8)',id,user.id,key,product.name,product.cost,JSON.stringify(outcome),status,day);
+  const finalUser=await tx.user.findUnique({where:{id:user.id},select:{balance:true}});
+  return {id,productKey:key,productName:product.name,cost:product.cost,reward:outcome,status,credited,balance:finalUser.balance,day};
+ });
+ res.status(201).json(result);
+}));
+export default router;
