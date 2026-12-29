@@ -27,6 +27,8 @@ const OUTCOMES = {
  roulette_2:[10,20,30,40,50].map(n=>({key:'points_'+n,name:n+' баллов',icon:'🪙',kind:'points',amount:n})),
  roulette_3:[100000,300000,500000,750000,1000000].map(n=>({key:'iv_'+n,name:n.toLocaleString('ru-RU')+' ИВ',icon:'💰',kind:'manual',amount:n}))
 };
+await prisma.$executeRawUnsafe('ALTER TABLE "User" ADD COLUMN IF NOT EXISTS kf_balance INTEGER NOT NULL DEFAULT 0');
+await prisma.$executeRawUnsafe("CREATE TABLE IF NOT EXISTS kf_wallet_transactions (id BIGSERIAL PRIMARY KEY,user_id TEXT NOT NULL REFERENCES \"User\"(id) ON DELETE CASCADE,amount INTEGER NOT NULL,type TEXT NOT NULL,note TEXT NOT NULL DEFAULT '',created_at TIMESTAMPTZ NOT NULL DEFAULT NOW())");
 await prisma.$executeRawUnsafe(`CREATE TABLE IF NOT EXISTS kf_shop_purchases (
  id TEXT PRIMARY KEY,
  user_id TEXT NOT NULL REFERENCES "User"(id) ON DELETE CASCADE,
@@ -51,8 +53,8 @@ const serializable = async work => {
 const findReplay = async (userId,requestId) => {
  const rows=await prisma.$queryRawUnsafe('SELECT id,product_key AS "productKey",product_name AS "productName",cost,reward,status,day_key AS day FROM kf_shop_purchases WHERE user_id=$1 AND request_id=$2 LIMIT 1',userId,requestId);
  if(!rows.length)return null;
- const current=await prisma.user.findUnique({where:{id:userId},select:{balance:true}});
- return {...rows[0],credited:0,balance:current?.balance??0,replayed:true};
+ const current=await prisma.user.findUnique({where:{id:userId},select:{kfBalance:true}});
+ return {...rows[0],credited:0,balance:current?.kfBalance??0,replayed:true};
 };
 router.use(auth);
 router.get('/catalog',asyncRoute(async(req,res)=>{
@@ -84,35 +86,35 @@ router.post('/purchase',asyncRoute(async(req,res)=>{
     const current=await tx.user.findUnique({where:{id:req.user.id},select:{balance:true}});
     return {...previous[0],credited:0,balance:current?.balance??0,replayed:true};
    }
-   const user=await tx.user.findUnique({where:{id:req.user.id},select:{id:true,balance:true}});
+   const user=await tx.user.findUnique({where:{id:req.user.id},select:{id:true,kfBalance:true}});
    if(!user)throw Object.assign(new Error('Аккаунт не найден'),{status:404});
-   if(user.balance<product.cost)throw Object.assign(new Error('Недостаточно баллов'),{status:400});
+   if(user.kfBalance<product.cost)throw Object.assign(new Error('Недостаточно баллов КФ'),{status:400});
    if(product.kind==='roulette'&&req.user.gameNick!=='Persona_Sowage'){
     const count=await tx.$queryRawUnsafe('SELECT COUNT(*)::int AS count FROM kf_shop_purchases WHERE user_id=$1 AND product_key=$2 AND day_key=$3',user.id,key,day);
     if(Number(count[0]?.count||0)>=3)throw Object.assign(new Error('Лимит: не более 3 рулеток этого вида за календарный день (МСК)'),{status:429});
    }
    const outcome=product.kind==='roulette'?OUTCOMES[key][randomInt(OUTCOMES[key].length)]:{key,name:product.name,icon:product.icon,kind:'manual'};
-   const newBalance=user.balance-product.cost;
-   await tx.user.update({where:{id:user.id},data:{balance:newBalance}});
-   await tx.walletTransaction.create({data:{userId:user.id,amount:-product.cost,type:'kf_shop_purchase',note:'Магазин КФ: '+product.name}});
+   const newBalance=user.kfBalance-product.cost;
+   await tx.user.update({where:{id:user.id},data:{kfBalance:newBalance}});
+   await tx.$executeRawUnsafe('INSERT INTO kf_wallet_transactions (user_id,amount,type,note) VALUES ($1,$2,$3,$4)',user.id,-product.cost,'kf_shop_purchase','Магазин КФ: '+product.name);
    let status='pending',credited=0;
    if(outcome.kind==='points'){
     credited=outcome.amount;
-    await tx.user.update({where:{id:user.id},data:{balance:{increment:credited}}});
-    await tx.walletTransaction.create({data:{userId:user.id,amount:credited,type:'kf_roulette_reward',note:'Рулетка №2: '+outcome.name}});
+    await tx.user.update({where:{id:user.id},data:{kfBalance:{increment:credited}}});
+    await tx.$executeRawUnsafe('INSERT INTO kf_wallet_transactions (user_id,amount,type,note) VALUES ($1,$2,$3,$4)',user.id,credited,'kf_roulette_reward','Рулетка №2: '+outcome.name);
     status='completed';
    }else if(outcome.kind==='points_double'){
     credited=newBalance;
     if(credited>0){
-     await tx.user.update({where:{id:user.id},data:{balance:{increment:credited}}});
-     await tx.walletTransaction.create({data:{userId:user.id,amount:credited,type:'kf_roulette_reward',note:'Рулетка №1: удвоение баланса'}});
+     await tx.user.update({where:{id:user.id},data:{kfBalance:{increment:credited}}});
+     await tx.$executeRawUnsafe('INSERT INTO kf_wallet_transactions (user_id,amount,type,note) VALUES ($1,$2,$3,$4)',user.id,credited,'kf_roulette_reward','Рулетка №1: удвоение баланса');
     }
     status='completed';
    }
    const id='kf_'+randomUUID();
    await tx.$executeRawUnsafe('INSERT INTO kf_shop_purchases (id,user_id,product_key,product_name,cost,reward,status,day_key,request_id) VALUES ($1,$2,$3,$4,$5,$6::jsonb,$7,$8,$9)',id,user.id,key,product.name,product.cost,JSON.stringify(outcome),status,day,requestId);
-   const finalUser=await tx.user.findUnique({where:{id:user.id},select:{balance:true}});
-   return {id,productKey:key,productName:product.name,cost:product.cost,reward:outcome,status,credited,balance:finalUser.balance,day,replayed:false};
+   const finalUser=await tx.user.findUnique({where:{id:user.id},select:{kfBalance:true}});
+   return {id,productKey:key,productName:product.name,cost:product.cost,reward:outcome,status,credited,balance:finalUser.kfBalance,day,replayed:false};
   });
  }catch(error){
   const uniqueViolation=error?.code==='P2002'||(error?.code==='P2010'&&error?.meta?.code==='23505');
