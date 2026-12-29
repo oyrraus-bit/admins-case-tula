@@ -79,14 +79,14 @@ router.post('/purchase',asyncRoute(async(req,res)=>{
    await tx.walletTransaction.create({data:{userId:user.id,amount:credited,type:'kf_roulette_reward',note:'Рулетка №2: '+outcome.name}});
    status='completed';
   } else if(outcome.kind==='points_double'){
-   credited=user.balance;
+   credited=newBalance;
    if(credited>0){
     await tx.user.update({where:{id:user.id},data:{balance:{increment:credited}}});
     await tx.walletTransaction.create({data:{userId:user.id,amount:credited,type:'kf_roulette_reward',note:'Рулетка №1: удвоение баланса'}});
    }
    status='completed';
   }
-  const id='kf_'+randomInt(1e9).toString(36)+'_'+Date.now().toString(36);
+  const id='kf_'+Date.now().toString(36)+'_'+randomInt(1e9).toString(36);
   await tx.$executeRawUnsafe('INSERT INTO kf_shop_purchases (id,user_id,product_key,product_name,cost,reward,status,day_key) VALUES ($1,$2,$3,$4,$5,$6::jsonb,$7,$8)',id,user.id,key,product.name,product.cost,JSON.stringify(outcome),status,day);
   const finalUser=await tx.user.findUnique({where:{id:user.id},select:{balance:true}});
   return {id,productKey:key,productName:product.name,cost:product.cost,reward:outcome,status,credited,balance:finalUser.balance,day};
