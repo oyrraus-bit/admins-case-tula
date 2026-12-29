@@ -343,3 +343,37 @@ export function startTelegramBot() {
       .catch(error => console.error('Telegram polling lease release failed:', error.message));
   } };
 }
+
+export async function notifyAdminKfShopPurchase({ player, purchase }) {
+  const token = process.env.TELEGRAM_BOT_TOKEN;
+  const admins = [...new Set((process.env.TELEGRAM_ADMIN_IDS || '').split(',').map(id => id.trim()).filter(Boolean))];
+  if (!token || !admins.length) return;
+  const safe = value => String(value ?? '').replace(/[&<>\"]/g, ch => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '\"':'&quot;' }[ch]));
+  const reward = purchase.reward || {};
+  const lines = [
+    '🛍 <b>ПОКУПКА В МАГАЗИНЕ КФ</b>',
+    '',
+    '👤 Игрок: <b>' + safe(player?.gameNick || 'Неизвестный игрок') + '</b>',
+    '🆔 Аккаунт: <code>' + safe(player?.id || '—') + '</code>',
+    '📦 Товар: <b>' + safe(purchase.productName) + '</b>',
+    '💸 Списано: <b>' + Number(purchase.cost || 0).toLocaleString('ru-RU') + ' баллов</b>',
+    '🎁 Выпало: <b>' + safe(reward.icon || '🎁') + ' ' + safe(reward.name || '—') + '</b>',
+    '📌 Статус: <b>' + (purchase.status === 'completed' ? 'Зачислено автоматически' : 'Ожидает ручной выдачи') + '</b>',
+    '💰 Баланс после покупки: <b>' + Number(purchase.balance || 0).toLocaleString('ru-RU') + '</b>',
+    '🔖 Покупка: <code>' + safe(purchase.id) + '</code>'
+  ];
+  await Promise.all(admins.map(async chatId => {
+    try {
+      const response = await fetch(API + '/bot' + token + '/sendMessage', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ chat_id: chatId, text: lines.join('\\n'), parse_mode: 'HTML', disable_web_page_preview: true }),
+        signal: AbortSignal.timeout(10000)
+      });
+      const data = await response.json();
+      if (!response.ok || !data.ok) throw new Error(data.description || 'Telegram notification failed');
+    } catch (error) {
+      console.error('Telegram admin KF shop notification failed for', chatId, error.message);
+    }
+  }));
+}
