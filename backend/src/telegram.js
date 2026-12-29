@@ -140,6 +140,18 @@ export function startTelegramBot() {
     return send(chatId, '✅ <b>БАЛЛЫ ВЫДАНЫ</b>\n\n👤 Игрок: <b>' + escapeHtml(user.gameNick || nick) + '</b>\n➕ Выдано: <b>' + amount.toLocaleString('ru-RU') + ' баллов</b>\n💰 Новый баланс: <b>' + Number(updated.balance).toLocaleString('ru-RU') + '</b>');
   }
 
+  async function giveKfPoints(chatId, telegramId, parts) {
+    if (!await kfManagerOnly(chatId, telegramId)) return;
+    const nick = String(parts[1] || '').trim();
+    const amount = Number(parts[2]);
+    if (!nick || !Number.isSafeInteger(amount) || amount < 1 || amount > 100000000) return send(chatId, 'Формат: <code>/givekfpoints ИгровойНик Количество</code>\\nПример: <code>/givekfpoints Player_Nick 50</code>\\nВыдаёт отдельные баллы КФ, не обычные баллы сайта.');
+    const user = await prisma.user.findFirst({ where: { gameNick: { equals: nick, mode: 'insensitive' } }, select: { id: true, gameNick: true } });
+    if (!user) return send(chatId, '❌ Игрок с таким игровым ником не найден.');
+    const updated = await prisma.user.update({ where: { id: user.id }, data: { kfBalance: { increment: amount } }, select: { kfBalance: true } });
+    await prisma.$executeRawUnsafe('INSERT INTO kf_wallet_transactions (user_id,amount,type,note) VALUES ($1,$2,$3,$4)', user.id, amount, 'kf_leader_grant', 'Выдача руководителем КФ через Telegram (' + telegramId + ')');
+    await prisma.$executeRawUnsafe('INSERT INTO kf_leader_actions (telegram_id, action, user_id, game_nick, amount) VALUES ($1,$2,$3,$4,$5)', telegramId, 'give_kf_points', user.id, user.gameNick || nick, amount);
+    return send(chatId, '✅ <b>БАЛЛЫ КФ ВЫДАНЫ</b>\\n\\n👤 Игрок: <b>' + escapeHtml(user.gameNick || nick) + '</b>\\n➕ Выдано: <b>' + amount.toLocaleString('ru-RU') + ' баллов КФ</b>\\n🪙 Новый баланс КФ: <b>' + Number(updated.kfBalance).toLocaleString('ru-RU') + '</b>');
+  }
   async function listKfPurchases(chatId, telegramId, parts) {
     if (!await kfManagerOnly(chatId, telegramId)) return;
     const pageSize = 10;
@@ -160,7 +172,7 @@ export function startTelegramBot() {
       const date = new Date(row.created_at).toLocaleString('ru-RU', { timeZone: 'Europe/Moscow', day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit' });
       const state = row.status === 'completed' ? 'Завершено' : row.status === 'rejected' ? 'Отклонено' : 'Ожидает выдачи';
       return '<b>' + ((page - 1) * pageSize + i + 1) + '.</b> 👤 <b>' + escapeHtml(row.game_nick || 'Игрок') + '</b>\n' +
-        '🛍 ' + escapeHtml(row.product_name) + ' · −' + Number(row.cost || 0).toLocaleString('ru-RU') + ' баллов\n' +
+        '🛍 ' + escapeHtml(row.product_name) + ' · −' + Number(row.cost || 0).toLocaleString('ru-RU') + ' баллов КФ\n' +
         '🎁 ' + escapeHtml(reward.icon || '🎁') + ' ' + escapeHtml(reward.name || '—') + '\n' +
         '📌 ' + state + ' · <i>' + escapeHtml(date) + ' МСК</i>';
     });
@@ -269,7 +281,8 @@ export function startTelegramBot() {
         'Команды управления доступны только администраторам и руководителям КФ.';
       const kfHelp =
         '\n\n<b>🛡 Руководитель КФ</b>\n' +
-        '/givepoints Ник Количество — начислить игроку баллы. Пример: <code>/givepoints Player_Nick 50</code>.\n' +
+        '/givepoints Ник Количество — начислить обычные баллы сайта.\n' +
+        '/givekfpoints Ник Количество — начислить отдельные баллы КФ для магазина. Пример: <code>/givekfpoints Player_Nick 50</code>.\n' +
         '/setkf Ник — выдать игроку роль КФ.\n' +
         '/removekf Ник — снять роль КФ.\n' +
         '/kfpurchases — история покупок магазина КФ; добавьте номер страницы, например <code>/kfpurchases 2</code>.\n' +
@@ -338,6 +351,7 @@ export function startTelegramBot() {
     }
     if (cmd === '/givecase' || cmd === '/givecases') return giveCases(chatId, telegramId, parts);
     if (cmd === '/givepoints') return givePoints(chatId, telegramId, parts);
+    if (cmd === '/givekfpoints') return giveKfPoints(chatId, telegramId, parts);
     if (cmd === '/setkf') return changeKfRole(chatId, telegramId, parts, true);
     if (cmd === '/removekf') return changeKfRole(chatId, telegramId, parts, false);
     if (cmd === '/kfpurchases') return listKfPurchases(chatId, telegramId, parts);
@@ -503,11 +517,11 @@ export async function notifyAdminKfShopPurchase({ player, purchase }) {
     '👤 Игрок: <b>' + safe(player?.gameNick || 'Неизвестный игрок') + '</b>',
     '🆔 Аккаунт: <code>' + safe(player?.id || '—') + '</code>',
     '📦 Товар: <b>' + safe(purchase.productName) + '</b>',
-    '💸 Списано: <b>' + Number(purchase.cost || 0).toLocaleString('ru-RU') + ' баллов</b>',
+    '💸 Списано: <b>' + Number(purchase.cost || 0).toLocaleString('ru-RU') + ' баллов КФ</b>',
     '🎁 Выпало: <b>' + safe(reward.icon || '🎁') + ' ' + safe(reward.name || '—') + '</b>',
     '📌 Статус: <b>' + (purchase.status === 'completed' ? 'Завершено автоматически' : 'Ожидает ручной выдачи') + '</b>',
     '🕒 Время покупки: <b>' + safe(purchasedAt) + ' МСК</b>',
-    '💰 Баланс после покупки: <b>' + Number(purchase.balance || 0).toLocaleString('ru-RU') + '</b>',
+    '💰 Баланс после покупки: <b>' + Number(purchase.balance || 0).toLocaleString('ru-RU') + ' баллов КФ</b>',
     '🔖 Покупка: <code>' + safe(purchase.id) + '</code>'
   ];
   await Promise.all(recipients.map(async chatId => {
