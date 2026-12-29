@@ -62,8 +62,8 @@ try {
   for (const item of cases) {
     const savedCase = await prisma.case.upsert({
       where: { slug: item.slug },
-      update: { name: item.name, description: item.description, category: item.category, icon: item.icon, active: true },
-      create: { slug: item.slug, name: item.name, description: item.description, category: item.category, icon: item.icon }
+      update: { name: item.name, description: item.description, category: item.category, icon: item.icon, active: true, ...(item.price !== undefined ? { price: item.price } : {}) },
+      create: { slug: item.slug, name: item.name, description: item.description, category: item.category, icon: item.icon, ...(item.price !== undefined ? { price: item.price } : {}) }
     });
     const rewardCount = await prisma.reward.count({ where: { caseId: savedCase.id } });
     if (rewardCount === 0) {
