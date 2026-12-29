@@ -26,7 +26,7 @@ const OUTCOMES = {
  roulette_2:[10,20,30,40,50].map(n=>({key:'points_'+n,name:n+' баллов',icon:'🪙',kind:'points',amount:n})),
  roulette_3:[100000,300000,500000,750000,1000000].map(n=>({key:'iv_'+n,name:n.toLocaleString('ru-RU')+' ИВ',icon:'💰',kind:'manual',amount:n}))
 };
-await prisma.$executeRawUnsafe(\`CREATE TABLE IF NOT EXISTS kf_shop_purchases (
+await prisma.$executeRawUnsafe(`CREATE TABLE IF NOT EXISTS kf_shop_purchases (
  id TEXT PRIMARY KEY,
  user_id TEXT NOT NULL REFERENCES "User"(id) ON DELETE CASCADE,
  product_key TEXT NOT NULL,
@@ -36,7 +36,7 @@ await prisma.$executeRawUnsafe(\`CREATE TABLE IF NOT EXISTS kf_shop_purchases (
  status TEXT NOT NULL DEFAULT 'pending',
  day_key VARCHAR(10) NOT NULL,
  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
-)\`);
+)`);
 await prisma.$executeRawUnsafe('CREATE INDEX IF NOT EXISTS kf_shop_purchases_user_day_idx ON kf_shop_purchases(user_id, product_key, day_key)');
 const serializable = async work => {
  for(let attempt=0;;attempt++){
