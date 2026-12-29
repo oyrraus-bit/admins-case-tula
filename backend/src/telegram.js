@@ -367,7 +367,7 @@ export async function notifyAdminKfShopPurchase({ player, purchase }) {
       const response = await fetch(API + '/bot' + token + '/sendMessage', {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ chat_id: chatId, text: lines.join('\\n'), parse_mode: 'HTML', disable_web_page_preview: true }),
+        body: JSON.stringify({ chat_id: chatId, text: lines.join('\n'), parse_mode: 'HTML', disable_web_page_preview: true }),
         signal: AbortSignal.timeout(10000)
       });
       const data = await response.json();
