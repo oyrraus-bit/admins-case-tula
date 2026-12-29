@@ -12,7 +12,7 @@
   async function api(path,opts={}){try{return await raw(path,opts)}catch(e){if(e.status===401&&s.refresh&&!path.startsWith('/api/auth/')){try{await refreshSession();return await raw(path,opts)}catch(x){logoutLocal();throw x}}throw e}}
   function say(id,msg){$(id).textContent=msg}
   function toast(msg){const el=$('toast');el.textContent=msg;el.style.display='block';setTimeout(()=>el.style.display='none',2600)}
-  function updateUser(){ $('balance').textContent=s.user?Number(s.user.balance).toLocaleString('ru-RU'):'Войдите';$('authOpen').textContent=s.user?(s.user.gameNick||'Аккаунт'):'Войти';$('adminLink').classList.toggle('hidden',s.user?.role!=='admin');if(s.user?.role==='admin')$('adminLink').href='/admin.html';$('logout').classList.toggle('hidden',!s.user); }
+  function updateUser(){ $('balance').textContent=s.user?Number(s.user.balance).toLocaleString('ru-RU'):'Войдите';$('authOpen').textContent=s.user?(s.user.gameNick||'Аккаунт'):'Войти';$('adminLink').classList.toggle('hidden',s.user?.role!=='admin');if(s.user?.role==='admin')$('adminLink').href='/admin.html';const shopLink=$('kfShopLink');if(shopLink)shopLink.classList.toggle('hidden',s.user?.role!=='kf'&&s.user?.role!=='admin');$('logout').classList.toggle('hidden',!s.user); }
 
   const DAILY_CASE_COOLDOWN_MS=24*60*60*1000;
   let dailyCaseTicker=null;
