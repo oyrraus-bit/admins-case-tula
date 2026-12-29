@@ -15,6 +15,7 @@ model User {
   position      String?
   role          String             @default("user")
   balance       Int                @default(0)
+  kfBalance     Int                @default(0) @map("kf_balance")
   xp            Int                @default(0)
   dailyStreak   Int                @default(0)
   lastDailyClaimDay String?
