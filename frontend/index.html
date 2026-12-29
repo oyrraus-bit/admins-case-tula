@@ -551,6 +551,17 @@ footer{border-color:#ffffff16!important}
 @media(max-width:720px){.nav nav .kf-shop-nav-link{display:inline-flex;padding:6px 9px;font-size:9px}}
 @media(prefers-reduced-motion:reduce){.nav nav .kf-shop-nav-link{transition:none}}
 </style>
+<style id="kf-shop-compact-entry">
+/* Compact curator entry: a slim utility chip instead of a full-width banner. */
+.kf-shop-shortcut-wrap{justify-content:flex-end;margin-top:7px;margin-bottom:0}
+.kf-shop-shortcut{min-width:0;width:auto;max-width:210px;gap:8px;padding:7px 11px;border-radius:999px;box-shadow:0 5px 16px #0004}
+.kf-shop-shortcut>span:first-child{font-size:17px;line-height:1}
+.kf-shop-shortcut b{font-size:9px;letter-spacing:.7px}
+.kf-shop-shortcut small{display:none}
+.kf-shop-shortcut i{font-size:7px;letter-spacing:.3px}
+.nav nav .kf-shop-nav-link{padding:6px 9px;border-radius:999px;font-size:9px;gap:5px;box-shadow:none}
+@media(max-width:720px){.kf-shop-shortcut-wrap{justify-content:flex-end;margin-top:5px}.kf-shop-shortcut{width:auto;max-width:185px;padding:6px 10px}.kf-shop-shortcut>span:first-child{font-size:15px}.kf-shop-shortcut i{display:none}.nav nav .kf-shop-nav-link{padding:5px 8px;font-size:8px}}
+</style>
 </head>
 <body>
 <header><div class="wrap nav"><a class="brand" href="#"><span class="brand-mark">B</span><span>ADMINS <span style="color:#f04a5e">CASE TULA</span></span></a><nav aria-label="Основная навигация"><a href="#cases">Кейсы</a><a href="#progression">Прогресс</a><a href="#inventory">Инвентарь</a><a href="#history">История</a><a href="#how">Как это работает</a></nav><div class="right"><button id="installApp" type="button" aria-label="Установить приложение">＋ УСТАНОВИТЬ</button><button class="sound-toggle" id="soundToggle" type="button" aria-pressed="true">◖)) ЗВУК</button><label class="sound-level" for="soundVolume" title="Громкость звуковых эффектов"><span>VOL</span><input id="soundVolume" type="range" min="0" max="100" step="1" value="72" aria-label="Громкость звуковых эффектов"></label><button class="presentation-toggle" id="presentationToggle" type="button">⛶ <span>Презентация</span></button><a class="admin hidden" id="adminLink" href="#">⚙ Управление</a><div class="balance">Баллы <b id="balance">Войдите</b></div><button class="auth-open" id="authOpen">Войти</button></div></div></header>
