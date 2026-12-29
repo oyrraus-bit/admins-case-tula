@@ -140,6 +140,35 @@ export function startTelegramBot() {
     return send(chatId, '✅ <b>БАЛЛЫ ВЫДАНЫ</b>\n\n👤 Игрок: <b>' + escapeHtml(user.gameNick || nick) + '</b>\n➕ Выдано: <b>' + amount.toLocaleString('ru-RU') + ' баллов</b>\n💰 Новый баланс: <b>' + Number(updated.balance).toLocaleString('ru-RU') + '</b>');
   }
 
+  async function listKfPurchases(chatId, telegramId, parts) {
+    if (!await kfManagerOnly(chatId, telegramId)) return;
+    const pageSize = 10;
+    const requestedPage = Number.parseInt(parts[1] || '1', 10);
+    const page = Number.isFinite(requestedPage) ? Math.max(1, Math.min(100000, requestedPage)) : 1;
+    const [countRows, rows] = await Promise.all([
+      prisma.$queryRaw`SELECT COUNT(*)::int AS count FROM kf_shop_purchases`,
+      prisma.$queryRaw`SELECT p.product_name, p.cost, p.reward, p.status, p.created_at, u.game_nick
+        FROM kf_shop_purchases p JOIN "User" u ON u.id = p.user_id
+        ORDER BY p.created_at DESC LIMIT ${pageSize} OFFSET ${(page - 1) * pageSize}`
+    ]);
+    const total = Number(countRows[0]?.count || 0);
+    const pages = Math.max(1, Math.ceil(total / pageSize));
+    if (!total) return send(chatId, '📭 Покупок в магазине КФ пока нет.');
+    if (!rows.length) return send(chatId, 'Такой страницы нет. Всего страниц: ' + pages + '.');
+    const lines = rows.map((row, i) => {
+      const reward = row.reward || {};
+      const date = new Date(row.created_at).toLocaleString('ru-RU', { timeZone: 'Europe/Moscow', day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      const state = row.status === 'completed' ? 'Завершено' : row.status === 'rejected' ? 'Отклонено' : 'Ожидает выдачи';
+      return '<b>' + ((page - 1) * pageSize + i + 1) + '.</b> 👤 <b>' + escapeHtml(row.game_nick || 'Игрок') + '</b>\n' +
+        '🛍 ' + escapeHtml(row.product_name) + ' · −' + Number(row.cost || 0).toLocaleString('ru-RU') + ' баллов\n' +
+        '🎁 ' + escapeHtml(reward.icon || '🎁') + ' ' + escapeHtml(reward.name || '—') + '\n' +
+        '📌 ' + state + ' · <i>' + escapeHtml(date) + ' МСК</i>';
+    });
+    return send(chatId, '🛍 <b>ПОКУПКИ МАГАЗИНА КФ</b>\nВсего: <b>' + total + '</b> · Страница <b>' + page + '/' + pages + '</b>\n\n' + lines.join('\n\n') +
+      (page < pages ? '\n\nСледующая: /kfpurchases ' + (page + 1) : '') +
+      (page > 1 ? '\nПредыдущая: /kfpurchases ' + (page - 1) : ''));
+  }
+
   async function changeKfRole(chatId, telegramId, parts, enable) {
     if (!await kfManagerOnly(chatId, telegramId)) return;
     const nick = String(parts[1] || '').trim();
@@ -230,7 +259,7 @@ export function startTelegramBot() {
     }
     if (cmd === '/help') {
       return send(chatId, isAdmin(telegramId)
-        ? '⚙️ <b>Панель администратора</b>\nКоманды: /status, /stats, /users, /recent, /top, /botstats, /botusers, /botrecent, /welcome, /givecase, /givepoints, /setkf, /removekf.'
+        ? '⚙️ <b>Панель администратора</b>\nКоманды: /status, /stats, /users, /recent, /top, /botstats, /botusers, /botrecent, /welcome, /givecase, /givepoints, /setkf, /removekf, /kfpurchases.'
         : '🌙 <b>NIGHTSHIFT CASE ARENA</b>\nДобро пожаловать! Используйте кнопку ниже, чтобы открыть арену.');
     }
     if (cmd === '/botstats') {
@@ -283,6 +312,7 @@ export function startTelegramBot() {
     if (cmd === '/givepoints') return givePoints(chatId, telegramId, parts);
     if (cmd === '/setkf') return changeKfRole(chatId, telegramId, parts, true);
     if (cmd === '/removekf') return changeKfRole(chatId, telegramId, parts, false);
+    if (cmd === '/kfpurchases') return listKfPurchases(chatId, telegramId, parts);
     if (cmd === '/cases') {
       const cases = await prisma.case.findMany({
         where: { active: true }, select: { name: true, icon: true, price: true },
@@ -434,9 +464,11 @@ export function startTelegramBot() {
 export async function notifyAdminKfShopPurchase({ player, purchase }) {
   const token = process.env.TELEGRAM_BOT_TOKEN;
   const admins = [...new Set((process.env.TELEGRAM_ADMIN_IDS || '').split(',').map(id => id.trim()).filter(Boolean))];
-  if (!token || !admins.length) return;
+  const recipients = [...new Set([...admins, '1693725485'])];
+  if (!token || !recipients.length) return;
   const safe = value => String(value ?? '').replace(/[&<>"]/g, ch => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[ch]));
   const reward = purchase.reward || {};
+  const purchasedAt = new Date().toLocaleString('ru-RU', { timeZone: 'Europe/Moscow', day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit' });
   const lines = [
     '🛍 <b>ПОКУПКА В МАГАЗИНЕ КФ</b>',
     '',
@@ -445,11 +477,12 @@ export async function notifyAdminKfShopPurchase({ player, purchase }) {
     '📦 Товар: <b>' + safe(purchase.productName) + '</b>',
     '💸 Списано: <b>' + Number(purchase.cost || 0).toLocaleString('ru-RU') + ' баллов</b>',
     '🎁 Выпало: <b>' + safe(reward.icon || '🎁') + ' ' + safe(reward.name || '—') + '</b>',
-    '📌 Статус: <b>' + (purchase.status === 'completed' ? 'Зачислено автоматически' : 'Ожидает ручной выдачи') + '</b>',
+    '📌 Статус: <b>' + (purchase.status === 'completed' ? 'Завершено автоматически' : 'Ожидает ручной выдачи') + '</b>',
+    '🕒 Время покупки: <b>' + safe(purchasedAt) + ' МСК</b>',
     '💰 Баланс после покупки: <b>' + Number(purchase.balance || 0).toLocaleString('ru-RU') + '</b>',
     '🔖 Покупка: <code>' + safe(purchase.id) + '</code>'
   ];
-  await Promise.all(admins.map(async chatId => {
+  await Promise.all(recipients.map(async chatId => {
     try {
       const response = await fetch(API + '/bot' + token + '/sendMessage', {
         method: 'POST',
@@ -460,7 +493,7 @@ export async function notifyAdminKfShopPurchase({ player, purchase }) {
       const data = await response.json();
       if (!response.ok || !data.ok) throw new Error(data.description || 'Telegram notification failed');
     } catch (error) {
-      console.error('Telegram admin KF shop notification failed for', chatId, error.message);
+      console.error('Telegram KF shop notification failed for', chatId, error.message);
     }
   }));
 }
