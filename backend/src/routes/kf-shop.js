@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { randomInt, randomUUID } from 'node:crypto';
 import { prisma } from '../db.js';
 import { auth } from '../security.js';
+import { notifyAdminKfShopPurchase } from '../telegram.js';
 
 const router = Router();
 const asyncRoute = handler => (req,res,next) => Promise.resolve(handler(req,res,next)).catch(next);
@@ -118,6 +119,10 @@ router.post('/purchase',asyncRoute(async(req,res)=>{
   if(!uniqueViolation)throw error;
   result=await findReplay(req.user.id,requestId);
   if(!result)throw error;
+ }
+ if(!result.replayed){
+  const player=await prisma.user.findUnique({where:{id:req.user.id},select:{id:true,gameNick:true}});
+  await notifyAdminKfShopPurchase({player,purchase:result});
  }
  res.status(result.replayed?200:201).json(result);
 }));
