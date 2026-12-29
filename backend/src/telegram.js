@@ -258,9 +258,37 @@ export function startTelegramBot() {
         '/start — посмотреть результат');
     }
     if (cmd === '/help') {
-      return send(chatId, isAdmin(telegramId)
-        ? '⚙️ <b>Панель администратора</b>\nКоманды: /status, /stats, /users, /recent, /top, /botstats, /botusers, /botrecent, /welcome, /givecase, /givepoints, /setkf, /removekf, /kfpurchases.'
-        : '🌙 <b>NIGHTSHIFT CASE ARENA</b>\nДобро пожаловать! Используйте кнопку ниже, чтобы открыть арену.');
+      const publicHelp =
+        '🌙 <b>NIGHTSHIFT CASE ARENA — ПОМОЩЬ</b>\n\n' +
+        '<b>Основные команды</b>\n' +
+        '/start — открыть приветствие и кнопку перехода на сайт.\n' +
+        '/help — показать эту справку.\n' +
+        '/cases — посмотреть активные кейсы и их цены.\n' +
+        '/top — рейтинг игроков по опыту (XP).\n' +
+        '/id — показать ваш Telegram ID.\n\n' +
+        'Команды управления доступны только администраторам и руководителям КФ.';
+      const kfHelp =
+        '\n\n<b>🛡 Руководитель КФ</b>\n' +
+        '/givepoints Ник Количество — начислить игроку баллы. Пример: <code>/givepoints Player_Nick 50</code>.\n' +
+        '/setkf Ник — выдать игроку роль КФ.\n' +
+        '/removekf Ник — снять роль КФ.\n' +
+        '/kfpurchases — история покупок магазина КФ; добавьте номер страницы, например <code>/kfpurchases 2</code>.\n' +
+        'Эти команды изменяют данные сайта. Проверяйте игровой ник и сумму перед отправкой.';
+      const adminHelp =
+        '\n\n<b>⚙️ Администратор</b>\n' +
+        '/status — проверить доступность сервера и базы данных.\n' +
+        '/stats — общая статистика сайта: игроки, открытия, промокоды и XP.\n' +
+        '/users — список зарегистрированных игроков; <code>/users 2</code> — следующая страница.\n' +
+        '/recent — последние 5 открытий кейсов.\n' +
+        '/botstats — статистика пользователей, которые запускали Telegram-бота.\n' +
+        '/botusers — список посетителей бота; <code>/botusers 2</code> — следующая страница.\n' +
+        '/botrecent — последние 10 посетителей бота.\n' +
+        '/welcome — показать настройки приветствия.\n' +
+        '/welcome text Текст — изменить приветствие.\n' +
+        '/welcome button Текст | https://site.example — добавить кнопку-ссылку; <code>/welcome button off</code> — убрать её.\n' +
+        '/givecase Ник slug Количество — выдать персональные промокоды на кейс (1–20 шт.); пример: <code>/givecase Player_Nick secret-case 2</code>.\n' +
+        'Администраторы также могут использовать все команды руководителя КФ.';
+      return send(chatId, publicHelp + (isKfManager(telegramId) ? kfHelp : '') + (isAdmin(telegramId) ? adminHelp : ''));
     }
     if (cmd === '/botstats') {
       if (!await adminOnly(chatId, telegramId)) return;
