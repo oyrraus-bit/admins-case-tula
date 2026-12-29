@@ -543,11 +543,11 @@ footer{border-color:#ffffff16!important}
 <div class="live-ticker"><span class="live-label">● LIVE DROPS</span><div class="live-track" id="liveTrack"><span class="live-item">Подключаем ленту открытий…</span></div></div>
 <main class="wrap"><section class="hero"><div><div class="eyebrow">BLACK EDITION • ADMINS CASE TULA</div><h1>ОТКРОЙ СВОЙ<br><span>ADMINS CASE</span></h1><p>Выбирай кейс, подтверди доступ персональным промокодом и узнай результат. Баллы и результаты хранятся на сервере и привязаны к аккаунту.</p><button class="primary" onclick="document.querySelector('#cases').scrollIntoView({behavior:'smooth'})">ВЫБРАТЬ КЕЙС ↗</button></div><div class="hero-art"><div class="orb"></div><div class="hero-case"><div class="case-emblem">◆</div><strong>BLACK</strong><small>LIMITED DROP</small></div><div class="float one">🔥 Редкий дроп</div><div class="float two">ДОСТУП ПО <b>ПРОМОКОДУ</b></div></div></section>
 <section id="cases"><div class="section-head"><div><div class="eyebrow">КОЛЛЕКЦИЯ DROP</div><h2>Выбери свой кейс</h2><p>Найди коллекцию, изучи состав и выбери формат открытия.</p></div><div class="tabs"><button class="tab active" data-filter="all">Все</button><button class="tab" data-filter="premium">Эксклюзив</button><button class="tab" data-filter="season">Сезонный</button></div></div><div class="case-tools"><label class="case-search"><span aria-hidden="true">⌕</span><input id="caseSearch" type="search" placeholder="Поиск по кейсам…" autocomplete="off" aria-label="Поиск по кейсам"></label><label class="case-sort-label"><span>СОРТИРОВКА</span><select id="caseSort" aria-label="Сортировка кейсов"><option value="featured">Рекомендуемые</option><option value="price-low">Сначала дешевле</option><option value="price-high">Сначала дороже</option><option value="rewards">Больше призов</option></select></label><button class="case-favorites-toggle" id="favoritesToggle" type="button" aria-pressed="false">☆ ИЗБРАННОЕ</button></div><div class="case-collection-meta" id="caseCollectionMeta" aria-live="polite">Загружаем коллекцию…</div><div class="cases" id="caseGrid"><p class="muted">Загрузка кейсов…</p></div></section>
-<section class="punishment-roulette" id="punishmentRoulette">
- <div class="section-head"><div><div class="eyebrow">FREE ADMIN EVENT</div><h2>🎡 Рулетка наказаний</h2><p>Бесплатная случайная жеребьёвка. Баллы не списываются.</p></div><span class="level-pill">0 БАЛЛОВ</span></div>
- <div class="punishment-layout">
-  <div class="punishment-wheel-wrap"><div class="punishment-pointer">▼</div><div class="punishment-wheel" id="punishmentWheel"><div class="punishment-wheel-center">NS</div></div></div>
-  <div class="punishment-side"><div class="punishment-kicker">ВОЗМОЖНЫЙ РЕЗУЛЬТАТ</div><div class="punishment-options"><span>⚠️ Предупреждение</span><span>📄 Выговор</span><span>🛑 Снятие</span><span>⛔ ЧСА</span><span>🚫 ОЧСП</span></div><button class="primary punishment-spin" id="punishmentSpin" type="button">КРУТИТЬ БЕСПЛАТНО</button><div class="punishment-result" id="punishmentResult" aria-live="polite">Нажми кнопку, чтобы запустить рулетку</div><small class="punishment-note">Результат — развлекательная жеребьёвка, не автоматическое применение наказания.</small></div>
+<section class="punishment-case" id="punishmentCase">
+ <div class="section-head"><div><div class="eyebrow">FREE ADMIN DROP</div><h2>📦 Кейс наказаний</h2><p>Бесплатное открытие. Баллы не списываются.</p></div><span class="level-pill">0 БАЛЛОВ</span></div>
+ <div class="punishment-case-layout">
+  <div class="punishment-crate-wrap"><div class="punishment-crate" id="punishmentCrate" aria-label="Закрытый кейс">📦</div></div>
+  <div class="punishment-case-side"><div class="punishment-kicker">СОДЕРЖИМОЕ КЕЙСА</div><div class="punishment-options"><span>⚠️ Предупреждение</span><span>📄 Выговор</span><span>🛑 Снятие</span><span>⛔ ЧСА</span><span>🚫 ОЧСП</span></div><button class="primary punishment-open" id="punishmentOpen" type="button">ОТКРЫТЬ КЕЙС БЕСПЛАТНО</button><div class="punishment-result" id="punishmentResult" aria-live="polite">Нажми кнопку, чтобы открыть кейс</div><small class="punishment-note">Выигранный результат — развлекательная жеребьёвка, не автоматическое применение наказания.</small></div>
  </div>
 </section>
 <section class="progression-panel" id="progression"><div class="section-head"><div><div class="eyebrow">NIGHTSHIFT OVERDRIVE</div><h2>Твой прогресс</h2><p>Опыт, достижения и коллекция призов.</p></div><div class="level-pill" id="xpLevel">LEVEL 1</div></div><div class="progression-grid"><article class="progress-card"><div class="progress-card-top"><span>ОПЫТ И УРОВЕНЬ</span><b id="xpValue">0 XP</b></div><div class="xp-track"><i id="xpProgress"></i></div><small id="xpMeta">До следующего уровня: 100 XP</small></article></div><div class="progression-lower"><article class="progress-card"><div class="progress-card-top"><span>ДОСТИЖЕНИЯ</span><b id="achievementCount">0 / 6</b></div><div class="achievement-list" id="achievementList"><span class="muted">Войди, чтобы увидеть достижения.</span></div></article></div></section><section class="inventory-hub" id="inventory"><div class="section-head"><div><div class="eyebrow">NIGHTSHIFT ARMORY</div><h2>Инвентарь</h2><p>Твои выигранные предметы и призовой фонд SECRET CASE.</p></div><div class="level-pill" id="inventoryCount">0 ПРЕДМЕТОВ</div></div><article class="inventory-shell"><div class="inventory-shell-head"><div><b>МОИ ПРЕДМЕТЫ</b><small>Коллекция привязана к аккаунту</small></div><span class="inventory-live">● ЛИЧНЫЙ СКЛАД</span></div><div class="inventory-list" id="inventoryList"><span class="muted">Войди, чтобы увидеть выигранные призы.</span></div></article></section>
@@ -1842,30 +1842,33 @@ button:active{transform:translateY(1px) scale(.975)}
 }
 </style>
 
-<style id="nightshift-punishment-roulette">
-.punishment-roulette{margin:24px 0 34px;padding:22px;border:1px solid #d5b77b3b;border-radius:20px;background:radial-gradient(ellipse at 18% 30%,#7d293322,transparent 42%),linear-gradient(145deg,#171e2b,#0b111a);box-shadow:0 20px 55px #0006}
-.punishment-layout{display:grid;grid-template-columns:minmax(210px,.85fr) minmax(0,1.15fr);align-items:center;gap:26px}
-.punishment-wheel-wrap{position:relative;width:min(270px,100%);aspect-ratio:1;margin:auto;display:grid;place-items:center}
-.punishment-wheel{position:relative;width:100%;height:100%;border-radius:50%;border:7px solid #d7bd8a;background:conic-gradient(#a83249 0 72deg,#263d59 72deg 144deg,#8b6631 144deg 216deg,#4b315e 216deg 288deg,#31564c 288deg 360deg);box-shadow:0 0 0 5px #ffffff12,0 12px 35px #000b,inset 0 0 0 2px #ffffff55;transition:transform 4.2s cubic-bezier(.12,.78,.12,1);will-change:transform}
-.punishment-wheel:before{content:"";position:absolute;inset:12px;border:1px dashed #ffffff70;border-radius:50%}
-.punishment-wheel-center{position:absolute;inset:50%;transform:translate(-50%,-50%);width:74px;height:74px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(145deg,#f1d59d,#876332);border:4px solid #fff1d2;color:#1b1720;font-weight:1000;letter-spacing:2px;box-shadow:0 4px 20px #0009}
-.punishment-pointer{position:absolute;z-index:2;top:-11px;left:50%;transform:translateX(-50%);color:#ffe1a0;font-size:30px;text-shadow:0 3px 8px #000}
-.punishment-side{min-width:0}.punishment-kicker{font-size:9px;font-weight:950;letter-spacing:1.6px;color:#d9bd8a;margin-bottom:12px}
+<style id="nightshift-punishment-case">
+.punishment-case{margin:24px 0 34px;padding:22px;border:1px solid #d5b77b3b;border-radius:20px;background:radial-gradient(ellipse at 18% 30%,#7d293322,transparent 42%),linear-gradient(145deg,#171e2b,#0b111a);box-shadow:0 20px 55px #0006}
+.punishment-case-layout{display:grid;grid-template-columns:minmax(210px,.85fr) minmax(0,1.15fr);align-items:center;gap:26px}
+.punishment-crate-wrap{position:relative;min-height:250px;display:grid;place-items:center;isolation:isolate}
+.punishment-crate-wrap:before{content:"";position:absolute;width:210px;height:210px;border-radius:50%;background:#d9a64a1c;filter:blur(35px);z-index:-1}
+.punishment-crate{width:176px;height:176px;display:grid;place-items:center;border:1px solid #f3d49a88;border-radius:24px;background:linear-gradient(145deg,#59432a,#201b1a 58%,#111722);box-shadow:0 24px 50px #000b,inset 0 1px #fff5,inset 0 -12px 25px #0007;font-size:86px;text-shadow:0 8px 25px #000;transform:rotate(-5deg);transition:transform .35s ease,filter .35s ease}
+.punishment-crate:after{content:"NIGHTSHIFT";position:absolute;align-self:end;margin-bottom:17px;font-size:9px;font-weight:1000;letter-spacing:3px;color:#f3d49a;text-shadow:none}
+.punishment-crate.is-opening{animation:punishmentCrateShake .16s linear infinite;filter:brightness(1.35)}
+.punishment-crate.is-open{animation:punishmentCrateReveal .65s cubic-bezier(.16,.84,.2,1) both}
+@keyframes punishmentCrateShake{0%,100%{transform:rotate(-5deg) translateX(0)}25%{transform:rotate(-2deg) translateX(-4px)}75%{transform:rotate(-8deg) translateX(4px)}}
+@keyframes punishmentCrateReveal{0%{transform:rotate(-5deg) scale(1)}45%{transform:rotate(3deg) scale(1.12);filter:brightness(1.8)}100%{transform:rotate(0) scale(1);filter:brightness(1.15)}}
+.punishment-case-side{min-width:0}.punishment-kicker{font-size:9px;font-weight:950;letter-spacing:1.6px;color:#d9bd8a;margin-bottom:12px}
 .punishment-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .punishment-options span{padding:10px 11px;border:1px solid #ffffff1b;border-radius:9px;background:#ffffff08;color:#e5e9f0;font-size:11px;font-weight:800}
-.punishment-spin{width:100%;margin-top:16px;min-height:45px}
-.punishment-spin:disabled{opacity:.55;cursor:wait}
+.punishment-open{width:100%;margin-top:16px;min-height:45px}
+.punishment-open:disabled{opacity:.55;cursor:wait}
 .punishment-result{min-height:48px;margin-top:12px;padding:13px;border:1px solid #d8bd8a44;border-radius:10px;background:#d8bd8a0d;color:#f4d9a7;text-align:center;font-size:13px;font-weight:900;display:grid;place-items:center}
 .punishment-note{display:block;margin-top:10px;color:#8591a3;font-size:9px;line-height:1.5;text-align:center}
-@media(max-width:650px){.punishment-roulette{padding:15px}.punishment-layout{grid-template-columns:minmax(0,1fr);gap:17px}.punishment-wheel-wrap{width:min(230px,75vw)}.punishment-options span{font-size:10px;padding:9px}.punishment-side{width:100%}}
-@media(prefers-reduced-motion:reduce){.punishment-wheel{transition:none}}
+@media(max-width:650px){.punishment-case{padding:15px}.punishment-case-layout{grid-template-columns:minmax(0,1fr);gap:10px}.punishment-crate-wrap{min-height:205px}.punishment-crate{width:145px;height:145px;font-size:70px}.punishment-options span{font-size:10px;padding:9px}.punishment-case-side{width:100%}}
+@media(prefers-reduced-motion:reduce){.punishment-crate,.punishment-crate.is-opening,.punishment-crate.is-open{animation:none!important;transition:none!important}}
 </style>
 <script>
-(()=>{const wheel=document.getElementById('punishmentWheel'),button=document.getElementById('punishmentSpin'),result=document.getElementById('punishmentResult');if(!wheel||!button||!result)return;
-const outcomes=[{name:'Предупреждение',icon:'⚠️'},{name:'Выговор',icon:'📄'},{name:'Снятие',icon:'🛑'},{name:'ЧСА',icon:'⛔'},{name:'ОЧСП',icon:'🚫'}];let rotation=0,busy=false;
-button.addEventListener('click',()=>{if(busy)return;busy=true;button.disabled=true;button.textContent='РУЛЕТКА КРУТИТСЯ…';result.textContent='Определяем результат…';
-const bytes=new Uint32Array(1);crypto.getRandomValues(bytes);const index=bytes[0]%outcomes.length;const slice=360/outcomes.length;const target=360-(index*slice+slice/2);const current=((rotation%360)+360)%360;rotation+=1800+((target-current+360)%360);wheel.style.transition='transform 4.2s cubic-bezier(.12,.78,.12,1)';wheel.style.transform='rotate('+rotation+'deg)';
-setTimeout(()=>{const picked=outcomes[index];result.textContent=picked.icon+' '+picked.name.toUpperCase();button.disabled=false;button.textContent='КРУТИТЬ ЕЩЁ РАЗ';busy=false},4300);
+(()=>{const crate=document.getElementById('punishmentCrate'),button=document.getElementById('punishmentOpen'),result=document.getElementById('punishmentResult');if(!crate||!button||!result)return;
+const outcomes=[{name:'Предупреждение',icon:'⚠️'},{name:'Выговор',icon:'📄'},{name:'Снятие',icon:'🛑'},{name:'ЧСА',icon:'⛔'},{name:'ОЧСП',icon:'🚫'}];let busy=false;
+button.addEventListener('click',()=>{if(busy)return;busy=true;button.disabled=true;button.textContent='КЕЙС ОТКРЫВАЕТСЯ…';result.textContent='Внутри кейса что-то есть…';crate.classList.remove('is-open');crate.classList.add('is-opening');
+const bytes=new Uint32Array(1);crypto.getRandomValues(bytes);const index=bytes[0]%outcomes.length;
+setTimeout(()=>{crate.classList.remove('is-opening');crate.classList.add('is-open');const picked=outcomes[index];crate.textContent=picked.icon;result.textContent=picked.icon+' '+picked.name.toUpperCase();button.disabled=false;button.textContent='ОТКРЫТЬ ЕЩЁ ОДИН КЕЙС';busy=false},1650);
 });
 })();
 </script>
