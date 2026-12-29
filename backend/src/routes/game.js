@@ -7,6 +7,8 @@ import { notifyAdminCaseDrop } from '../telegram.js';
 const router = Router();
 
 // Idempotency ledger: retries with the same key replay the committed outcome.
+await prisma.$executeRawUnsafe('ALTER TABLE "User" ADD COLUMN IF NOT EXISTS bot_balance INTEGER NOT NULL DEFAULT 0');
+await prisma.$executeRawUnsafe("CREATE TABLE IF NOT EXISTS bot_wallet_transactions (id BIGSERIAL PRIMARY KEY,user_id TEXT NOT NULL REFERENCES \"User\"(id) ON DELETE CASCADE,amount INTEGER NOT NULL,type TEXT NOT NULL,note TEXT NOT NULL DEFAULT '',created_at TIMESTAMPTZ NOT NULL DEFAULT NOW())");
 await prisma.$executeRawUnsafe(`CREATE TABLE IF NOT EXISTS case_open_requests (
  user_id TEXT NOT NULL REFERENCES "User"(id) ON DELETE CASCADE,
  request_key UUID NOT NULL,
@@ -123,7 +125,7 @@ router.get('/secret-case/status',auth,asyncRoute(async(req,res)=>{
 }));
 router.get('/cases', asyncRoute(async (_req,res) => {
   const cases=await prisma.case.findMany({where:{active:true},include:{rewards:{where:{active:true},select:{id:true,name:true,icon:true,weight:true,isLoss:true}}},orderBy:{createdAt:'asc'}});
-  res.json({cases:[...cases.map(c=>{const total=c.rewards.reduce((sum,r)=>sum+r.weight,0);return {...c,secret:c.slug==='secret-case',rewards:c.rewards.map(r=>({...r,weight:undefined,rarity:total>0?rewardRarity(r.weight,total,r.isLoss):'common'}))}}),{id:'daily-jackpot',slug:'daily-jackpot',name:'ПРОБНЫЙ КЕЙС',description:'Бесплатный шанс каждый день. Выигрыш от 100 000 до 1 000 000 ИВ.',category:'daily',icon:'💰',price:0,daily:true,rewards:dailyCaseRewardCards}]});
+  res.json({cases:[...cases.map(c=>{const total=c.rewards.reduce((sum,r)=>sum+r.weight,0);return {...c,secret:c.slug==='secret-case',botCurrency:c.slug==='death-to-bots',currency:c.slug==='death-to-bots'?'BOT':'POINTS',rewards:c.rewards.map(r=>({...r,weight:undefined,rarity:total>0?rewardRarity(r.weight,total,r.isLoss):'common'}))}}),{id:'daily-jackpot',slug:'daily-jackpot',name:'ПРОБНЫЙ КЕЙС',description:'Бесплатный шанс каждый день. Выигрыш от 100 000 до 1 000 000 ИВ.',category:'daily',icon:'💰',price:0,daily:true,rewards:dailyCaseRewardCards}]});
 }));
 router.get('/daily-case/status',auth,asyncRoute(async(req,res)=>{
  if(req.user.gameNick==='Persona_Sowage') return res.json({available:true,nextAvailableAt:null,unlimited:true});
@@ -177,6 +179,8 @@ router.post('/cases/:caseId/open',auth,async(req,res,next)=>{try{
   const execution=await idempotentCaseOpen(req.user.id,requestId,async tx=>{
   const selected=await tx.case.findFirst({where:{id:req.params.caseId,active:true},include:{rewards:{where:{active:true}}}});
   if(!selected)throw Object.assign(new Error('Кейс недоступен'),{status:404});
+  const isBotCase=selected.slug==='death-to-bots';
+  if(isBotCase&&code)throw Object.assign(new Error('Для этого кейса промокоды не применяются: требуется 250 BOT'),{status:400});
   if(selected.slug==='secret-case'){
    const totalOpenings=await tx.opening.count({where:{userId:req.user.id}});
    
@@ -190,6 +194,9 @@ router.post('/cases/:caseId/open',auth,async(req,res,next)=>{try{
    if(await tx.promoRedemption.findUnique({where:{promoId_userId:{promoId:promo.id,userId:req.user.id}}}))throw Object.assign(new Error('Промокод уже использован'),{status:409});
    const used=await tx.promoCode.updateMany({where:{id:promo.id,active:true,uses:{lt:promo.maxUses}},data:{uses:{increment:1}}});
    if(used.count!==1)throw Object.assign(new Error('Лимит использований промокода исчерпан'),{status:409});
+  }else if(isBotCase){
+   const charged=await tx.$executeRawUnsafe('UPDATE "User" SET bot_balance=bot_balance-250 WHERE id=$1 AND bot_balance>=250',req.user.id);
+   if(charged!==1)throw Object.assign(new Error('Недостаточно BOT. Для открытия нужно 250 BOT.'),{status:400});
   }else{
    const charged=await tx.user.updateMany({where:{id:req.user.id,balance:{gte:selected.price}},data:{balance:{decrement:selected.price}}});
    if(charged.count!==1)throw Object.assign(new Error('Недостаточно баллов для открытия кейса'),{status:400});
@@ -201,11 +208,14 @@ router.post('/cases/:caseId/open',auth,async(req,res,next)=>{try{
   if(promo)await tx.promoRedemption.create({data:{promoId:promo.id,userId:req.user.id}});
   if(promo)await tx.$executeRaw`UPDATE admin_case_grants SET claimed_at=NOW() WHERE promo_id=${promo.id} AND user_id=${req.user.id} AND claimed_at IS NULL`;
   const opening=await tx.opening.create({data:{userId:req.user.id,caseId:selected.id,promoCode:promo?.code??null,rewardSnapshot:{id:reward.id,name:reward.name,icon:reward.icon,isLoss:reward.isLoss,rarity}}});
-  if(!promo)await tx.walletTransaction.create({data:{userId:req.user.id,amount:-selected.price,type:'case_open',note:'Открытие кейса: '+selected.name,openingId:opening.id}});
+  if(!promo){
+   if(isBotCase)await tx.$executeRawUnsafe('INSERT INTO bot_wallet_transactions (user_id,amount,type,note) VALUES ($1,$2,$3,$4)',req.user.id,-250,'bot_case_open','Открытие кейса: '+selected.name);
+   else await tx.walletTransaction.create({data:{userId:req.user.id,amount:-selected.price,type:'case_open',note:'Открытие кейса: '+selected.name,openingId:opening.id}});
+  }
   await creditPointsReward(tx,req.user.id,opening.id,{id:reward.id,name:reward.name,isLoss:reward.isLoss},selected.name);
   await recordProgress(tx,req.user.id,opening.id,{id:reward.id,name:reward.name,icon:reward.icon,isLoss:reward.isLoss,rarity});
-  const user=await tx.user.findUnique({where:{id:req.user.id},select:{balance:true,xp:true}});
-  return {opening,reward:{name:reward.name,icon:reward.icon,isLoss:reward.isLoss,rarity},caseName:selected.name,price:promo?0:selected.price,balance:user.balance,xp:user.xp};
+  const user=await tx.user.findUnique({where:{id:req.user.id},select:{balance:true,xp:true,botBalance:true}});
+  return {opening,reward:{name:reward.name,icon:reward.icon,isLoss:reward.isLoss,rarity},caseName:selected.name,price:promo?0:(isBotCase?250:selected.price),currency:isBotCase?'BOT':'POINTS',balance:user.balance,botBalance:user.botBalance,xp:user.xp};
  });
   const outcome=execution.value;
   if(!execution.replayed)void notifyAdminCaseDrop({player:req.user,caseName:outcome.caseName,reward:outcome.reward,price:outcome.price,promoCode:code||null,openingId:outcome.opening?.id});
@@ -217,6 +227,7 @@ router.post('/cases/:caseId/open-batch',auth,async(req,res,next)=>{try{
   const execution=await idempotentCaseOpen(req.user.id,requestId,async tx=>{
   const selected=await tx.case.findFirst({where:{id:req.params.caseId,active:true},include:{rewards:{where:{active:true}}}});
   if(!selected)throw Object.assign(new Error('Кейс недоступен'),{status:404});
+  if(selected.slug==='death-to-bots')throw Object.assign(new Error('Кейс «СМЕРТЬ БОТАМ» открывается по одному разу за 250 BOT.'),{status:400});
   if(selected.slug==='secret-case'){
    const totalOpenings=await tx.opening.count({where:{userId:req.user.id}});
    
