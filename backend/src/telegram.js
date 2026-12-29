@@ -152,6 +152,22 @@ export function startTelegramBot() {
     await prisma.$executeRawUnsafe('INSERT INTO kf_leader_actions (telegram_id, action, user_id, game_nick, amount) VALUES ($1,$2,$3,$4,$5)', telegramId, 'give_kf_points', user.id, user.gameNick || nick, amount);
     return send(chatId, '✅ <b>БАЛЛЫ КФ ВЫДАНЫ</b>\\n\\n👤 Игрок: <b>' + escapeHtml(user.gameNick || nick) + '</b>\\n➕ Выдано: <b>' + amount.toLocaleString('ru-RU') + ' баллов КФ</b>\\n🪙 Новый баланс КФ: <b>' + Number(updated.kfBalance).toLocaleString('ru-RU') + '</b>');
   }
+  async function giveBotPoints(chatId, telegramId, parts) {
+    if (!await kfManagerOnly(chatId, telegramId)) return;
+    const nick = String(parts[1] || '').trim();
+    const amount = Number(parts[2]);
+    if (!nick || !Number.isSafeInteger(amount) || amount < 1 || amount > 100000000) return send(chatId, 'Формат: <code>/givebotpoints ИгровойНик Количество</code>\\nПример: <code>/givebotpoints Player_Nick 250</code>\\nВыдаёт отдельную валюту BOT для кейса «СМЕРТЬ БОТАМ».');
+    const user = await prisma.user.findFirst({ where: { gameNick: { equals: nick, mode: 'insensitive' } }, select: { id: true, gameNick: true } });
+    if (!user) return send(chatId, '❌ Игрок с таким игровым ником не найден.');
+    const updated = await prisma.$transaction(async tx => {
+      const result = await tx.user.update({ where: { id: user.id }, data: { botBalance: { increment: amount } }, select: { botBalance: true } });
+      await tx.$executeRawUnsafe('INSERT INTO bot_wallet_transactions (user_id,amount,type,note) VALUES ($1,$2,$3,$4)', user.id, amount, 'manual_bot_grant', 'Ручная выдача BOT через Telegram (' + telegramId + ')');
+      await tx.$executeRawUnsafe('INSERT INTO kf_leader_actions (telegram_id, action, user_id, game_nick, amount) VALUES ($1,$2,$3,$4,$5)', telegramId, 'give_bot_points', user.id, user.gameNick || nick, amount);
+      return result;
+    });
+    return send(chatId, '✅ <b>BOT ВЫДАНЫ</b>\\n\\n👤 Игрок: <b>' + escapeHtml(user.gameNick || nick) + '</b>\\n➕ Выдано: <b>' + amount.toLocaleString('ru-RU') + ' BOT</b>\\n🤖 Новый баланс: <b>' + Number(updated.botBalance).toLocaleString('ru-RU') + ' BOT</b>');
+  }
+
   async function listKfPurchases(chatId, telegramId, parts) {
     if (!await kfManagerOnly(chatId, telegramId)) return;
     const pageSize = 10;
@@ -283,6 +299,7 @@ export function startTelegramBot() {
         '\n\n<b>🛡 Руководитель КФ</b>\n' +
         '/givepoints Ник Количество — начислить обычные баллы сайта.\n' +
         '/givekfpoints Ник Количество — начислить отдельные баллы КФ для магазина. Пример: <code>/givekfpoints Player_Nick 50</code>.\n' +
+        '/givebotpoints Ник Количество — вручную начислить отдельную валюту BOT для кейса «СМЕРТЬ БОТАМ».\n' +
         '/setkf Ник — выдать игроку роль КФ.\n' +
         '/removekf Ник — снять роль КФ.\n' +
         '/kfpurchases — история покупок магазина КФ; добавьте номер страницы, например <code>/kfpurchases 2</code>.\n' +
@@ -352,6 +369,7 @@ export function startTelegramBot() {
     if (cmd === '/givecase' || cmd === '/givecases') return giveCases(chatId, telegramId, parts);
     if (cmd === '/givepoints') return givePoints(chatId, telegramId, parts);
     if (cmd === '/givekfpoints') return giveKfPoints(chatId, telegramId, parts);
+    if (cmd === '/givebotpoints') return giveBotPoints(chatId, telegramId, parts);
     if (cmd === '/setkf') return changeKfRole(chatId, telegramId, parts, true);
     if (cmd === '/removekf') return changeKfRole(chatId, telegramId, parts, false);
     if (cmd === '/kfpurchases') return listKfPurchases(chatId, telegramId, parts);
@@ -361,7 +379,7 @@ export function startTelegramBot() {
         orderBy: { createdAt: 'asc' }, take: 30
       });
       if (!cases.length) return send(chatId, '🎁 Сейчас нет активных кейсов.');
-      const lines = cases.map(c => `${escapeHtml(c.icon)} <b>${escapeHtml(c.name)}</b> — ${Number(c.price).toLocaleString('ru-RU')} 🪙`);
+      const lines = cases.map(c => `${escapeHtml(c.icon)} <b>${escapeHtml(c.name)}</b> — ${Number(c.price).toLocaleString('ru-RU')} ${c.name === 'СМЕРТЬ БОТАМ' ? 'BOT' : '🪙'}`);
       return send(chatId, `🎁 <b>АКТИВНЫЕ КЕЙСЫ (${cases.length})</b>\n\n${lines.join('\n')}`);
     }
     if (cmd === '/top' || cmd === '/leaderboard') {
