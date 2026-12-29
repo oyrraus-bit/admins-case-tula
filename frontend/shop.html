@@ -88,7 +88,7 @@ header{position:sticky;top:0;z-index:5;border-bottom:1px solid var(--line);backg
  const API=(document.querySelector('meta[name="api-base"]')?.content||location.origin).replace(/\/$/,'');
  const $=id=>document.getElementById(id);
  const token=key=>{try{return localStorage.getItem(key)||sessionStorage.getItem(key)||''}catch(_){return ''}};
- let access=token('act_access'),refresh=token('act_refresh'),products=[];
+ let access=token('act_access'),refresh=token('act_refresh'),products=[],canPurchase=false;
  const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
  async function request(path,opts={},auth=true){
   const headers={'Content-Type':'application/json',...(opts.headers||{})};if(auth&&access)headers.Authorization='Bearer '+access;
@@ -114,8 +114,8 @@ header{position:sticky;top:0;z-index:5;border-bottom:1px solid var(--line);backg
    else{const row=document.createElement('div');row.className='outcome';row.textContent=p.key==='remove_warning'?'Снятие предупреждения по заявке':'Снятие выговора по заявке';outcomes.append(row)}
    const buy=document.createElement('button');buy.className='buy';buy.type='button';
    const left=p.limits===null?null:Math.max(0,p.limits-(p.usedToday||0));
-   buy.textContent=left===null?'КУПИТЬ':left>0?'КРУТИТЬ · ОСТАЛОСЬ '+left+'/3':'ЛИМИТ НА СЕГОДНЯ';
-   buy.disabled=left===0;buy.onclick=()=>purchase(p,buy);
+   buy.textContent=!canPurchase?'ТОЛЬКО ДЛЯ КФ':left===null?'КУПИТЬ':left>0?'КРУТИТЬ · ОСТАЛОСЬ '+left+'/3':'ЛИМИТ НА СЕГОДНЯ';
+   buy.disabled=!canPurchase||left===0;buy.onclick=()=>purchase(p,buy);
    card.append(top,title,desc,outcomes,buy);host.append(card)
   });
  }
@@ -170,8 +170,10 @@ header{position:sticky;top:0;z-index:5;border-bottom:1px solid var(--line);backg
   if(!access&&!refresh){location.href='/';return}
   try{
    const me=await request('/api/auth/me');
-   if(me.user.role!=='kf'&&me.user.role!=='admin'){alert('Магазин доступен только кураторам форума.');location.href='/';return}
-   $('balance').textContent=Number(me.user.balance).toLocaleString('ru-RU');await loadData();
+   canPurchase=me.user.role==='kf'||me.user.role==='admin';
+   $('balance').textContent=Number(me.user.balance).toLocaleString('ru-RU');
+   if(!canPurchase){document.querySelector('.eyebrow').textContent='PUBLIC VIEW / PURCHASES DISABLED';document.querySelector('.hero p').textContent='Каталог магазина доступен для просмотра всем авторизованным пользователям. Покупки и участие в рулетках доступны только кураторам форума с префиксом КФ.';document.querySelector('.section-head small').textContent='Просмотр каталога · покупки только для КФ'}
+   await loadData();
   }catch(e){alert(e.message);location.href='/'}
  }
  $('refresh').onclick=async()=>{try{await loadData()}catch(e){alert(e.message)}};
