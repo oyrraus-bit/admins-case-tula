@@ -218,7 +218,7 @@ router.post('/cases/:caseId/open',auth,async(req,res,next)=>{try{
   return {opening,reward:{name:reward.name,icon:reward.icon,isLoss:reward.isLoss,rarity},caseName:selected.name,price:promo?0:(isBotCase?250:selected.price),currency:isBotCase?'BOT':'POINTS',balance:user.balance,botBalance:user.botBalance,xp:user.xp};
  });
   const outcome=execution.value;
-  if(!execution.replayed)void notifyAdminCaseDrop({player:req.user,caseName:outcome.caseName,reward:outcome.reward,price:outcome.price,promoCode:code||null,openingId:outcome.opening?.id});
+  if(!execution.replayed)void notifyAdminCaseDrop({player:req.user,caseName:outcome.caseName,reward:outcome.reward,price:outcome.price,currency:outcome.currency==='BOT'?'BOT':'баллов',promoCode:code||null,openingId:outcome.opening?.id});
   res.status(201).json(outcome);
 }catch(e){next(e)}});
 
