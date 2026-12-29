@@ -110,9 +110,9 @@ html{scroll-behavior:smooth;scroll-padding-top:82px}
 </style>
 </head>
 <body>
-<header><div class="wrap nav"><a class="brand" href="/">NIGHTSHIFT <span>· МАГАЗИН КФ</span></a><div class="nav-right"><div class="pill">БАЛАНС: <b id="balance">—</b></div><a class="back" href="/">← НА САЙТ</a></div></div></header>
+<header><div class="wrap nav"><a class="brand" href="/">NIGHTSHIFT <span>· МАГАЗИН КФ</span></a><div class="nav-right"><div class="pill">БАЛАНС КФ: <b id="balance">—</b></div><a class="back" href="/">← НА САЙТ</a></div></div></header>
 <main class="wrap">
-<section class="hero"><div class="eyebrow">CURATOR ACCESS / PRIVATE STORE</div><h1>Магазин кураторов форума</h1><p>Покупки оплачиваются обычными баллами аккаунта. Результаты рулеток выбирает сервер. Денежные награды и снятие взысканий оформляются как заявки для ручной выдачи администрацией.</p><div class="rules"><span class="rule" id="limitRule">До 3 рулеток каждого вида за день</span><span class="rule">Сброс лимита ежедневно в 00:00 МСК</span><span class="rule">ИВ выдаются вручную</span></div></section>
+<section class="hero"><div class="eyebrow">CURATOR ACCESS / PRIVATE STORE</div><h1>Магазин кураторов форума</h1><p>Покупки оплачиваются отдельными баллами КФ. Обычный баланс сайта не затрагивается. Результаты рулеток выбирает сервер. Денежные награды и снятие взысканий оформляются как заявки для ручной выдачи администрацией.</p><div class="rules"><span class="rule" id="limitRule">До 3 рулеток каждого вида за день</span><span class="rule">Сброс лимита ежедневно в 00:00 МСК</span><span class="rule">ИВ выдаются вручную</span></div></section>
 <div class="section-head"><div><h2>Каталог</h2><small>Выбери товар или испытай удачу</small></div><button class="back" id="refresh">↻ ОБНОВИТЬ</button></div>
 <div class="grid" id="products"><div class="empty">Загружаем магазин…</div></div>
 <div class="section-head"><div><h2>Мои покупки</h2><small>История заказов и результаты рулеток</small></div></div>
@@ -146,7 +146,7 @@ html{scroll-behavior:smooth;scroll-padding-top:82px}
    const card=document.createElement('article');card.className='product';card.style.setProperty('--card-index',index);
    const top=document.createElement('div');top.className='product-top';
    const icon=document.createElement('div');icon.className='icon';icon.textContent=p.icon||'🎁';
-   const price=document.createElement('span');price.className='price';price.textContent=p.cost+' БАЛЛОВ';top.append(icon,price);
+   const price=document.createElement('span');price.className='price';price.textContent=p.cost+' БАЛЛОВ КФ';top.append(icon,price);
    const title=document.createElement('h2');title.textContent=p.name;
    const desc=document.createElement('p');
    desc.textContent=p.key==='conversion_100'?'Обмен 100 баллов на 500 000 игровых валют. Выдача вручную.':p.kind==='roulette'?'Шанс на каждый приз одинаковый. Результат определяется сервером.': 'Оформи заявку на снятие взыскания. Администратор проверит и выполнит её.';
@@ -187,7 +187,7 @@ html{scroll-behavior:smooth;scroll-padding-top:82px}
  }
  async function purchase(p,button){
   if(activePurchase||button.disabled)return;
-  if(!confirm('Купить «'+p.name+'» за '+p.cost+' баллов?'))return;
+  if(!confirm('Купить «'+p.name+'» за '+p.cost+' баллов КФ?'))return;
   activePurchase=true;
   const requestId=pendingRequestIds[p.key]||(pendingRequestIds[p.key]=makeRequestId());
   button.disabled=true;button.textContent='ОФОРМЛЯЕМ…';button.closest('.product')?.classList.add('is-busy');
@@ -198,14 +198,14 @@ html{scroll-behavior:smooth;scroll-padding-top:82px}
    if(p.kind==='roulette'){await animateRoulette(p,result.reward)}
    $('spin').style.display='none';$('resultIcon').textContent=result.reward?.icon||p.icon;
    $('resultTitle').textContent=result.reward?.name||'Покупка оформлена';
-   $('resultText').textContent=result.status==='pending'?'Заявка отправлена администрации. Выдача будет выполнена вручную.':result.credited>0?'Начислено '+Number(result.credited).toLocaleString('ru-RU')+' баллов. Новый баланс: '+Number(result.balance).toLocaleString('ru-RU')+'.':'Результат сохранён. Новый баланс: '+Number(result.balance).toLocaleString('ru-RU')+' баллов.';
+   $('resultText').textContent=result.status==='pending'?'Заявка отправлена администрации. Выдача будет выполнена вручную.':result.credited>0?'Начислено '+Number(result.credited).toLocaleString('ru-RU')+' баллов КФ. Новый баланс КФ: '+Number(result.balance).toLocaleString('ru-RU')+'.':'Результат сохранён. Новый баланс: '+Number(result.balance).toLocaleString('ru-RU')+' баллов.';
    const rewardName=String(result.reward?.name||'').toLocaleLowerCase('ru-RU');const lost=result.status!=='pending'&&/(проигрыш|ничего не выпало|пусто|не повезло|0 баллов)/i.test(rewardName);
    const resultModal=$('resultModal').querySelector('.modal');resultModal.classList.remove('result-error','result-lose','result-win');resultModal.classList.add(lost?'result-lose':'result-win');
    if(lost){$('resultTitle').textContent='В этот раз без приза';$('resultText').textContent='Попробуй ещё раз — удача может улыбнуться в следующий раз.'}
    toast(lost?'Раунд завершён':'Покупка успешно оформлена',lost?'error':'success');
    $('balance').textContent=Number(result.balance).toLocaleString('ru-RU');
    await loadData();
-  }catch(e){const low=insufficient(e.message);showResult(low?'🪙':'⚠️',low?'Недостаточно баллов':'Не удалось выполнить действие',low?'На балансе не хватает баллов для этой покупки. Пополни баланс и попробуй снова.':e.message,false,'error');toast(low?'Недостаточно баллов для покупки':e.message,'error');try{await loadData()}catch(_){}}
+  }catch(e){const low=insufficient(e.message);showResult(low?'🪙':'⚠️',low?'Недостаточно баллов':'Не удалось выполнить действие',low?'На балансе КФ не хватает баллов для этой покупки. Пополни баланс и попробуй снова.':e.message,false,'error');toast(low?'Недостаточно баллов для покупки':e.message,'error');try{await loadData()}catch(_){}}
   finally{activePurchase=false;button.disabled=false;button.closest('.product')?.classList.remove('is-busy');button.textContent=button.dataset.originalText||button.textContent}
  }
  async function loadData(){
@@ -219,7 +219,7 @@ html{scroll-behavior:smooth;scroll-padding-top:82px}
    const item=document.createElement('article');item.className='history-item';const top=document.createElement('div');top.className='history-top';
    const title=document.createElement('b');title.textContent=p.productName;
    const status=document.createElement('span');status.className='status';status.textContent=p.status==='pending'?'ОЖИДАЕТ ВЫДАЧИ':p.status==='rejected'?'ОТКЛОНЕНО':'ВЫПОЛНЕНО';
-   top.append(title,status);const reward=document.createElement('small');reward.textContent='Результат: '+(p.reward?.name||'—')+' · '+p.cost+' баллов · '+new Date(p.createdAt).toLocaleString('ru-RU');item.append(top,reward);host.append(item)
+   top.append(title,status);const reward=document.createElement('small');reward.textContent='Результат: '+(p.reward?.name||'—')+' · '+p.cost+' баллов КФ · '+new Date(p.createdAt).toLocaleString('ru-RU');item.append(top,reward);host.append(item)
   });
  }
  async function init(){
@@ -227,7 +227,7 @@ html{scroll-behavior:smooth;scroll-padding-top:82px}
   try{
    const me=await request('/api/auth/me');
    canPurchase=me.user.role==='kf'||me.user.role==='admin';
-   $('balance').textContent=Number(me.user.balance).toLocaleString('ru-RU');
+   $('balance').textContent=Number(me.user.kfBalance||0).toLocaleString('ru-RU');
    if(!canPurchase){document.querySelector('.eyebrow').textContent='PUBLIC VIEW / PURCHASES DISABLED';document.querySelector('.hero p').textContent='Каталог магазина доступен для просмотра всем авторизованным пользователям. Покупки и участие в рулетках доступны только кураторам форума с префиксом КФ.';document.querySelector('.section-head small').textContent='Просмотр каталога · покупки только для КФ'}
    await loadData();
   }catch(e){alert(e.message);location.href='/'}
