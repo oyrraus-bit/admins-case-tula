@@ -23,6 +23,12 @@ const cases = [
     ]
   },
   {
+    slug: 'death-to-bots', name: 'СМЕРТЬ БОТАМ',
+    description: 'Особый кейс за отдельную валюту BOT. Открытие стоит 250 BOT. Призы скоро появятся.',
+    category: 'special', icon: '🤖', price: 250,
+    rewards: []
+  },
+  {
     slug: 'bomb99', name: '99% БОМБА',
     description: 'Экстремальный кейс: почти всегда бомба, но есть шанс сорвать +50 млн ИВ',
     category: 'season', icon: '💣',
@@ -46,6 +52,7 @@ try {
   const passwordHash = await bcrypt.hash(password, 12);
   // Apply the additive KF wallet migration before Prisma reads the User model.
   await prisma.$executeRawUnsafe('ALTER TABLE "User" ADD COLUMN IF NOT EXISTS kf_balance INTEGER NOT NULL DEFAULT 0');
+  await prisma.$executeRawUnsafe('ALTER TABLE "User" ADD COLUMN IF NOT EXISTS bot_balance INTEGER NOT NULL DEFAULT 0');
   await prisma.user.upsert({
     where: { email },
     update: { passwordHash, role: 'admin' },
