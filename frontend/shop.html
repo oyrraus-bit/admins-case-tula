@@ -120,7 +120,7 @@ html{scroll-behavior:smooth;scroll-padding-top:82px}
  const API=(document.querySelector('meta[name="api-base"]')?.content||location.origin).replace(/\/$/,'');
  const $=id=>document.getElementById(id);
  const token=key=>{try{return localStorage.getItem(key)||sessionStorage.getItem(key)||''}catch(_){return ''}};
- let access=token('act_access'),refresh=token('act_refresh'),products=[],canPurchase=false;
+ let access=token('act_access'),refresh=token('act_refresh'),products=[],canPurchase=false,activePurchase=false;\n const pendingRequestIds={};\n const makeRequestId=()=>window.crypto?.randomUUID?.()||('kf_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,14));
  const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
  async function request(path,opts={},auth=true){
   const headers={'Content-Type':'application/json',...(opts.headers||{})};if(auth&&access)headers.Authorization='Bearer '+access;
@@ -180,7 +180,7 @@ html{scroll-behavior:smooth;scroll-padding-top:82px}
   button.disabled=true;button.textContent='ОФОРМЛЯЕМ…';button.closest('.product')?.classList.add('is-busy');
   showResult(p.icon,'Запускаем…','Сервер проверяет баланс и доступность покупки.',true);
   try{
-   const result=await request('/api/kf-shop/purchase',{method:'POST',body:JSON.stringify({productKey:p.key})});
+   const result=await request('/api/kf-shop/purchase',{method:'POST',body:JSON.stringify({productKey:p.key,requestId})});\n   delete pendingRequestIds[p.key];
    if(p.kind==='roulette'){await animateRoulette(p,result.reward)}
    $('spin').style.display='none';$('resultIcon').textContent=result.reward?.icon||p.icon;
    $('resultTitle').textContent=result.reward?.name||'Покупка оформлена';
@@ -192,7 +192,7 @@ html{scroll-behavior:smooth;scroll-padding-top:82px}
    $('balance').textContent=Number(result.balance).toLocaleString('ru-RU');
    await loadData();
   }catch(e){const low=insufficient(e.message);showResult(low?'🪙':'⚠️',low?'Недостаточно баллов':'Не удалось выполнить действие',low?'На балансе не хватает баллов для этой покупки. Пополни баланс и попробуй снова.':e.message,false,'error');toast(low?'Недостаточно баллов для покупки':e.message,'error');try{await loadData()}catch(_){}}
-  finally{button.disabled=false;button.closest('.product')?.classList.remove('is-busy');button.textContent=button.dataset.originalText||button.textContent}
+  finally{activePurchase=false;button.disabled=false;button.closest('.product')?.classList.remove('is-busy');button.textContent=button.dataset.originalText||button.textContent}
  }
  async function loadData(){
   const [catalog,history]=await Promise.all([request('/api/kf-shop/catalog'),request('/api/kf-shop/purchases')]);
