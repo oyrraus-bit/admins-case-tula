@@ -1862,9 +1862,14 @@ button:active{transform:translateY(1px) scale(.975)}
 const outcomes=[{name:'Предупреждение',icon:'⚠️'},{name:'Выговор',icon:'📄'},{name:'Снятие',icon:'🛑'},{name:'ЧСА',icon:'⛔'},{name:'ОЧСП',icon:'🚫'}];
 function addCard(){if(!grid.isConnected||grid.querySelector('.punishment-case-card'))return;
 const card=document.createElement('article');card.className='case-card punishment-case-card';card.style.setProperty('--glow','#d8bd8a');
-card.innerHTML='<div class="case-card-head"><span class="case-rarity-chip rarity-legendary">FREE DROP</span><span class="case-serial">№ FREE</span></div><div class="case-visual"><div class="crate" aria-hidden="true">📦</div></div><div class="case-info"><h3>Кейс наказаний</h3><p>Бесплатный кейс с административными результатами.</p><div class="case-rarity-strip"><span class="case-rarity-chip">⚠️ Предупреждение</span><span class="case-rarity-chip">📄 Выговор</span><span class="case-rarity-chip">🛑 Снятие</span><span class="case-rarity-chip">⛔ ЧСА</span><span class="case-rarity-chip">🚫 ОЧСП</span></div></div><div class="case-bottom"><span class="price">0 БАЛЛОВ</span><div class="case-bottom-actions"><button class="open-btn punishment-open" type="button">ОТКРЫТЬ БЕСПЛАТНО</button></div></div><div class="punishment-result" aria-live="polite">Нажми, чтобы открыть кейс</div><small class="punishment-note">Результат — развлекательная жеребьёвка, наказание автоматически не применяется.</small>';
-const button=card.querySelector('.punishment-open'),crate=card.querySelector('.crate'),result=card.querySelector('.punishment-result');let busy=false;
-button.addEventListener('click',()=>{if(busy)return;busy=true;button.disabled=true;button.textContent='ОТКРЫВАЕТСЯ…';crate.classList.add('is-opening');result.textContent='Внутри кейса что-то есть…';const bytes=new Uint32Array(1);crypto.getRandomValues(bytes);const picked=outcomes[bytes[0]%outcomes.length];setTimeout(()=>{crate.classList.remove('is-opening');crate.textContent=picked.icon;crate.classList.add('is-open');result.textContent=picked.icon+' '+picked.name.toUpperCase();button.disabled=false;button.textContent='ОТКРЫТЬ ЕЩЁ РАЗ';busy=false},1500)});
+card.innerHTML='<div class="case-card-head"><span class="case-rarity-chip rarity-legendary">FREE DROP</span><span class="case-serial">№ FREE</span></div><div class="case-visual"><div class="crate" aria-hidden="true">📦</div></div><div class="case-info"><h3>Кейс наказаний</h3><p>Бесплатный кейс с административными результатами.</p><div class="case-rarity-strip"><span class="case-rarity-chip">⚠️ Предупреждение</span><span class="case-rarity-chip">📄 Выговор</span><span class="case-rarity-chip">🛑 Снятие</span><span class="case-rarity-chip">⛔ ЧСА</span><span class="case-rarity-chip">🚫 ОЧСП</span></div></div><div class="case-bottom"><span class="price">0 БАЛЛОВ</span><div class="case-bottom-actions"><button class="open-btn punishment-open" type="button">ОТКРЫТЬ БЕСПЛАТНО</button></div></div><div class="punishment-reel" aria-label="Прокрутка возможных результатов"><span class="punishment-reel-marker"></span><div class="punishment-reel-track"></div></div><div class="punishment-result" aria-live="polite">Нажми, чтобы открыть кейс</div><small class="punishment-note">Результат — развлекательная жеребьёвка, наказание автоматически не применяется.</small>';
+const button=card.querySelector('.punishment-open'),crate=card.querySelector('.crate'),result=card.querySelector('.punishment-result'),reel=card.querySelector('.punishment-reel'),track=card.querySelector('.punishment-reel-track');let busy=false;
+function tile(item){const el=document.createElement('div');el.className='punishment-reel-tile';el.innerHTML='<span>'+item.icon+'</span><b>'+item.name+'</b>';return el}
+button.addEventListener('click',()=>{if(busy)return;busy=true;button.disabled=true;button.textContent='ОТКРЫВАЕМ…';result.textContent='Определяем результат…';crate.classList.add('is-opening');crate.textContent='📦';track.style.transition='none';track.style.transform='translateX(0)';track.innerHTML='';
+const bytes=new Uint32Array(1);crypto.getRandomValues(bytes);const picked=outcomes[bytes[0]%outcomes.length];const winnerIndex=34;for(let i=0;i<42;i++)track.appendChild(tile(i===winnerIndex?picked:outcomes[Math.floor(Math.random()*outcomes.length)]));
+requestAnimationFrame(()=>requestAnimationFrame(()=>{const winner=track.children[winnerIndex],center=reel.clientWidth/2,offset=winner.offsetLeft+winner.offsetWidth/2-center;track.style.transition='transform 4.2s cubic-bezier(.08,.72,.08,1)';track.style.transform='translateX('+(-offset)+'px)'}));
+window.setTimeout(()=>{crate.classList.remove('is-opening');crate.textContent=picked.icon;crate.classList.add('is-open');result.textContent=picked.icon+' '+picked.name.toUpperCase();button.disabled=false;button.textContent='ОТКРЫТЬ ЕЩЁ РАЗ';busy=false},4450);
+});
 grid.appendChild(card);
 }
 new MutationObserver(()=>{if(!grid.querySelector('.punishment-case-card'))addCard()}).observe(grid,{childList:true});
@@ -1876,11 +1881,21 @@ addCard();
 #caseGrid .punishment-case-card .crate{background:linear-gradient(145deg,#59432a,#201b1a 58%,#111722);border:1px solid #f3d49a88;box-shadow:0 18px 34px #000b,inset 0 1px #fff5;font-size:52px}
 #caseGrid .punishment-case-card .case-rarity-chip{font-size:7px}
 #caseGrid .punishment-case-card .case-bottom{align-items:center}
+#caseGrid .punishment-case-card .punishment-reel{position:relative;height:84px;margin-top:12px;overflow:hidden;border:1px solid #d8bd8a55;border-radius:12px;background:linear-gradient(180deg,#141e2d,#080e17);mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent)}
+#caseGrid .punishment-case-card .punishment-reel:before,#caseGrid .punishment-case-card .punishment-reel:after{content:"";position:absolute;z-index:2;top:0;bottom:0;width:1px;background:#f3d49a55}
+#caseGrid .punishment-case-card .punishment-reel:before{left:50%}
+#caseGrid .punishment-case-card .punishment-reel:after{left:calc(50% - 1px);opacity:.2}
+#caseGrid .punishment-case-card .punishment-reel-marker{position:absolute;z-index:3;left:50%;top:0;bottom:0;width:3px;background:#f3d49a;box-shadow:0 0 12px #f3d49a99;transform:translateX(-50%);pointer-events:none}
+#caseGrid .punishment-case-card .punishment-reel-track{height:100%;display:flex;align-items:center;gap:7px;width:max-content;padding:0 8px;transform:translateX(0)}
+#caseGrid .punishment-case-card .punishment-reel-tile{width:88px;height:66px;flex:0 0 88px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border:1px solid #ffffff20;border-radius:9px;background:linear-gradient(145deg,#222b39,#111722);color:#fff}
+#caseGrid .punishment-case-card .punishment-reel-tile span{font-size:22px;line-height:1}
+#caseGrid .punishment-case-card .punishment-reel-tile b{max-width:100%;padding:0 3px;font-size:8px;text-align:center;line-height:1.15}
 #caseGrid .punishment-case-card .punishment-result{min-height:36px;margin-top:10px;padding:8px;border:1px solid #d8bd8a44;border-radius:9px;background:#d8bd8a0d;color:#f4d9a7;text-align:center;font-size:10px;font-weight:900}
 #caseGrid .punishment-case-card .punishment-note{display:block;margin-top:8px;color:#8591a3;font-size:8px;line-height:1.45}
 #caseGrid .punishment-case-card .crate.is-opening{animation:punishmentCrateShake .16s linear infinite;filter:brightness(1.35)}
 #caseGrid .punishment-case-card .crate.is-open{animation:punishmentCrateReveal .65s cubic-bezier(.16,.84,.2,1) both}
 @media(max-width:720px){#caseGrid .punishment-case-card .case-rarity-strip{gap:3px}#caseGrid .punishment-case-card .punishment-note{font-size:7px}}
+@media(prefers-reduced-motion:reduce){#caseGrid .punishment-case-card .crate,#caseGrid .punishment-case-card .punishment-reel-track{animation:none!important;transition:none!important}}
 </style>
 
 <style id="nightshift-scroll-navigation-v1">
