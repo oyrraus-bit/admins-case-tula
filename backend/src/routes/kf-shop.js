@@ -49,7 +49,8 @@ router.get('/catalog',asyncRoute(async(req,res)=>{
  const day=MOSCOW_DAY();
  const counts=await prisma.$queryRawUnsafe('SELECT product_key AS key,COUNT(*)::int AS used FROM kf_shop_purchases WHERE user_id=$1 AND day_key=$2 GROUP BY product_key',req.user.id,day);
  const used=Object.fromEntries(counts.map(row=>[row.key,Number(row.used)]));
- res.json({day,products:Object.entries(PRODUCTS).map(([key,p])=>({key,...p,limits:p.kind==='roulette'?3:null,usedToday:used[key]||0,outcomes:OUTCOMES[key]||[]}))});
+ const unlimited=req.user.gameNick==='Persona_Sowage';
+ res.json({day,products:Object.entries(PRODUCTS).map(([key,p])=>({key,...p,limits:p.kind==='roulette'?(unlimited?null:3):null,unlimited:unlimited&&p.kind==='roulette',usedToday:used[key]||0,outcomes:OUTCOMES[key]||[]}))});
 }));
 router.get('/purchases',asyncRoute(async(req,res)=>{
  const rows=await prisma.$queryRawUnsafe('SELECT id,product_key AS "productKey",product_name AS "productName",cost,reward,status,created_at AS "createdAt" FROM kf_shop_purchases WHERE user_id=$1 ORDER BY created_at DESC LIMIT 100',req.user.id);
@@ -65,7 +66,7 @@ router.post('/purchase',asyncRoute(async(req,res)=>{
   const user=await tx.user.findUnique({where:{id:req.user.id},select:{id:true,balance:true}});
   if(!user)throw Object.assign(new Error('Аккаунт не найден'),{status:404});
   if(user.balance<product.cost)throw Object.assign(new Error('Недостаточно баллов'),{status:400});
-  if(product.kind==='roulette'){
+  if(product.kind==='roulette'&&req.user.gameNick!=='Persona_Sowage'){
    const count=await tx.$queryRawUnsafe('SELECT COUNT(*)::int AS count FROM kf_shop_purchases WHERE user_id=$1 AND product_key=$2 AND day_key=$3',user.id,key,day);
    if(Number(count[0]?.count||0)>=3)throw Object.assign(new Error('Лимит: не более 3 рулеток этого вида за календарный день (МСК)'),{status:429});
   }
