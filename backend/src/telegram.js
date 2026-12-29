@@ -5,7 +5,7 @@ const API = 'https://api.telegram.org';
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
 const escapeHtml = value => String(value ?? '').replace(/[&<>"]/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]));
 
-export async function notifyAdminCaseDrop({ player, caseName, reward, price = 0, promoCode = null, openingId = null, batchIndex = null, batchCount = null }) {
+export async function notifyAdminCaseDrop({ player, caseName, reward, price = 0, currency = 'баллов', promoCode = null, openingId = null, batchIndex = null, batchCount = null }) {
   const token = process.env.TELEGRAM_BOT_TOKEN;
   const admins = [...new Set((process.env.TELEGRAM_ADMIN_IDS || '').split(',').map(id => id.trim()).filter(Boolean))];
   if (!token || !admins.length) return;
@@ -19,7 +19,7 @@ export async function notifyAdminCaseDrop({ player, caseName, reward, price = 0,
     '🎁 Кейс: <b>' + safe(caseName || 'Кейс') + '</b>',
     (reward?.icon ? safe(reward.icon) + ' ' : '🏆 ') + 'Результат: <b>' + safe(reward?.name || 'Неизвестный приз') + '</b>',
     '💎 Редкость: <b>' + safe(reward?.rarity || '—') + '</b>',
-    '💰 Цена: <b>' + Number(price || 0).toLocaleString('ru-RU') + ' баллов</b>'
+    '💰 Цена: <b>' + Number(price || 0).toLocaleString('ru-RU') + ' ' + safe(currency) + '</b>'
   ];
   if (promoCode) lines.push('🎟 Промокод: <code>' + safe(promoCode) + '</code>');
   if (batchIndex && batchCount) lines.push('📦 Пакет: ' + batchIndex + '/' + batchCount);
