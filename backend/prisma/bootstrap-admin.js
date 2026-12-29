@@ -44,6 +44,8 @@ try {
     throw new Error('Set ADMIN_EMAIL and a unique ADMIN_PASSWORD of at least 14 characters in Render environment.');
   }
   const passwordHash = await bcrypt.hash(password, 12);
+  // Apply the additive KF wallet migration before Prisma reads the User model.
+  await prisma.$executeRawUnsafe('ALTER TABLE "User" ADD COLUMN IF NOT EXISTS kf_balance INTEGER NOT NULL DEFAULT 0');
   await prisma.user.upsert({
     where: { email },
     update: { passwordHash, role: 'admin' },
