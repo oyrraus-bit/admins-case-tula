@@ -166,7 +166,7 @@
     if(!s.cases.length){host.replaceChildren();const loading=document.createElement('div');loading.className='case-load-state';loading.textContent='ЗАГРУЖАЕМ КОЛЛЕКЦИЮ КЕЙСОВ…';host.append(loading)}
     try{
       const d=await api('/api/cases');
-      s.cases=Array.isArray(d.cases)?d.cases:[];
+      s.cases=(Array.isArray(d.cases)?d.cases:[]).filter(c=>!c.daily);
       await loadSecretCaseStatus();
       renderCases();
     }catch(e){
