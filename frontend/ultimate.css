@@ -31,3 +31,23 @@ button:active{transform:translateY(1px) scale(.975)}
 @keyframes ns-particle{to{transform:translate(var(--dx),var(--dy)) scale(0);opacity:0}}
 @media(max-width:700px){.ns-sound-toggle{width:42px;height:42px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom))}:where(.case-card,.case,.roulette-card,.reward-card,.progress-card,.how-card,.panel,.shop-card,.product-card,.case-studio,.stat-card,.history-card):hover{transform:translateY(-2px)}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}.ns-reveal{opacity:1;transform:none}}
+
+
+/* ULTIMATE POLISH PASS */
+:where(.case-card,.case,.shop-card,.product-card){transform-style:preserve-3d}
+:where(.case-card,.case,.shop-card,.product-card):after{content:"";position:absolute;inset:-120% -40%;pointer-events:none;z-index:2;background:linear-gradient(110deg,transparent 42%,rgba(255,255,255,.085) 49%,rgba(80,231,255,.07) 51%,transparent 58%);transform:translateX(-45%) rotate(8deg);transition:transform .9s cubic-bezier(.2,.8,.2,1)}
+:where(.case-card,.case,.shop-card,.product-card):hover:after{transform:translateX(48%) rotate(8deg)}
+:where(.case-card,.case,.shop-card,.product-card) :where(img,.case-emblem,.case-icon){transition:transform .55s cubic-bezier(.2,.8,.2,1),filter .55s}
+:where(.case-card,.case,.shop-card,.product-card):hover :where(img,.case-emblem,.case-icon){transform:translateY(-4px) scale(1.045);filter:drop-shadow(0 10px 20px rgba(139,91,255,.3))}
+:where(.primary,.open-btn,.buy,.auth-open){box-shadow:0 8px 26px rgba(120,76,255,.17),inset 0 1px rgba(255,255,255,.18)}
+:where(.primary,.open-btn,.buy):not(:disabled):hover{box-shadow:0 12px 32px rgba(120,76,255,.28),0 0 0 1px rgba(80,231,255,.16),inset 0 1px rgba(255,255,255,.22)}
+:where(.modal,.modal-content){backdrop-filter:blur(20px) saturate(135%)}
+:where(.roulette-stage,.rouletteStage,#rouletteStage){border-color:rgba(155,107,255,.45);box-shadow:0 0 35px rgba(139,91,255,.16),inset 0 0 30px rgba(80,231,255,.04)}
+:where(.roulette-tile,.rouletteTile){border-color:rgba(180,151,255,.28);box-shadow:0 8px 26px rgba(0,0,0,.25),inset 0 1px rgba(255,255,255,.06)}
+:where(.roulette-stage.winner,.rouletteStage.winner,#rouletteStage.winner){box-shadow:0 0 0 1px rgba(255,217,139,.45),0 0 45px rgba(255,190,90,.2),inset 0 0 35px rgba(255,217,139,.08)}
+:where(.roulette-stage.running,.rouletteStage.running,#rouletteStage.running){box-shadow:0 0 0 1px rgba(80,231,255,.32),0 0 38px rgba(80,231,255,.16),inset 0 0 30px rgba(80,231,255,.06)}
+#toast,.kf-toast{box-shadow:0 14px 40px rgba(0,0,0,.42),0 0 22px rgba(139,91,255,.14);backdrop-filter:blur(16px)}
+@keyframes ns-card-arrive{0%{opacity:0;transform:translateY(18px) scale(.97)}100%{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes ns-button-pulse{0%,100%{box-shadow:0 8px 26px rgba(120,76,255,.17)}50%{box-shadow:0 8px 34px rgba(120,76,255,.32),0 0 16px rgba(80,231,255,.12)}}
+@media(prefers-reduced-motion:no-preference){.case-card,.shop-card,.product-card{animation:ns-card-arrive .55s both}.primary:not(:disabled){animation:ns-button-pulse 4.5s ease-in-out infinite}}
+@media(max-width:700px){:where(.case-card,.case,.shop-card,.product-card):after{display:none}.primary,.open-btn,.buy{min-height:46px}}
