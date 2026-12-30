@@ -3,6 +3,8 @@ import { z } from 'zod';
 import { prisma } from '../db.js';
 import { auth,adminOnly } from '../security.js';
 const router=Router(); router.use(auth,adminOnly);
+await prisma.$executeRaw`ALTER TABLE "User" ADD COLUMN IF NOT EXISTS cheat_balance INTEGER NOT NULL DEFAULT 0`;
+await prisma.$executeRaw`CREATE TABLE IF NOT EXISTS cheat_wallet_transactions (id BIGSERIAL PRIMARY KEY,user_id TEXT NOT NULL REFERENCES "User"(id) ON DELETE CASCADE,amount INTEGER NOT NULL,type TEXT NOT NULL,note TEXT NOT NULL DEFAULT '',created_at TIMESTAMPTZ NOT NULL DEFAULT NOW())`;
 await prisma.$executeRaw`CREATE TABLE IF NOT EXISTS admin_audit_logs (id BIGSERIAL PRIMARY KEY, actor_id TEXT, actor_nick TEXT NOT NULL DEFAULT '', action TEXT NOT NULL, target_id TEXT, target_label TEXT NOT NULL DEFAULT '', details JSONB NOT NULL DEFAULT '{}'::jsonb, created_at TIMESTAMPTZ NOT NULL DEFAULT NOW())`;
 const audit=async(req,action,targetId,targetLabel,details={})=>prisma.$executeRaw`INSERT INTO admin_audit_logs (actor_id,actor_nick,action,target_id,target_label,details) VALUES (${req.user.id},${req.user.gameNick||''},${action},${targetId||null},${targetLabel||''},${JSON.stringify(details)}::jsonb)`;
 const serializable=async work=>{for(let attempt=0;;attempt++){try{return await prisma.$transaction(work,{isolationLevel:'Serializable'})}catch(error){if(error?.code!=='P2034'||attempt>=2)throw error;await new Promise(resolve=>setTimeout(resolve,40*(attempt+1)))}}};
