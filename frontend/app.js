@@ -46,7 +46,7 @@
   }
   function startWalletWatcher(){walletSnapshot=walletValues(s.user);if(!walletPollTimer)walletPollTimer=setInterval(pollWallet,12000)}
   let walletPollTimer=null;
-  function updateUser(){ $('balance').textContent=s.user?Number(s.user.balance).toLocaleString('ru-RU'):'Войдите';if($('botBalance'))$('botBalance').textContent=s.user?Number(s.user.botBalance||0).toLocaleString('ru-RU'):'Войдите';$('authOpen').textContent=s.user?(s.user.gameNick||'Аккаунт'):'Войти';$('adminLink').classList.toggle('hidden',s.user?.role!=='admin');if(s.user?.role==='admin')$('adminLink').href='/admin.html';const shopLink=$('kfShopLink');if(shopLink)shopLink.classList.toggle('hidden',!s.user);$('logout').classList.toggle('hidden',!s.user); }
+  function updateUser(){ $('balance').textContent=s.user?Number(s.user.balance).toLocaleString('ru-RU'):'Войдите';if($('botBalance'))$('botBalance').textContent=s.user?Number(s.user.botBalance||0).toLocaleString('ru-RU'):'Войдите';if($('kfBalance'))$('kfBalance').textContent=s.user?Number(s.user.kfBalance||0).toLocaleString('ru-RU'):'Войдите';$('kfWallet')?.classList.toggle('hidden',!['kf','admin'].includes(s.user?.role));$('authOpen').textContent=s.user?(s.user.gameNick||'Аккаунт'):'Войти';$('adminLink').classList.toggle('hidden',s.user?.role!=='admin');if(s.user?.role==='admin')$('adminLink').href='/admin.html';const shopLink=$('kfShopLink');if(shopLink)shopLink.classList.toggle('hidden',!s.user);$('logout').classList.toggle('hidden',!s.user); }
 
   const DAILY_CASE_COOLDOWN_MS=24*60*60*1000;
   let dailyCaseTicker=null;
