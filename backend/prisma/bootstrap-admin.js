@@ -9,10 +9,10 @@ const cases = [
     description: 'Единая коллекция эксклюзивных и праздничных наград',
     category: 'premium', icon: '💎',
     rewards: [
-      ['Иммунитет (пред)','🛡️',19000,false],['Освобождение (24ч)','🔓',19000,false],
+      ['Освобождение (24ч)','🔓',19000,false],
       ['2.5 млн ИВ','💰',115444,false],['5 млн ИВ','💰',13000,false],
       ['10 млн ИВ','💎',6000,false],['+5 баллов','⭐',300000,false],
-      ['1,000,000 ИВ','💵',250000,false],['X3 баллов (5дн)','⚡',26000,false],
+      ['1,000,000 ИВ','💵',250000,false],
       ['250 BC','🪙',19000,false],['500 BC','🪙',19000,false],
       ['Бомба — проигрыш','💣',62500,true],['Бомба — проигрыш','💣',62500,true],
       ['Автомобиль (эксклюзивный)','🚘',13000,false],['Ferrari F50','🏎️',13000,false],
@@ -88,6 +88,19 @@ try {
       });
     }
   }
+
+  // Remove immunity-on-warning and point prizes from every non-KF case.
+  // The separate KF shop and any cases explicitly categorized as KF are untouched.
+  await prisma.reward.deleteMany({
+    where: {
+      case: { category: { not: 'kf' } },
+      OR: [
+        { name: { contains: 'иммунитет на пред', mode: 'insensitive' } },
+        { name: { contains: 'иммунитет (пред', mode: 'insensitive' } },
+        { name: { contains: 'балл', mode: 'insensitive' } }
+      ]
+    }
+  });
 
   for (const [code, slug] of Object.entries(promos)) {
     const target = await prisma.case.findUniqueOrThrow({ where: { slug } });
