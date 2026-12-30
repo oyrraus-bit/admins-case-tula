@@ -44,7 +44,27 @@
     catch(_){}
     finally{walletPollBusy=false}
   }
-  function startWalletWatcher(){walletSnapshot=walletValues(s.user);if(!walletPollTimer)walletPollTimer=setInterval(pollWallet,12000)}
+  let presenceTimer=null,presenceBusy=false;
+  function currentPresencePage(){
+    const active=document.querySelector('[data-dock].active');
+    const key=active?.dataset.dock;
+    const names={cases:'Каталог кейсов',journalTitle:'История открытий',how:'Как это работает'};
+    return names[key]||'Главная';
+  }
+  async function sendPresence(){
+    if(!s.user||presenceBusy||document.hidden)return;
+    presenceBusy=true;
+    try{await api('/api/auth/presence',{method:'POST',body:JSON.stringify({page:currentPresencePage()})})}catch(_){}finally{presenceBusy=false}
+  }
+  function startWalletWatcher(){
+    walletSnapshot=walletValues(s.user);
+    if(!walletPollTimer)walletPollTimer=setInterval(pollWallet,12000);
+    sendPresence();
+    if(!presenceTimer)presenceTimer=setInterval(sendPresence,20000);
+  }
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)sendPresence()});
+  window.addEventListener('pagehide',()=>{if(presenceTimer){clearInterval(presenceTimer);presenceTimer=null}});
+
   let walletPollTimer=null;
   function updateUser(){ $('balance').textContent=s.user?Number(s.user.balance).toLocaleString('ru-RU'):'Войдите';if($('botBalance'))$('botBalance').textContent=s.user?Number(s.user.botBalance||0).toLocaleString('ru-RU'):'Войдите';if($('kfBalance'))$('kfBalance').textContent=s.user?Number(s.user.kfBalance||0).toLocaleString('ru-RU'):'Войдите';$('kfWallet')?.classList.toggle('hidden',!['kf','admin'].includes(s.user?.role));$('authOpen').textContent=s.user?(s.user.gameNick||'Аккаунт'):'Войти';$('adminLink').classList.toggle('hidden',s.user?.role!=='admin');if(s.user?.role==='admin')$('adminLink').href='/admin.html';const shopLink=$('kfShopLink');if(shopLink)shopLink.classList.toggle('hidden',!s.user);$('logout').classList.toggle('hidden',!s.user); }
 
