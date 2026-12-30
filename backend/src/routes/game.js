@@ -257,4 +257,12 @@ router.post('/cases/:caseId/open-batch',auth,async(req,res,next)=>{try{
   if(!execution.replayed)outcome.rewards.forEach((reward,index)=>{void notifyAdminCaseDrop({player:req.user,caseName:outcome.caseName,reward,price:outcome.totalPrice/outcome.count,openingId:reward.openingId,batchIndex:index+1,batchCount:outcome.count});});
   res.status(201).json(outcome);
 }catch(error){next(error)}});
+
+router.get('/leaderboard',auth,asyncRoute(async(req,res)=>{
+ const leaders=await prisma.opening.groupBy({by:['userId'],_count:{_all:true},orderBy:{_count:{userId:'desc'}},take:10});
+ const users=await prisma.user.findMany({where:{id:{in:leaders.map(row=>row.userId)}},select:{id:true,gameNick:true,position:true,xp:true}});
+ const byId=new Map(users.map(user=>[user.id,user]));
+ res.json({leaders:leaders.map((row,index)=>({rank:index+1,gameNick:byId.get(row.userId)?.gameNick||'Игрок',position:byId.get(row.userId)?.position||'',drops:row._count._all,xp:byId.get(row.userId)?.xp||0}))});
+}));
+
 export default router;
