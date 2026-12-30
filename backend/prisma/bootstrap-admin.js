@@ -39,6 +39,18 @@ const cases = [
     ]
   },
   {
+    slug: 'king-report', name: 'КОРОЛЬ РЕПОРТА',
+    description: 'Особый кейс за валюту REP. Награды выдаются вручную администрацией.',
+    category: 'special', icon: '👑', price: 350,
+    rewards: [
+      ['10 000 000 ИВ','💰',15,false],['5 000 000 ИВ','💰',20,false],['2 000 000 ИВ','💰',25,false],
+      ['Освобождение на 24 часа','🕒',15,false],['Стикерпак VK','💬',10,false],
+      ['Пост с вашим упоминанием в VK TULA','📣',8,false],
+      ['«Джокер» — обмен на любой приз из категории «Редкие»','🃏',1,false],
+      ['Mercedes-Benz W211','🚘',3,false],['HONDA CB 750 Nighthawk','🏍️',3,false]
+    ]
+  },
+  {
     slug: 'bomb99', name: '99% БОМБА',
     description: 'Экстремальный кейс: почти всегда бомба, но есть шанс сорвать +50 млн ИВ',
     category: 'season', icon: '💣',
@@ -63,6 +75,7 @@ try {
   // Apply the additive KF wallet migration before Prisma reads the User model.
   await prisma.$executeRawUnsafe('ALTER TABLE "User" ADD COLUMN IF NOT EXISTS kf_balance INTEGER NOT NULL DEFAULT 0');
   await prisma.$executeRawUnsafe('ALTER TABLE "User" ADD COLUMN IF NOT EXISTS bot_balance INTEGER NOT NULL DEFAULT 0');
+  await prisma.$executeRawUnsafe('ALTER TABLE "User" ADD COLUMN IF NOT EXISTS rep_balance INTEGER NOT NULL DEFAULT 0');
   await prisma.user.upsert({
     where: { email },
     update: { passwordHash, role: 'admin' },
@@ -76,11 +89,11 @@ try {
       create: { slug: item.slug, name: item.name, description: item.description, category: item.category, icon: item.icon, ...(item.price !== undefined ? { price: item.price } : {}) }
     });
     const rewardCount = await prisma.reward.count({ where: { caseId: savedCase.id } });
-    if (item.slug === 'death-to-bots') {
+    if (item.slug === 'death-to-bots' || item.slug === 'king-report') {
       // Keep this manually awarded special case in sync with its configured prize list.
       await prisma.reward.deleteMany({ where: { caseId: savedCase.id } });
     }
-    if ((item.slug === 'death-to-bots' || rewardCount === 0) && item.rewards.length > 0) {
+    if ((item.slug === 'death-to-bots' || item.slug === 'king-report' || rewardCount === 0) && item.rewards.length > 0) {
       await prisma.reward.createMany({
         data: item.rewards.map(([name, icon, weight, isLoss]) => ({
           caseId: savedCase.id, name, icon, weight, isLoss, active: true
