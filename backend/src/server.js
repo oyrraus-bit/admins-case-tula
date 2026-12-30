@@ -21,6 +21,8 @@ if (process.env.JWT_ACCESS_SECRET.length < 32 || process.env.JWT_REFRESH_SECRET.
 }
 
 const app = express();
+// Serialize PostgreSQL BIGINT values from raw queries as JSON-safe strings.
+app.set('json replacer', (_key, value) => typeof value === 'bigint' ? value.toString() : value);
 const serverDir = path.dirname(fileURLToPath(import.meta.url));
 const publicDir = path.join(serverDir, '../public');
 const frontendDir = path.join(serverDir, '../../frontend');
