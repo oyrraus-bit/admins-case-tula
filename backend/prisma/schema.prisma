@@ -17,6 +17,7 @@ model User {
   balance       Int                @default(0)
   kfBalance     Int                @default(0) @map("kf_balance")
   botBalance    Int                @default(0) @map("bot_balance")
+  repBalance    Int                @default(0) @map("rep_balance")
   xp            Int                @default(0)
   dailyStreak   Int                @default(0)
   lastDailyClaimDay String?
