@@ -9,7 +9,9 @@ const router = Router();
 // Idempotency ledger: retries with the same key replay the committed outcome.
 await prisma.$executeRawUnsafe('ALTER TABLE "User" ADD COLUMN IF NOT EXISTS bot_balance INTEGER NOT NULL DEFAULT 0');
 await prisma.$executeRawUnsafe('ALTER TABLE "User" ADD COLUMN IF NOT EXISTS rep_balance INTEGER NOT NULL DEFAULT 0');
+await prisma.$executeRawUnsafe('ALTER TABLE "User" ADD COLUMN IF NOT EXISTS cheat_balance INTEGER NOT NULL DEFAULT 0');
 await prisma.$executeRawUnsafe("CREATE TABLE IF NOT EXISTS rep_wallet_transactions (id BIGSERIAL PRIMARY KEY,user_id TEXT NOT NULL REFERENCES \"User\"(id) ON DELETE CASCADE,amount INTEGER NOT NULL,type TEXT NOT NULL,note TEXT NOT NULL DEFAULT '',created_at TIMESTAMPTZ NOT NULL DEFAULT NOW())");
+await prisma.$executeRawUnsafe("CREATE TABLE IF NOT EXISTS cheat_wallet_transactions (id BIGSERIAL PRIMARY KEY,user_id TEXT NOT NULL REFERENCES \"User\"(id) ON DELETE CASCADE,amount INTEGER NOT NULL,type TEXT NOT NULL,note TEXT NOT NULL DEFAULT '',created_at TIMESTAMPTZ NOT NULL DEFAULT NOW())");
 await prisma.$executeRawUnsafe("CREATE TABLE IF NOT EXISTS bot_wallet_transactions (id BIGSERIAL PRIMARY KEY,user_id TEXT NOT NULL REFERENCES \"User\"(id) ON DELETE CASCADE,amount INTEGER NOT NULL,type TEXT NOT NULL,note TEXT NOT NULL DEFAULT '',created_at TIMESTAMPTZ NOT NULL DEFAULT NOW())");
 await prisma.$executeRawUnsafe(`CREATE TABLE IF NOT EXISTS case_open_requests (
  user_id TEXT NOT NULL REFERENCES "User"(id) ON DELETE CASCADE,
@@ -144,7 +146,7 @@ router.get('/secret-case/status',auth,asyncRoute(async(req,res)=>{
 }));
 router.get('/cases', asyncRoute(async (_req,res) => {
   const cases=await prisma.case.findMany({where:{active:true},include:{rewards:{where:{active:true},select:{id:true,name:true,icon:true,weight:true,isLoss:true}}},orderBy:{createdAt:'asc'}});
-  res.json({cases:[...cases.map(c=>{const total=c.rewards.reduce((sum,r)=>sum+r.weight,0);return {...c,secret:c.slug==='secret-case',botCurrency:c.slug==='death-to-bots',repCurrency:c.slug==='king-report',currency:c.slug==='death-to-bots'?'BOT':c.slug==='king-report'?'REP':'POINTS',rewards:c.rewards.map(r=>({...r,weight:undefined,rarity:total>0?rewardRarity(r.weight,total,r.isLoss):'common'}))}}),{id:'daily-jackpot',slug:'daily-jackpot',name:'ПРОБНЫЙ КЕЙС',description:'Бесплатный шанс каждый день. Выигрыш от 100 000 до 1 000 000 ИВ.',category:'daily',icon:'💰',price:0,daily:true,rewards:dailyCaseRewardCards}]});
+  res.json({cases:[...cases.map(c=>{const total=c.rewards.reduce((sum,r)=>sum+r.weight,0);return {...c,secret:c.slug==='secret-case',botCurrency:c.slug==='death-to-bots',repCurrency:c.slug==='king-report',cheatCurrency:c.slug==='cheat-case',currency:c.slug==='death-to-bots'?'BOT':c.slug==='king-report'?'REP':c.slug==='cheat-case'?'CHEAT':'POINTS',rewards:c.rewards.map(r=>({...r,weight:undefined,rarity:total>0?rewardRarity(r.weight,total,r.isLoss):'common'}))}}),{id:'daily-jackpot',slug:'daily-jackpot',name:'ПРОБНЫЙ КЕЙС',description:'Бесплатный шанс каждый день. Выигрыш от 100 000 до 1 000 000 ИВ.',category:'daily',icon:'💰',price:0,daily:true,rewards:dailyCaseRewardCards}]});
 }));
 router.get('/daily-case/status',auth,asyncRoute(async(req,res)=>{
  if(req.user.gameNick==='Persona_Sowage') return res.json({available:true,nextAvailableAt:null,unlimited:true});
@@ -200,7 +202,9 @@ router.post('/cases/:caseId/open',auth,async(req,res,next)=>{try{
   if(!selected)throw Object.assign(new Error('Кейс недоступен'),{status:404});
   const isBotCase=selected.slug==='death-to-bots';
   const isRepCase=selected.slug==='king-report';
+  const isCheatCase=selected.slug==='cheat-case';
   if(isRepCase&&code)throw Object.assign(new Error('Для кейса «КОРОЛЬ РЕПОРТА» промокоды не применяются.'),{status:400});
+  if(isCheatCase&&code)throw Object.assign(new Error('Для CHEAT CASE промокоды не применяются.'),{status:400});
   if(isBotCase&&code)throw Object.assign(new Error('Для этого кейса промокоды не применяются: требуется 250 BOT'),{status:400});
   if(selected.slug==='secret-case'){
    const totalOpenings=await tx.opening.count({where:{userId:req.user.id}});
@@ -221,6 +225,9 @@ router.post('/cases/:caseId/open',auth,async(req,res,next)=>{try{
   }else if(isRepCase){
    const charged=await tx.$executeRawUnsafe('UPDATE "User" SET rep_balance=rep_balance-350 WHERE id=$1 AND rep_balance>=350',req.user.id);
    if(charged!==1)throw Object.assign(new Error('Недостаточно REP. Для открытия нужно 350 REP.'),{status:400});
+  }else if(isCheatCase){
+   const charged=await tx.$executeRawUnsafe('UPDATE "User" SET cheat_balance=cheat_balance-150 WHERE id=$1 AND cheat_balance>=150',req.user.id);
+   if(charged!==1)throw Object.assign(new Error('Недостаточно CHEAT. Для открытия нужно 150 CHEAT.'),{status:400});
   }else{
    const charged=await tx.user.updateMany({where:{id:req.user.id,balance:{gte:selected.price}},data:{balance:{decrement:selected.price}}});
    if(charged.count!==1)throw Object.assign(new Error('Недостаточно баллов для открытия кейса'),{status:400});
@@ -235,15 +242,16 @@ router.post('/cases/:caseId/open',auth,async(req,res,next)=>{try{
   if(!promo){
    if(isBotCase)await tx.$executeRawUnsafe('INSERT INTO bot_wallet_transactions (user_id,amount,type,note) VALUES ($1,$2,$3,$4)',req.user.id,-250,'bot_case_open','Открытие кейса: '+selected.name);
    else if(isRepCase)await tx.$executeRawUnsafe('INSERT INTO rep_wallet_transactions (user_id,amount,type,note) VALUES ($1,$2,$3,$4)',req.user.id,-350,'rep_case_open','Открытие кейса: '+selected.name);
+   else if(isCheatCase)await tx.$executeRawUnsafe('INSERT INTO cheat_wallet_transactions (user_id,amount,type,note) VALUES ($1,$2,$3,$4)',req.user.id,-150,'cheat_case_open','Открытие кейса: '+selected.name);
    else await tx.walletTransaction.create({data:{userId:req.user.id,amount:-selected.price,type:'case_open',note:'Открытие кейса: '+selected.name,openingId:opening.id}});
   }
   await creditPointsReward(tx,req.user.id,opening.id,{id:reward.id,name:reward.name,isLoss:reward.isLoss},selected.name);
   await recordProgress(tx,req.user.id,opening.id,{id:reward.id,name:reward.name,icon:reward.icon,isLoss:reward.isLoss,rarity});
-  const user=await tx.user.findUnique({where:{id:req.user.id},select:{balance:true,xp:true,botBalance:true,repBalance:true}});
-  return {opening,reward:{name:reward.name,icon:reward.icon,isLoss:reward.isLoss,rarity,rerolled:drawn.rerolled},caseName:selected.name,price:promo?0:(isBotCase?250:isRepCase?350:selected.price),currency:isBotCase?'BOT':isRepCase?'REP':'POINTS',balance:user.balance,botBalance:user.botBalance,repBalance:user.repBalance,xp:user.xp};
+  const user=await tx.user.findUnique({where:{id:req.user.id},select:{balance:true,xp:true,botBalance:true,repBalance:true,cheatBalance:true}});
+  return {opening,reward:{name:reward.name,icon:reward.icon,isLoss:reward.isLoss,rarity,rerolled:drawn.rerolled},caseName:selected.name,price:promo?0:(isBotCase?250:isRepCase?350:isCheatCase?150:selected.price),currency:isBotCase?'BOT':isRepCase?'REP':isCheatCase?'CHEAT':'POINTS',balance:user.balance,botBalance:user.botBalance,repBalance:user.repBalance,cheatBalance:user.cheatBalance,xp:user.xp};
  });
   const outcome=execution.value;
-  if(!execution.replayed)void notifyAdminCaseDrop({player:req.user,caseName:outcome.caseName,reward:outcome.reward,price:outcome.price,currency:outcome.currency==='BOT'?'BOT':outcome.currency==='REP'?'REP':'баллов',promoCode:code||null,openingId:outcome.opening?.id});
+  if(!execution.replayed)void notifyAdminCaseDrop({player:req.user,caseName:outcome.caseName,reward:outcome.reward,price:outcome.price,currency:['BOT','REP','CHEAT'].includes(outcome.currency)?outcome.currency:'баллов',promoCode:code||null,openingId:outcome.opening?.id});
   res.status(201).json(outcome);
 }catch(e){next(e)}});
 
@@ -254,6 +262,7 @@ router.post('/cases/:caseId/open-batch',auth,async(req,res,next)=>{try{
   if(!selected)throw Object.assign(new Error('Кейс недоступен'),{status:404});
   if(selected.slug==='death-to-bots')throw Object.assign(new Error('Кейс «СМЕРТЬ БОТАМ» открывается по одному разу за 250 BOT.'),{status:400});
   if(selected.slug==='king-report')throw Object.assign(new Error('Кейс «КОРОЛЬ РЕПОРТА» открывается по одному разу за 350 REP.'),{status:400});
+   if(selected.slug==='cheat-case')throw Object.assign(new Error('CHEAT CASE открывается по одному разу за 150 CHEAT.'),{status:400});
   if(selected.slug==='secret-case'){
    const totalOpenings=await tx.opening.count({where:{userId:req.user.id}});
    
