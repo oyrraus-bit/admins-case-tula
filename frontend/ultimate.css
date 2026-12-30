@@ -1,0 +1,34 @@
+/* NIGHTSHIFT ULTIMATE VISUAL SYSTEM */
+:root{--ns-void:#070910;--ns-panel:rgba(18,22,36,.82);--ns-line:rgba(199,174,255,.2);--ns-violet:#9b6bff;--ns-cyan:#50e7ff;--ns-gold:#ffd98b;--ns-hot:#ff477e;--ns-glow:0 0 34px rgba(139,91,255,.2)}
+html{scroll-behavior:smooth;scroll-padding-top:92px}
+body{background-color:var(--ns-void)!important;background-image:radial-gradient(ellipse at 12% -8%,rgba(102,61,190,.25),transparent 35%),radial-gradient(ellipse at 90% 12%,rgba(21,151,190,.13),transparent 32%),radial-gradient(ellipse at 50% 100%,rgba(94,35,102,.14),transparent 40%)!important;background-attachment:fixed}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.13;background-image:linear-gradient(rgba(255,255,255,.025) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.025) 1px,transparent 1px);background-size:42px 42px;mask-image:linear-gradient(to bottom,black,transparent 90%)}
+body>*{position:relative}
+header,.nav, .nav-right{isolation:isolate}
+header{background:rgba(7,9,16,.82)!important;border-bottom-color:rgba(169,127,255,.24)!important;box-shadow:0 10px 38px rgba(0,0,0,.24);backdrop-filter:blur(22px) saturate(150%)!important}
+.brand,.brand span{filter:drop-shadow(0 0 12px rgba(162,116,255,.3))}
+button,a,.balance,.pill,.auth-open,.admin{transition:transform .24s cubic-bezier(.2,.8,.2,1),box-shadow .24s,border-color .24s,filter .24s}
+button:hover,a:hover{filter:brightness(1.12)}
+button:active{transform:translateY(1px) scale(.975)}
+:where(.case-card,.case,.roulette-card,.reward-card,.progress-card,.how-card,.panel,.shop-card,.product-card,.case-studio,.stat-card,.history-card){position:relative;isolation:isolate;overflow:hidden;border-color:rgba(176,143,255,.2)!important;box-shadow:0 12px 35px rgba(0,0,0,.24),inset 0 1px rgba(255,255,255,.035);transition:transform .32s cubic-bezier(.2,.8,.2,1),border-color .32s,box-shadow .32s,filter .32s}
+:where(.case-card,.case,.roulette-card,.reward-card,.progress-card,.how-card,.panel,.shop-card,.product-card,.case-studio,.stat-card,.history-card):before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(125deg,rgba(155,107,255,.09),transparent 36%,rgba(80,231,255,.045));opacity:.85}
+:where(.case-card,.case,.roulette-card,.reward-card,.progress-card,.how-card,.panel,.shop-card,.product-card,.case-studio,.stat-card,.history-card):hover{transform:translateY(-5px);border-color:rgba(174,132,255,.58)!important;box-shadow:0 20px 50px rgba(0,0,0,.34),0 0 28px rgba(139,91,255,.12),inset 0 1px rgba(255,255,255,.08)}
+.hero h1,.hero h2,.section-head h2{ text-shadow:0 0 28px rgba(153,104,255,.2)}
+.hero-case,.case-emblem{filter:drop-shadow(0 14px 28px rgba(140,90,255,.28))}
+.case-emblem{animation:ns-float 4s ease-in-out infinite,ns-emblem-glow 3.2s ease-in-out infinite alternate}
+.eyebrow{ text-shadow:0 0 16px currentColor}
+:where(.balance,.pill,.auth-open,.admin,.back,.rule){border-color:rgba(175,143,255,.24)!important;box-shadow:inset 0 1px rgba(255,255,255,.06)}
+:where(button,.auth-open,.admin,.back,.pill){position:relative}
+:where(button,.auth-open):focus-visible,a:focus-visible{outline:2px solid var(--ns-cyan);outline-offset:3px}
+.ns-reveal{opacity:0;transform:translateY(22px) scale(.985);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.8,.2,1)}
+.ns-reveal.ns-in{opacity:1;transform:none}
+.ns-sound-toggle{position:fixed!important;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:10000;width:46px;height:46px;border-radius:50%;border:1px solid rgba(184,151,255,.5);background:rgba(14,12,26,.88);color:#e9ddff;box-shadow:0 8px 30px #0008,0 0 22px #9161ff30;display:grid;place-items:center;font-size:19px;backdrop-filter:blur(14px)}
+.ns-sound-toggle[aria-pressed="false"]{opacity:.68;filter:grayscale(1)}
+.ns-sound-toggle:hover{transform:translateY(-3px) scale(1.05);box-shadow:0 10px 34px #0009,0 0 28px #9161ff66}
+.ns-particle{position:fixed;z-index:9999;pointer-events:none;width:5px;height:5px;border-radius:50%;background:var(--ns-cyan);box-shadow:0 0 12px var(--ns-cyan);animation:ns-particle .72s ease-out forwards}
+.ns-progress{position:fixed;top:0;left:0;height:2px;width:0;z-index:10001;background:linear-gradient(90deg,var(--ns-violet),var(--ns-cyan),var(--ns-gold));box-shadow:0 0 12px var(--ns-violet);pointer-events:none}
+@keyframes ns-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
+@keyframes ns-emblem-glow{from{filter:drop-shadow(0 8px 18px #8155ff33)}to{filter:drop-shadow(0 8px 30px #8e61ff99)}}
+@keyframes ns-particle{to{transform:translate(var(--dx),var(--dy)) scale(0);opacity:0}}
+@media(max-width:700px){.ns-sound-toggle{width:42px;height:42px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom))}:where(.case-card,.case,.roulette-card,.reward-card,.progress-card,.how-card,.panel,.shop-card,.product-card,.case-studio,.stat-card,.history-card):hover{transform:translateY(-2px)}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}.ns-reveal{opacity:1;transform:none}}
