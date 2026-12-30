@@ -51,3 +51,15 @@ button:active{transform:translateY(1px) scale(.975)}
 @keyframes ns-button-pulse{0%,100%{box-shadow:0 8px 26px rgba(120,76,255,.17)}50%{box-shadow:0 8px 34px rgba(120,76,255,.32),0 0 16px rgba(80,231,255,.12)}}
 @media(prefers-reduced-motion:no-preference){.case-card,.shop-card,.product-card{animation:ns-card-arrive .55s both}.primary:not(:disabled){animation:ns-button-pulse 4.5s ease-in-out infinite}}
 @media(max-width:700px){:where(.case-card,.case,.shop-card,.product-card):after{display:none}.primary,.open-btn,.buy{min-height:46px}}
+
+/* PREMIUM WALLET CREDIT ALERTS */
+.wallet-credit-stack{position:fixed;top:88px;right:18px;z-index:11000;display:grid;gap:10px;width:min(360px,calc(100vw - 28px));pointer-events:none}
+.wallet-credit-toast{display:flex;align-items:center;gap:13px;padding:14px 16px;border:1px solid rgba(80,231,255,.35);border-radius:16px;background:linear-gradient(125deg,rgba(18,30,46,.97),rgba(22,16,42,.97));box-shadow:0 18px 48px rgba(0,0,0,.5),0 0 28px rgba(80,231,255,.12);backdrop-filter:blur(20px);opacity:0;transform:translateX(24px) scale(.97);transition:opacity .32s ease,transform .42s cubic-bezier(.2,.8,.2,1);color:#f7f5ff}
+.wallet-credit-toast.is-visible{opacity:1;transform:translateX(0) scale(1)}
+.wallet-credit-icon{width:42px;height:42px;flex:0 0 42px;display:grid;place-items:center;border-radius:13px;background:linear-gradient(145deg,rgba(80,231,255,.16),rgba(155,107,255,.2));font-size:21px}
+.wallet-credit-copy{display:grid;gap:3px;min-width:0}
+.wallet-credit-copy b{font-size:9px;letter-spacing:1.5px;color:#8cecff}
+.wallet-credit-copy strong{font-size:18px;color:#ffe1a0;font-variant-numeric:tabular-nums}
+.wallet-credit-copy small{font-size:10px;color:#b8c2d5}
+@media(max-width:600px){.wallet-credit-stack{top:76px;right:10px;width:calc(100vw - 20px)}.wallet-credit-toast{padding:12px}.wallet-credit-copy strong{font-size:16px}}
+@media(prefers-reduced-motion:reduce){.wallet-credit-toast{transition:none;transform:none}}
