@@ -51,6 +51,27 @@ const cases = [
     ]
   },
   {
+    slug: 'cheat-case', name: 'CHEAT CASE',
+    description: 'Закрытая коллекция для читеров. Открытие стоит 150 CHEAT. Все награды выдаются вручную.',
+    category: 'special', icon: '☣️', price: 150,
+    rewards: [
+      ['5 000 000 ИВ','💰',1,false],
+      ['1 000 000 ИВ','💵',5,false],
+      ['Чёрный шарф','🧣',1,false],
+      ['Рюкзак «Щелкунчик»','🎒',1,false],
+      ['Рюкзак «Новогодний олень»','🦌',1,false],
+      ['Рюкзак «Олаф»','⛄',1,false],
+      ['НГ Ушанка 2024','🧢',1,false],
+      ['Маска «Лик смерти»','💀',1,false],
+      ['Бархатные тяги','👖',1,false],
+      ['Серебряная корона','👑',3,false],
+      ['Корона короля','👑',4,false],
+      ['НЗ C666HX 97','🚘',1,false],
+      ['Емеля','🛷',1,false],
+      ['Маска вампира','🧛',1,false]
+    ]
+  },
+  {
     slug: 'bomb99', name: '99% БОМБА',
     description: 'Экстремальный кейс: почти всегда бомба, но есть шанс сорвать +50 млн ИВ',
     category: 'season', icon: '💣',
@@ -76,6 +97,7 @@ try {
   await prisma.$executeRawUnsafe('ALTER TABLE "User" ADD COLUMN IF NOT EXISTS kf_balance INTEGER NOT NULL DEFAULT 0');
   await prisma.$executeRawUnsafe('ALTER TABLE "User" ADD COLUMN IF NOT EXISTS bot_balance INTEGER NOT NULL DEFAULT 0');
   await prisma.$executeRawUnsafe('ALTER TABLE "User" ADD COLUMN IF NOT EXISTS rep_balance INTEGER NOT NULL DEFAULT 0');
+  await prisma.$executeRawUnsafe('ALTER TABLE "User" ADD COLUMN IF NOT EXISTS cheat_balance INTEGER NOT NULL DEFAULT 0');
   await prisma.user.upsert({
     where: { email },
     update: { passwordHash, role: 'admin' },
@@ -89,11 +111,11 @@ try {
       create: { slug: item.slug, name: item.name, description: item.description, category: item.category, icon: item.icon, ...(item.price !== undefined ? { price: item.price } : {}) }
     });
     const rewardCount = await prisma.reward.count({ where: { caseId: savedCase.id } });
-    if (item.slug === 'death-to-bots' || item.slug === 'king-report') {
+    if (['death-to-bots','king-report','cheat-case'].includes(item.slug)) {
       // Keep this manually awarded special case in sync with its configured prize list.
       await prisma.reward.deleteMany({ where: { caseId: savedCase.id } });
     }
-    if ((item.slug === 'death-to-bots' || item.slug === 'king-report' || rewardCount === 0) && item.rewards.length > 0) {
+    if ((['death-to-bots','king-report','cheat-case'].includes(item.slug) || rewardCount === 0) && item.rewards.length > 0) {
       await prisma.reward.createMany({
         data: item.rewards.map(([name, icon, weight, isLoss]) => ({
           caseId: savedCase.id, name, icon, weight, isLoss, active: true
