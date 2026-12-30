@@ -51,8 +51,8 @@ const cases = [
     ]
   },
   {
-    slug: 'cheat-case', name: 'CHEAT CASE',
-    description: 'Закрытая коллекция для читеров. Открытие стоит 150 CHEAT. Все награды выдаются вручную.',
+    slug: 'cheat-case', name: 'БАНАНОВЫЕ ОСТРОВА',
+    description: 'Эксклюзивная коллекция за отдельную валюту CHEAT. Открытие стоит 150 CHEAT. Все награды выдаются вручную.',
     category: 'special', icon: '☣️', price: 150,
     rewards: [
       ['5 000 000 ИВ','💰',1,false],
@@ -123,6 +123,9 @@ try {
       });
     }
   }
+
+  // Hide the retired SECRET CASE without deleting its historical records or rewards.
+  await prisma.case.updateMany({ where: { slug: 'secret-case' }, data: { active: false } });
 
   // Remove immunity-on-warning and point prizes from every non-KF case.
   // The separate KF shop and any cases explicitly categorized as KF are untouched.
