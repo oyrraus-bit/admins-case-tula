@@ -87,3 +87,26 @@ input,select,textarea{max-width:100%;min-width:0}input::placeholder,textarea::pl
   .ns-reveal{opacity:1!important;transform:none!important;filter:none!important}
   #caseGrid .case-visual-aura,#caseGrid .case-visual-orbit,#caseGrid .crate,#ultraWinOverlay .ultra-win-icon{animation:none!important}
 }
+
+
+/* NIGHTSHIFT FINISHING PASS — crisp case interactions + cinematic reward focus */
+@media(prefers-reduced-motion:no-preference){
+  #caseGrid .case-card{transition:transform .38s cubic-bezier(.16,1,.3,1),border-color .28s,box-shadow .38s,filter .38s}
+  #caseGrid .case-card:focus-within{outline:2px solid color-mix(in srgb,var(--glow,#d6b77a) 72%,white 18%);outline-offset:3px}
+  #caseGrid .case-card .open-btn{position:relative;overflow:hidden;isolation:isolate}
+  #caseGrid .case-card .open-btn:after{content:"";position:absolute;inset:-1px;z-index:-1;background:linear-gradient(110deg,transparent 18%,#ffffff25 48%,transparent 72%);transform:translateX(-130%);transition:transform .65s cubic-bezier(.16,1,.3,1)}
+  #caseGrid .case-card:hover .open-btn:after{transform:translateX(130%)}
+  #promoModal.cinematic-active .box{box-shadow:0 28px 100px #000d,0 0 0 1px #f3d49a22,0 0 70px #e94b6220}
+  #promoModal.cinematic-reveal-rare .box{box-shadow:0 28px 100px #000d,0 0 44px #58aaf133}
+  #promoModal.cinematic-reveal-epic .box{box-shadow:0 28px 100px #000d,0 0 50px #bd82ff44}
+  #promoModal.cinematic-reveal-legendary .box{box-shadow:0 28px 100px #000d,0 0 0 1px #ffe2a077,0 0 85px #ffd27a55}
+  #promoModal.cinematic-bomb .box{box-shadow:0 28px 100px #000d,0 0 52px #f04b6144}
+  #result.win-result{animation:nsResultWin .58s cubic-bezier(.16,1,.3,1) both}
+  #result.lose-result{animation:nsResultLoss .42s ease both}
+  @keyframes nsResultWin{0%{opacity:0;transform:translateY(12px) scale(.96);filter:blur(5px)}70%{opacity:1;transform:translateY(-2px) scale(1.025);filter:none}100%{transform:none}}
+  @keyframes nsResultLoss{0%,100%{transform:translateX(0)}25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+}
+@media(prefers-reduced-motion:reduce){
+  #caseGrid .case-card .open-btn:after{display:none!important}
+  #result.win-result,#result.lose-result{animation:none!important}
+}
