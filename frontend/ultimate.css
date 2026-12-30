@@ -36,3 +36,54 @@ input,select,textarea{max-width:100%;min-width:0}input::placeholder,textarea::pl
 @media(max-width:720px){.wallet-trigger{padding:7px 8px;gap:6px}.wallet-trigger-icon{width:25px;height:25px}.wallet-trigger-copy small{font-size:6px}.wallet-trigger-copy b{font-size:11px;max-width:104px}.wallet-popover{max-width:calc(100vw - 20px)}.wallet-strip{gap:6px}.wallet-strip .balance{padding:8px 7px;gap:5px}.wallet-strip .wallet-label{font-size:7px}.wallet-strip .balance b{font-size:10px}.case-tools{align-items:stretch}.case-tools>*{max-width:100%}.admin-section-nav{gap:5px}}
 @media(max-width:520px){html{scroll-padding-top:62px}.wallet-trigger{min-width:94px}.wallet-trigger-copy b{max-width:82px}.wallet-popover{left:0;right:auto}.overdrive-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.admin-mobile-nav a,.admin-section-nav a{flex:1 1 auto}.panel{overflow-wrap:anywhere}.row>*{min-width:0}.toast-stack{left:12px;right:12px;max-width:none}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+
+
+/* NIGHTSHIFT CINEMATIC MOTION PASS — 2026-12-30 */
+:root{--ns-ease:cubic-bezier(.16,1,.3,1);--ns-ease-pop:cubic-bezier(.2,.9,.25,1.35)}
+@media(prefers-reduced-motion:no-preference){
+  .ns-reveal{opacity:0;transform:translate3d(0,22px,0) scale(.985);filter:blur(5px);transition:opacity .72s var(--ns-ease),transform .72s var(--ns-ease),filter .72s var(--ns-ease);will-change:opacity,transform}
+  .ns-reveal.ns-in{opacity:1;transform:none;filter:none}
+  .hero.ns-in>*{animation:nsHeroRise .9s var(--ns-ease) both}
+  .hero.ns-in>*:nth-child(2){animation-delay:.13s}
+  @keyframes nsHeroRise{from{opacity:0;transform:translate3d(0,24px,0) scale(.975);filter:blur(7px)}to{opacity:1;transform:none;filter:none}}
+  #caseGrid .case-card{transform-style:preserve-3d;backface-visibility:hidden;transition:transform .42s var(--ns-ease),border-color .32s,box-shadow .42s,filter .42s}
+  #caseGrid .case-card:after{content:"";position:absolute;inset:0;z-index:2;border-radius:inherit;pointer-events:none;opacity:0;background:radial-gradient(260px circle at var(--ns-pointer-x,50%) var(--ns-pointer-y,50%),#ffffff20,transparent 65%);transition:opacity .35s}
+  #caseGrid .case-card:hover:after{opacity:1}
+  #caseGrid .case-card:hover{transform:translateY(-7px) scale(1.012);filter:saturate(1.12)}
+  #caseGrid .case-visual-aura{animation:nsAuraBreathe 3.8s ease-in-out infinite;will-change:transform,opacity}
+  #caseGrid .case-visual-orbit{animation:nsOrbit 13s linear infinite;transform-origin:center}
+  #caseGrid .crate{animation:nsCrateFloat 4.8s ease-in-out infinite;will-change:transform,filter}
+  #caseGrid .case-card:nth-child(3n+2) .crate{animation-delay:-1.6s}
+  #caseGrid .case-card:nth-child(3n) .crate{animation-delay:-3.1s}
+  #caseGrid .case-card:hover .crate{animation-play-state:paused;transform:translateY(-5px) rotate(0) scale(1.11);filter:brightness(1.25) drop-shadow(0 10px 20px color-mix(in srgb,var(--glow,#bd5264) 45%,transparent))}
+  @keyframes nsAuraBreathe{0%,100%{opacity:.55;transform:scale(.88)}50%{opacity:1;transform:scale(1.16)}}
+  @keyframes nsOrbit{to{transform:rotate(360deg)}}
+  @keyframes nsCrateFloat{0%,100%{translate:0 2px;rotate:-2deg}50%{translate:0 -7px;rotate:2deg}}
+  .modal.show .box{animation:nsModalEnter .48s var(--ns-ease) both}
+  @keyframes nsModalEnter{from{opacity:0;transform:translate3d(0,24px,0) scale(.965);filter:blur(8px)}to{opacity:1;transform:none;filter:none}}
+  #promoModal.cinematic-active .cinematic-banner{box-shadow:0 0 0 1px #f3d49a12,0 0 42px #e94b6230,inset 0 1px #ffffff16}
+  #promoModal.cinematic-active .roulette-heading{animation:nsSignal 1.8s ease-in-out infinite}
+  @keyframes nsSignal{0%,100%{filter:brightness(.92)}50%{filter:brightness(1.3);text-shadow:0 0 18px #f3d49a55}}
+  #promoModal #reel .reel-tile{transition:filter .25s,box-shadow .25s}
+  #promoModal #reel .reel-winner{animation:nsWinnerLock .72s var(--ns-ease-pop) both}
+  @keyframes nsWinnerLock{0%{transform:scale(.82);filter:brightness(.6)}55%{transform:scale(1.13);filter:brightness(1.65)}100%{transform:scale(1);filter:brightness(1.2)}}
+  #ultraWinOverlay:not([hidden]) .ultra-win-content{animation:nsLegendaryReveal .8s var(--ns-ease) both}
+  @keyframes nsLegendaryReveal{0%{opacity:0;transform:translateY(35px) scale(.82);filter:blur(12px)}65%{opacity:1;transform:translateY(-5px) scale(1.035);filter:none}100%{transform:none}}
+  #ultraWinOverlay:not([hidden]) .ultra-win-icon{animation:ultraFloat 2.8s ease-in-out infinite,nsLegendaryGlow 1.5s ease-in-out infinite alternate}
+  @keyframes nsLegendaryGlow{from{filter:drop-shadow(0 0 8px #f5ce75)}to{filter:drop-shadow(0 0 28px #ffe4a0)}}
+  .ns-sound-toggle{transition:transform .25s var(--ns-ease),box-shadow .25s,border-color .25s}
+  .ns-sound-toggle:hover{transform:translateY(-2px) scale(1.06);box-shadow:0 0 22px #f3d49a30;border-color:#f3d49a88}
+  .ns-progress{height:2px;background:linear-gradient(90deg,#f04b61,#f3d49a,#9deaff);box-shadow:0 0 12px #f3d49a66}
+  .ns-particle{filter:drop-shadow(0 0 5px #f3d49a);animation:nsParticleBurst .68s cubic-bezier(.15,.7,.25,1) forwards}
+  @keyframes nsParticleBurst{0%{opacity:0;transform:translate3d(0,0,0) scale(.3)}15%{opacity:1}100%{opacity:0;transform:translate3d(var(--dx),var(--dy),0) scale(0)}}
+}
+@media(max-width:700px) and (prefers-reduced-motion:no-preference){
+  .ns-reveal{transform:translate3d(0,14px,0) scale(.99);filter:none;transition-duration:.48s}
+  #caseGrid .case-card:hover{transform:translateY(-2px)}
+  #caseGrid .case-visual-orbit{animation-duration:20s}
+  #caseGrid .case-visual-aura{animation-duration:5s}
+}
+@media(prefers-reduced-motion:reduce){
+  .ns-reveal{opacity:1!important;transform:none!important;filter:none!important}
+  #caseGrid .case-visual-aura,#caseGrid .case-visual-orbit,#caseGrid .crate,#ultraWinOverlay .ultra-win-icon{animation:none!important}
+}
