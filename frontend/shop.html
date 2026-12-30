@@ -126,6 +126,7 @@ html{scroll-behavior:smooth;scroll-padding-top:82px}
  const $=id=>document.getElementById(id);
  const token=key=>{try{return localStorage.getItem(key)||sessionStorage.getItem(key)||''}catch(_){return ''}};
  let access=token('act_access'),refresh=token('act_refresh'),products=[],canPurchase=false,activePurchase=false;
+ let lastKfBalance=null,kfBalancePoll=null;
  const pendingRequestIds={};
  const makeRequestId=()=>window.crypto?.randomUUID?.()||('kf_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,14));
  const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
@@ -138,6 +139,14 @@ html{scroll-behavior:smooth;scroll-padding-top:82px}
  function showResult(icon,title,copy,loading=false,mode='neutral'){$('rewardReveal')?.classList.add('hidden');$('rouletteStage')?.classList.add('hidden');$('rouletteStage')?.classList.remove('running','winner');$('rouletteTrack')?.replaceChildren();$('resultIcon').textContent=icon;$('resultTitle').textContent=title;$('resultText').textContent=copy;$('spin').style.display=loading?'block':'none';const modal=$('resultModal').querySelector('.modal');modal.classList.remove('result-win','result-lose','result-error');if(mode!=='neutral')modal.classList.add('result-'+mode);$('resultModal').classList.add('show')}
  function hideResult(){$('resultModal').classList.remove('show')}
  function toast(message,type='neutral'){const host=$('toastStack');const el=document.createElement('div');el.className='kf-toast '+type;el.textContent=message;host.append(el);requestAnimationFrame(()=>el.classList.add('show'));setTimeout(()=>{el.classList.remove('show');setTimeout(()=>el.remove(),250)},3000)}
+ async function pollKfWallet(){
+  try{
+   const data=await request('/api/auth/me');const current=Number(data.user?.kfBalance||0);
+   if(lastKfBalance!==null&&current>lastKfBalance)toast('🪙 Пополнение: +'+(current-lastKfBalance).toLocaleString('ru-RU')+' баллов КФ. Новый баланс: '+current.toLocaleString('ru-RU'),'success');
+   lastKfBalance=current;$('balance').textContent=current.toLocaleString('ru-RU');
+  }catch(_){}
+ }
+
  function insufficient(message){return /недостат|баланс|не хватает|insufficient/i.test(message||'')}
  function observeCards(){if(!('IntersectionObserver'in window)){document.querySelectorAll('.product').forEach(x=>x.classList.add('is-visible'));return}const io=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('is-visible');io.unobserve(e.target)}}),{rootMargin:'0px 0px 80px 0px'});document.querySelectorAll('.product').forEach(x=>io.observe(x))}
  $('closeResult').onclick=hideResult;$('resultModal').onclick=e=>{if(e.target===$('resultModal'))hideResult()};
@@ -229,6 +238,7 @@ html{scroll-behavior:smooth;scroll-padding-top:82px}
    const me=await request('/api/auth/me');
    canPurchase=me.user.role==='kf'||me.user.role==='admin';
    $('balance').textContent=Number(me.user.kfBalance||0).toLocaleString('ru-RU');
+   lastKfBalance=Number(me.user.kfBalance||0);if(!kfBalancePoll)kfBalancePoll=setInterval(pollKfWallet,12000);
    if(!canPurchase){document.querySelector('.eyebrow').textContent='PUBLIC VIEW / PURCHASES DISABLED';document.querySelector('.hero p').textContent='Каталог магазина доступен для просмотра всем авторизованным пользователям. Покупки и участие в рулетках доступны только кураторам форума с префиксом КФ.';document.querySelector('.section-head small').textContent='Просмотр каталога · покупки только для КФ'}
    await loadData();
   }catch(e){alert(e.message);location.href='/'}
