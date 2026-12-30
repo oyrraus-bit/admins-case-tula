@@ -10,10 +10,10 @@ router.get('/live-monitor',async(_req,res,next)=>{try{
  const online=await prisma.$queryRaw`SELECT u."gameNick",u.position,p.page,p.last_seen AS "lastSeen" FROM site_presence p JOIN "User" u ON u.id=p.user_id WHERE p.last_seen>NOW()-INTERVAL '75 seconds' ORDER BY p.last_seen DESC LIMIT 100`;
  const recent=await prisma.$queryRaw`SELECT * FROM (
   SELECT u."gameNick" AS "gameNick",c.name AS "action",o."rewardSnapshot"->>'name' AS "detail",o."createdAt" AS "createdAt",'Кейс' AS "kind"
-  FROM "Opening" o JOIN "User" u ON u.id=o.user_id JOIN "Case" c ON c.id=o.case_id
+  FROM "Opening" o JOIN "User" u ON u.id=o."userId" JOIN "Case" c ON c.id=o."caseId"
   UNION ALL
   SELECT u."gameNick" AS "gameNick",w.type AS "action",w.note AS "detail",w."createdAt" AS "createdAt",'Баланс' AS "kind"
-  FROM "WalletTransaction" w JOIN "User" u ON u.id=w.user_id
+  FROM "WalletTransaction" w JOIN "User" u ON u.id=w."userId"
  ) activity ORDER BY "createdAt" DESC LIMIT 40`;
  res.json({online,recent});
  }catch(e){next(e)}});
