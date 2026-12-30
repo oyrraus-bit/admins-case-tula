@@ -117,3 +117,145 @@ button:active{transform:translateY(1px) scale(.975)}
   #promoModal #reel.reel-impact .reel-winner,
   .wallet-credit-toast.is-visible{animation:none!important}
 }
+
+
+/* NIGHTSHIFT FULL-SITE DESIGN SYSTEM · POLISH 2026 */
+:root{
+ --ns-bg:#070a12;--ns-surface:#121a28;--ns-surface-2:#182337;
+ --ns-border:rgba(190,205,232,.15);--ns-text:#f4f6fb;--ns-muted:#9aa8bd;
+ --ns-gold:#f1d29a;--ns-violet:#9b78ff;--ns-cyan:#57dff5;
+ --ns-shadow:0 22px 60px rgba(0,0,0,.42);
+ --ns-ease:cubic-bezier(.2,.8,.2,1);
+}
+html{scroll-behavior:smooth;scroll-padding-top:88px}
+body{
+ color:var(--ns-text);
+ text-rendering:optimizeLegibility;
+ -webkit-font-smoothing:antialiased;
+ background-color:var(--ns-bg)!important;
+}
+body:after{
+ content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.13;
+ background-image:linear-gradient(rgba(190,205,232,.055) 1px,transparent 1px),linear-gradient(90deg,rgba(190,205,232,.055) 1px,transparent 1px);
+ background-size:48px 48px;
+ mask-image:linear-gradient(to bottom,#000 0%,transparent 78%);
+}
+::selection{background:rgba(155,120,255,.38);color:#fff}
+:where(button,a,input,select,textarea){-webkit-tap-highlight-color:transparent}
+:where(button,a,input,select,textarea):focus-visible{outline:2px solid var(--ns-cyan)!important;outline-offset:3px!important}
+:where(input,select,textarea){accent-color:var(--ns-violet)}
+:where(button,.open-btn,.primary,.buy,.btn,.auth-open,.secondary,.tab,.case-favorites-toggle,.presentation-toggle){
+ transition:transform .22s var(--ns-ease),filter .22s,box-shadow .25s,border-color .25s,background-color .25s;
+}
+:where(button,.open-btn,.primary,.buy,.btn,.auth-open,.secondary,.tab,.case-favorites-toggle):not(:disabled):active{transform:translateY(1px) scale(.975)}
+:where(button,.open-btn,.primary,.buy,.btn,.auth-open):disabled{cursor:not-allowed;filter:saturate(.55);opacity:.58}
+:where(input,select,textarea,.field){transition:border-color .2s,box-shadow .2s,background .2s}
+:where(input,select,textarea,.field):focus{outline:none;border-color:rgba(155,120,255,.75)!important;box-shadow:0 0 0 3px rgba(155,120,255,.13)!important}
+::-webkit-scrollbar{width:9px;height:9px}
+::-webkit-scrollbar-track{background:#080c14}
+::-webkit-scrollbar-thumb{background:linear-gradient(#7355c5,#314b68);border:2px solid #080c14;border-radius:20px}
+.nav{
+ border-bottom-color:rgba(190,205,232,.13);
+}
+.nav nav a,.nav .back,.nav .admin,.nav .kf-shop-nav-link{
+ transition:color .2s,background .2s,border-color .2s,transform .2s;
+}
+.nav nav a:hover{color:#fff;text-shadow:0 0 18px rgba(87,223,245,.25)}
+.balance,.pill,.back,.admin{
+ border-color:var(--ns-border);
+ box-shadow:inset 0 1px rgba(255,255,255,.035);
+}
+.balance{font-variant-numeric:tabular-nums}
+.hero h1{ text-wrap:balance }
+.hero p,.section-head p{ text-wrap:pretty }
+.hero-art{isolation:isolate}
+.hero-case{filter:drop-shadow(0 22px 38px rgba(0,0,0,.34))}
+.live-ticker{border-color:var(--ns-border);background:rgba(9,14,24,.8);backdrop-filter:blur(12px)}
+.live-prize-card{transition:transform .25s,border-color .25s,background .25s}
+.live-prize-card:hover{transform:translateY(-3px);border-color:rgba(87,223,245,.4)}
+#caseGrid .case-card{backdrop-filter:blur(8px)}
+#caseGrid .case-card .open-btn{min-height:43px;letter-spacing:.55px}
+#caseGrid .case-card .open-btn:hover{box-shadow:0 10px 26px color-mix(in srgb,var(--tier,#9b78ff) 28%,transparent)}
+.case-tools{border-color:var(--ns-border)}
+.case-search:focus-within{border-color:rgba(87,223,245,.55);box-shadow:0 0 0 3px rgba(87,223,245,.08)}
+.progression-panel,.inventory-hub,.drop-journal,.mission-section{
+ border-color:var(--ns-border);
+ box-shadow:var(--ns-shadow),inset 0 1px rgba(255,255,255,.04);
+}
+.progress-card,.achievement-card,.inventory-shell,.mission-card{
+ transition:transform .25s var(--ns-ease),border-color .25s,box-shadow .25s;
+}
+:where(.progress-card,.achievement-card,.inventory-shell,.mission-card):hover{
+ border-color:rgba(155,120,255,.32);
+ box-shadow:0 15px 34px rgba(0,0,0,.22);
+}
+.journal,.drop-journal{backdrop-filter:blur(10px)}
+.modal,.box,.prize-preview-box{box-shadow:0 32px 100px rgba(0,0,0,.72),0 0 0 1px rgba(255,255,255,.035)}
+#reel{isolation:isolate}
+#reel .reel-tile{backface-visibility:hidden}
+#reel.reel-stopped .reel-winner{box-shadow:0 0 24px rgba(241,210,154,.25)}
+/* Curator shop */
+body:has(#products) .hero{
+ position:relative;overflow:hidden;border:1px solid rgba(190,205,232,.14);
+ border-radius:24px;padding:30px 28px;margin:26px 0 24px;
+ background:radial-gradient(ellipse at 92% 10%,rgba(155,120,255,.17),transparent 42%),linear-gradient(145deg,rgba(25,34,53,.94),rgba(12,18,30,.94));
+ box-shadow:var(--ns-shadow),inset 0 1px rgba(255,255,255,.05);
+}
+body:has(#products) .hero:after{
+ content:"✦";position:absolute;right:28px;top:15px;font-size:70px;line-height:1;
+ color:rgba(241,210,154,.12);text-shadow:0 0 35px rgba(241,210,154,.12);pointer-events:none;
+}
+#products .product{
+ border-color:rgba(190,205,232,.15);
+ background:radial-gradient(ellipse at 50% 0,rgba(155,120,255,.10),transparent 58%),linear-gradient(155deg,#1b2638,#101827 72%,#0d1420);
+ box-shadow:0 16px 40px rgba(0,0,0,.3),inset 0 1px rgba(255,255,255,.045);
+}
+#products .product:hover{border-color:rgba(241,210,154,.42);box-shadow:0 24px 55px rgba(0,0,0,.48),0 0 28px rgba(155,120,255,.10)}
+#products .buy{min-height:44px}
+#history .history-item{border-color:rgba(190,205,232,.13);background:linear-gradient(110deg,rgba(24,35,55,.86),rgba(13,20,32,.9))}
+#history .history-item:hover{border-color:rgba(241,210,154,.35)}
+/* Operations control room */
+.admin-section-nav{
+ border:1px solid rgba(190,205,232,.14)!important;
+ background:rgba(10,15,25,.88)!important;
+ box-shadow:0 14px 38px rgba(0,0,0,.28);
+ backdrop-filter:blur(16px);
+}
+.admin-section-nav a{
+ border:1px solid transparent;
+ transition:transform .2s,background .2s,border-color .2s,color .2s;
+}
+.admin-section-nav a:hover{transform:translateY(-2px);border-color:rgba(155,120,255,.3);background:rgba(155,120,255,.1)}
+.admin-section-nav a.active{background:linear-gradient(120deg,rgba(155,120,255,.22),rgba(87,223,245,.08));border-color:rgba(155,120,255,.38)}
+#adminApp .panel,.panel{
+ border-color:rgba(190,205,232,.14);
+ box-shadow:0 18px 48px rgba(0,0,0,.28),inset 0 1px rgba(255,255,255,.035);
+}
+#adminApp .panel:hover{border-color:rgba(190,205,232,.21)}
+#liveMonitorPanel{background:radial-gradient(ellipse at 100% 0,rgba(87,223,245,.08),transparent 42%),linear-gradient(145deg,#172334,#101722)}
+#liveMonitorPanel .studio-section-title span{color:var(--ns-cyan)}
+#users .user:hover{border-color:rgba(155,120,255,.24)}
+/* Loading and empty states */
+:where(.empty,.history-empty,.case-load-state,.message){
+ border-color:rgba(190,205,232,.18);
+ background:linear-gradient(110deg,rgba(255,255,255,.025),rgba(255,255,255,.055),rgba(255,255,255,.025));
+ background-size:220% 100%;
+}
+@media(prefers-reduced-motion:no-preference){
+ :where(.empty,.history-empty,.case-load-state):not(:has(button)){animation:ns-soft-shimmer 3.8s ease-in-out infinite}
+}
+@keyframes ns-soft-shimmer{0%,100%{background-position:100% 0}50%{background-position:0 0}}
+@media(max-width:720px){
+ html{scroll-padding-top:72px}
+ body:after{background-size:34px 34px;opacity:.09}
+ .nav{backdrop-filter:blur(18px)}
+ body:has(#products) .hero{padding:22px 17px;margin:16px 0 18px;border-radius:18px}
+ body:has(#products) .hero:after{right:12px;top:12px;font-size:46px}
+ #products .product{border-radius:15px}
+ #liveMonitorPanel{padding:16px}
+}
+@media(prefers-reduced-motion:reduce){
+ html{scroll-behavior:auto}
+ :where(.progress-card,.achievement-card,.inventory-shell,.mission-card,.live-prize-card,.admin-section-nav a){transition:none!important}
+ :where(.empty,.history-empty,.case-load-state){animation:none!important}
+}
