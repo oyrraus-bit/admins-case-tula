@@ -13,7 +13,7 @@
   function say(id,msg){$(id).textContent=msg}
   function toast(msg){const el=$('toast');el.textContent=msg;el.style.display='block';setTimeout(()=>el.style.display='none',2600)}
   let walletSnapshot=null;
-  function walletValues(user){return {points:Number(user?.balance||0),kf:Number(user?.kfBalance||0),bot:Number(user?.botBalance||0)}}
+  function walletValues(user){return {points:Number(user?.balance||0),kf:Number(user?.kfBalance||0),bot:Number(user?.botBalance||0),rep:Number(user?.repBalance||0)}}
   function walletCreditToast(currency,amount,balance){
     let host=document.getElementById('walletCreditStack');
     if(!host){host=document.createElement('div');host.id='walletCreditStack';host.className='wallet-credit-stack';host.setAttribute('aria-live','polite');host.setAttribute('aria-atomic','false');document.body.append(host)}
@@ -31,10 +31,10 @@
     const next=walletValues(user),previous=walletSnapshot;
     walletSnapshot=next;
     if(notify&&previous){
-      const labels={points:'БАЛЛЫ',kf:'КФ',bot:'BOT'};
+      const labels={points:'БАЛЛЫ',kf:'КФ',bot:'BOT',rep:'REP'};
       Object.keys(labels).forEach(key=>{const delta=next[key]-previous[key];if(delta>0)walletCreditToast(labels[key],delta,next[key]);});
     }
-    if(s.user){s.user.balance=next.points;s.user.kfBalance=next.kf;s.user.botBalance=next.bot;updateUser()}
+    if(s.user){s.user.balance=next.points;s.user.kfBalance=next.kf;s.user.botBalance=next.bot;s.user.repBalance=next.rep;updateUser()}
   }
   let walletPollBusy=false;
   async function pollWallet(){
@@ -66,7 +66,7 @@
   window.addEventListener('pagehide',()=>{if(presenceTimer){clearInterval(presenceTimer);presenceTimer=null}});
 
   let walletPollTimer=null;
-  function updateUser(){ $('balance').textContent=s.user?Number(s.user.balance).toLocaleString('ru-RU'):'Войдите';if($('botBalance'))$('botBalance').textContent=s.user?Number(s.user.botBalance||0).toLocaleString('ru-RU'):'Войдите';if($('kfBalance'))$('kfBalance').textContent=s.user?Number(s.user.kfBalance||0).toLocaleString('ru-RU'):'Войдите';$('kfWallet')?.classList.toggle('hidden',!['kf','admin'].includes(s.user?.role));$('authOpen').textContent=s.user?(s.user.gameNick||'Аккаунт'):'Войти';$('adminLink').classList.toggle('hidden',s.user?.role!=='admin');if(s.user?.role==='admin')$('adminLink').href='/admin.html';const shopLink=$('kfShopLink');if(shopLink)shopLink.classList.toggle('hidden',!s.user);$('logout').classList.toggle('hidden',!s.user); }
+  function updateUser(){ $('balance').textContent=s.user?Number(s.user.balance).toLocaleString('ru-RU'):'Войдите';if($('botBalance'))$('botBalance').textContent=s.user?Number(s.user.botBalance||0).toLocaleString('ru-RU'):'Войдите';if($('repBalance'))$('repBalance').textContent=s.user?Number(s.user.repBalance||0).toLocaleString('ru-RU'):'Войдите';if($('kfBalance'))$('kfBalance').textContent=s.user?Number(s.user.kfBalance||0).toLocaleString('ru-RU'):'Войдите';$('kfWallet')?.classList.toggle('hidden',!['kf','admin'].includes(s.user?.role));$('authOpen').textContent=s.user?(s.user.gameNick||'Аккаунт'):'Войти';$('adminLink').classList.toggle('hidden',s.user?.role!=='admin');if(s.user?.role==='admin')$('adminLink').href='/admin.html';const shopLink=$('kfShopLink');if(shopLink)shopLink.classList.toggle('hidden',!s.user);$('logout').classList.toggle('hidden',!s.user); }
 
   const DAILY_CASE_COOLDOWN_MS=24*60*60*1000;
   let dailyCaseTicker=null;
@@ -197,8 +197,8 @@
       const rarityStrip=document.createElement('div');rarityStrip.className='case-rarity-strip';const counts={};(Array.isArray(c.rewards)?c.rewards:[]).forEach(reward=>{const rarity=String(reward.rarity||'common').toLowerCase();counts[rarity]=(counts[rarity]||0)+1});
       const rarityOrder=['legendary','epic','rare','common','bomb'];const rarityLabels={legendary:'LEGENDARY',epic:'EPIC',rare:'RARE',common:'COMMON',bomb:'BOMB'};
       rarityOrder.filter(r=>counts[r]).slice(0,3).forEach(r=>{const chip=document.createElement('span');chip.className='case-rarity-chip rarity-'+r;chip.textContent=rarityLabels[r]+' · '+counts[r];rarityStrip.append(chip)});
-      const bottom=document.createElement('div');bottom.className='case-bottom';const price=document.createElement('span');price.className='price';price.textContent=c.daily?'БЕСПЛАТНО · 1 РАЗ В ДЕНЬ':Number(c.price||0).toLocaleString('ru-RU')+(c.botCurrency?' BOT':' БАЛЛОВ');
-      const actions=document.createElement('div');actions.className='case-bottom-actions';if(c.daily){const cooldown=document.createElement('div');cooldown.className='daily-countdown';const orbit=document.createElement('span');orbit.className='daily-countdown-orbit';orbit.setAttribute('aria-hidden','true');const copyWrap=document.createElement('span');copyWrap.className='daily-countdown-copy';const label=document.createElement('small');label.dataset.dailyCopy='true';label.textContent='ПРОВЕРЯЕМ ДОСТУП';const timerValue=document.createElement('b');timerValue.dataset.dailyTimer='true';timerValue.textContent='--:--:--';copyWrap.append(label,timerValue);cooldown.append(orbit,copyWrap);bottom.append(cooldown)}const preview=document.createElement('button');preview.type='button';preview.className='prize-preview-btn';preview.textContent='🎁 ПРИЗЫ';preview.dataset.index=String(index);const button=document.createElement('button');button.type='button';button.className='open-btn';button.textContent=c.botCurrency?(c.rewards?.length?'ОТКРЫТЬ · 250 BOT':'ПРИЗЫ СКОРО'):c.daily?'ЗАБРАТЬ':c.secret?'ОТКРЫТЬ SECRET CASE':'ОТКРЫТЬ';button.disabled=!!(c.botCurrency&&!c.rewards?.length);button.dataset.index=String(index);actions.append(preview,button);bottom.append(price,actions);info.append(title,desc,prizeCount,rarityStrip,bottom);card.append(head,visual,info);host.append(card);
+      const bottom=document.createElement('div');bottom.className='case-bottom';const price=document.createElement('span');price.className='price';price.textContent=c.daily?'БЕСПЛАТНО · 1 РАЗ В ДЕНЬ':Number(c.price||0).toLocaleString('ru-RU')+(c.botCurrency?' BOT':c.repCurrency?' REP':' БАЛЛОВ');
+      const actions=document.createElement('div');actions.className='case-bottom-actions';if(c.daily){const cooldown=document.createElement('div');cooldown.className='daily-countdown';const orbit=document.createElement('span');orbit.className='daily-countdown-orbit';orbit.setAttribute('aria-hidden','true');const copyWrap=document.createElement('span');copyWrap.className='daily-countdown-copy';const label=document.createElement('small');label.dataset.dailyCopy='true';label.textContent='ПРОВЕРЯЕМ ДОСТУП';const timerValue=document.createElement('b');timerValue.dataset.dailyTimer='true';timerValue.textContent='--:--:--';copyWrap.append(label,timerValue);cooldown.append(orbit,copyWrap);bottom.append(cooldown)}const preview=document.createElement('button');preview.type='button';preview.className='prize-preview-btn';preview.textContent='🎁 ПРИЗЫ';preview.dataset.index=String(index);const button=document.createElement('button');button.type='button';button.className='open-btn';button.textContent=c.botCurrency?(c.rewards?.length?'ОТКРЫТЬ · 250 BOT':'ПРИЗЫ СКОРО'):c.repCurrency?(c.rewards?.length?'ОТКРЫТЬ · 350 REP':'ПРИЗЫ СКОРО'):c.daily?'ЗАБРАТЬ':c.secret?'ОТКРЫТЬ SECRET CASE':'ОТКРЫТЬ';button.disabled=!!((c.botCurrency||c.repCurrency)&&!c.rewards?.length);button.dataset.index=String(index);actions.append(preview,button);bottom.append(price,actions);info.append(title,desc,prizeCount,rarityStrip,bottom);card.append(head,visual,info);host.append(card);
     });
     updateDailyCaseCard();
   }
