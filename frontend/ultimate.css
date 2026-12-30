@@ -794,3 +794,16 @@ function celebrateBomb(){document.body.classList.remove('result-win');document.b
 .wallet-strip .kf-wallet b,.wallet-strip .kf-wallet .wallet-symbol{color:#f2ce86!important}
 @media(max-width:720px){.nav{min-height:50px;padding:4px 0}.nav>.right{gap:4px}.wallet-strip{padding:2px 3px;border-radius:7px}.wallet-strip .balance{gap:3px;padding:3px 5px!important}.wallet-strip .wallet-symbol{font-size:9px}.wallet-strip .balance b{font-size:9px!important;max-width:50px}.nav>.right .auth-open{padding:6px 8px;font-size:9px}}
 @media(max-width:390px){.wallet-strip .balance{gap:2px;padding:3px 4px!important}.wallet-strip .wallet-symbol{font-size:8px}.wallet-strip .balance b{font-size:8px!important;max-width:42px}}
+
+
+/* ULTRA-COMPACT WALLET — inline currency pills */
+.wallet-strip{display:flex;align-items:center;gap:3px;padding:2px 3px;border:0;border-radius:9px;background:#0b111bd9;box-shadow:none;max-width:100%;overflow-x:auto;scrollbar-width:none}
+.wallet-strip::-webkit-scrollbar{display:none}
+.wallet-strip .balance{display:flex;align-items:center;gap:3px;min-width:0!important;padding:4px 6px!important;border-radius:7px!important;border:1px solid #ffffff12!important;background:#151e2b!important;white-space:nowrap;line-height:1!important}
+.wallet-strip .wallet-symbol{display:inline-grid;place-items:center;width:auto;height:auto;font-size:10px;line-height:1}
+.wallet-strip .wallet-label{display:none!important}
+.wallet-strip .balance b{display:inline!important;max-width:none;font-size:9px!important;line-height:1!important;font-weight:850!important}
+.wallet-strip .wallet-main{background:#2b2418!important;border-color:#d8b45f35!important}
+.wallet-strip .bot-wallet{background:#142237!important}.wallet-strip .rep-wallet{background:#241a31!important}.wallet-strip .cheat-wallet{background:#182411!important}.wallet-strip .kf-wallet{background:#2a2115!important}
+@media(max-width:720px){.nav{min-height:48px;padding:3px 0}.nav>.right{gap:4px;overflow:visible}.wallet-strip{gap:2px;padding:1px;background:transparent}.wallet-strip .balance{gap:2px;padding:4px 5px!important}.wallet-strip .wallet-symbol{font-size:9px}.wallet-strip .balance b{font-size:8px!important}.nav>.right .auth-open{padding:6px 8px;font-size:9px}}
+@media(max-width:390px){.wallet-strip{gap:1px}.wallet-strip .balance{padding:3px 4px!important}.wallet-strip .wallet-symbol{font-size:8px}.wallet-strip .balance b{font-size:7px!important}}
