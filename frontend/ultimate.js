@@ -15,7 +15,7 @@ function sound(kind){if(!enabled||reduce&&kind==='hover')return;const now=Date.n
 }
 function mount(){
  if(!document.body)return;
- if(!document.querySelector('.ns-sound-toggle')){
+ if(!document.querySelector('.ns-sound-toggle')&&!document.querySelector('#soundToggle,.sound-toggle')){
   const btn=document.createElement('button');btn.className='ns-sound-toggle';btn.type='button';btn.setAttribute('aria-label','Звуковые эффекты');btn.setAttribute('aria-pressed',String(enabled));btn.title=enabled?'Звуковые эффекты: включены':'Звуковые эффекты: выключены';btn.textContent=enabled?'♫':'♪';
   btn.addEventListener('click',()=>{enabled=!enabled;try{localStorage.setItem('nightshift_ultimate_sound',enabled?'on':'off')}catch(_){}btn.textContent=enabled?'♫':'♪';btn.setAttribute('aria-pressed',String(enabled));btn.title=enabled?'Звуковые эффекты: включены':'Звуковые эффекты: выключены';if(enabled)sound('success')});document.body.appendChild(btn);
  }
