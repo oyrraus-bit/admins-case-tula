@@ -44,7 +44,7 @@
  $('refreshOverview').onclick=loadOverview;
 
 
- const auditLabels={'user.role':'Изменение роли КФ','kf_shop.fulfill':'Обработка заявки магазина','balance.set':'Изменение баланса','case.create':'Создание кейса','case.update':'Изменение кейса','reward.create':'Добавление награды','reward.update':'Изменение награды','promo.create':'Создание промокода','promo.update':'Изменение промокода'};
+ const auditLabels={'user.role':'Изменение роли КФ','kf_shop.fulfill':'Обработка заявки магазина','balance.set':'Изменение баланса','cheat.credit':'Начисление CHEAT','rep.credit':'Начисление REP','case.create':'Создание кейса','case.update':'Изменение кейса','reward.create':'Добавление награды','reward.update':'Изменение награды','promo.create':'Создание промокода','promo.update':'Изменение промокода'};
  async function loadAudit(){const host=$('auditList');if(!host)return;host.textContent='Загружаем журнал…';try{const d=await authRequest('/api/admin/audit');host.replaceChildren();if(!d.logs?.length){host.append(make('div','history-empty','Административных действий пока нет.'));return}d.logs.forEach(log=>{const item=make('div','history-item');const top=make('div','history-item-top');top.append(make('strong','',auditLabels[log.action]||log.action),make('small','',new Date(log.createdAt).toLocaleString('ru-RU')));const detail=make('small','',((log.actorNick||'Администратор')+' → '+(log.targetLabel||log.targetId||'—')));const extra=make('small','',Object.entries(log.details||{}).map(([k,v])=>k+': '+String(v)).join(' · '));item.append(top,detail);if(extra.textContent)item.append(extra);host.append(item)})}catch(e){host.textContent=e.message;message('auditMsg',e.message)}}
  $('refreshAudit').onclick=loadAudit;
 
