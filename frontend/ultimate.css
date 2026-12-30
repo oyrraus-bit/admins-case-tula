@@ -614,3 +614,52 @@ function celebrateBomb(){document.body.classList.remove('result-win');document.b
  :where(.case-card,.case,.roulette-card,.reward-card,.progress-card,.how-card,.panel,.shop-card,.product-card,.case-studio,.stat-card,.history-card):hover{transform:none!important}
 }
 @media(prefers-reduced-motion:reduce){.case-emblem,.primary:not(:disabled){animation:none!important}}
+
+
+/* CHEAT CASE — exclusive toxic-green / glitch identity */
+#caseGrid .cheat-case-card{
+  --tier:#a5ff00!important;
+  position:relative;
+  overflow:hidden;
+  border:1px solid #a5ff00a8!important;
+  background:
+    radial-gradient(ellipse at 50% 24%,#a5ff0030,transparent 58%),
+    radial-gradient(ellipse at 100% 0%,#00ffd51b,transparent 46%),
+    linear-gradient(150deg,#182313 0%,#10180e 48%,#080d0a 100%)!important;
+  box-shadow:0 22px 56px #000b,0 0 34px #8cff0026,inset 0 1px #eaffbd25!important;
+}
+#caseGrid .cheat-case-card:before{
+  background:repeating-linear-gradient(0deg,#a5ff0008 0 1px,transparent 1px 5px);
+  opacity:.65;pointer-events:none
+}
+#caseGrid .cheat-case-card:after{
+  border-color:#a5ff0070;
+  box-shadow:0 0 0 17px #a5ff0014,0 0 0 34px #00ffd50d,0 0 55px #a5ff0025
+}
+#caseGrid .cheat-case-card .badge{
+  color:#d7ff8b;background:#42690055;border-color:#a5ff0080;
+  text-shadow:0 0 12px #a5ff0066
+}
+#caseGrid .cheat-case-card .crate{
+  border:1px solid #caff69;
+  background:linear-gradient(145deg,#5b861d,#20340e 58%,#0b1609);
+  box-shadow:0 23px 42px #000d,inset 0 1px #f4ffd8a8,inset 0 -18px 28px #071004,0 0 48px #a5ff0055;
+  animation:cheatCorePulse 3.2s ease-in-out infinite
+}
+#caseGrid .cheat-case-card .crate-seal{
+  color:#142000;background:linear-gradient(145deg,#e4ff9b,#83d900);
+  border-color:#f0ffc5;box-shadow:0 0 15px #a5ff0088
+}
+#caseGrid .cheat-case-card .price{color:#caff69;text-shadow:0 0 16px #a5ff0066}
+#caseGrid .cheat-case-card .open-btn{
+  color:#101800!important;border:1px solid #d5ff82!important;
+  background:linear-gradient(110deg,#d5ff70,#82d900 58%,#4b8c00)!important;
+  box-shadow:0 8px 22px #8cff003d,inset 0 1px #ffffff80!important
+}
+#caseGrid .cheat-case-card .prize-preview-btn{
+  color:#dfffaa!important;border-color:#a5ff0055!important;background:linear-gradient(145deg,#263a17,#101b0d)!important
+}
+@keyframes cheatCorePulse{0%,100%{filter:brightness(1);box-shadow:0 23px 42px #000d,inset 0 1px #f4ffd8a8,inset 0 -18px 28px #071004,0 0 34px #a5ff0038}50%{filter:brightness(1.13);box-shadow:0 23px 42px #000d,inset 0 1px #f4ffd8a8,inset 0 -18px 28px #071004,0 0 52px #a5ff0070}}
+.cheat-wallet{border-color:#a5ff0055!important;color:#d9ff9a!important}
+.cheat-wallet b{color:#caff69!important}
+@media(prefers-reduced-motion:reduce){#caseGrid .cheat-case-card .crate{animation:none!important}}
