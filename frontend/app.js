@@ -554,19 +554,17 @@ function celebrateBomb(){document.body.classList.remove('result-win');document.b
   // Motion polish: pointer-responsive case cards and lightweight press ripples.
   const finePointer=window.matchMedia('(hover:hover) and (pointer:fine)').matches;
   if(finePointer){
-    $('caseGrid').addEventListener('pointermove',event=>{
-      const card=event.target.closest('.case-card');
-      if(!card)return;
-      const rect=card.getBoundingClientRect();
-      const px=(event.clientX-rect.left)/rect.width-.5;
-      const py=(event.clientY-rect.top)/rect.height-.5;
-      card.style.setProperty('--ns-tilt-x',(-py*3.2).toFixed(2)+'deg');
-      card.style.setProperty('--ns-tilt-y',(px*4.2).toFixed(2)+'deg');
+    const caseGrid=$('caseGrid');let tiltFrame=0,tiltEvent=null,lastTiltCard=null;
+    caseGrid.addEventListener('pointermove',event=>{
+      tiltEvent=event;if(tiltFrame)return;
+      tiltFrame=requestAnimationFrame(()=>{tiltFrame=0;const ev=tiltEvent;tiltEvent=null;const card=ev.target.closest('.case-card');
+        if(lastTiltCard&&lastTiltCard!==card){lastTiltCard.style.setProperty('--ns-tilt-x','0deg');lastTiltCard.style.setProperty('--ns-tilt-y','0deg')}
+        if(!card){lastTiltCard=null;return}const rect=card.getBoundingClientRect();if(!rect.width||!rect.height)return;
+        const px=(ev.clientX-rect.left)/rect.width-.5,py=(ev.clientY-rect.top)/rect.height-.5;
+        card.style.setProperty('--ns-tilt-x',(-py*2.2).toFixed(2)+'deg');card.style.setProperty('--ns-tilt-y',(px*2.8).toFixed(2)+'deg');lastTiltCard=card;
+      });
     },{passive:true});
-    $('caseGrid').addEventListener('pointerleave',event=>{
-      const card=event.target.closest('.case-card');
-      if(card){card.style.setProperty('--ns-tilt-x','0deg');card.style.setProperty('--ns-tilt-y','0deg')}
-    },true);
+    caseGrid.addEventListener('pointerleave',()=>{if(lastTiltCard){lastTiltCard.style.setProperty('--ns-tilt-x','0deg');lastTiltCard.style.setProperty('--ns-tilt-y','0deg');lastTiltCard=null}},true);
   }
   document.addEventListener('pointerdown',event=>{
     const button=event.target.closest('button');
