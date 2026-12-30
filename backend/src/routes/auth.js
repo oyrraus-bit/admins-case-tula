@@ -5,6 +5,8 @@ import { z } from 'zod';
 import { prisma } from '../db.js';
 import { auth, hashToken, signAccess, signRefresh } from '../security.js';
 const router = Router();
+await prisma.$executeRaw`CREATE TABLE IF NOT EXISTS site_presence (user_id TEXT PRIMARY KEY REFERENCES \"User\"(id) ON DELETE CASCADE, page TEXT NOT NULL DEFAULT 'Главная', last_seen TIMESTAMPTZ NOT NULL DEFAULT NOW())`;
+router.post('/presence',auth,async(req,res,next)=>{try{const page=z.string().trim().min(1).max(80).parse(req.body?.page||'Главная');await prisma.$executeRaw`INSERT INTO site_presence (user_id,page,last_seen) VALUES (${req.user.id},${page},NOW()) ON CONFLICT (user_id) DO UPDATE SET page=EXCLUDED.page,last_seen=NOW()`;res.json({ok:true})}catch(e){next(e)}});
 const passwordSchema = z.string().min(10).max(128);
 const issue = async (user,res) => {
   const accessToken = signAccess(user), refreshToken = signRefresh(user);
