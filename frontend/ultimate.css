@@ -110,3 +110,73 @@ input,select,textarea{max-width:100%;min-width:0}input::placeholder,textarea::pl
   #caseGrid .case-card .open-btn:after{display:none!important}
   #result.win-result,#result.lose-result{animation:none!important}
 }
+
+
+/* NIGHTSHIFT CARD DESIGN PASS — 2026-12-30 */
+#caseGrid .case-card{
+  position:relative;min-height:0;padding:17px;border-radius:24px;
+  background:
+    radial-gradient(ellipse at 50% 30%,color-mix(in srgb,var(--tier,#d9a85d) 20%,transparent),transparent 58%),
+    linear-gradient(155deg,#202c3d 0%,#121b29 52%,#0b111b 100%)!important;
+  border:1px solid color-mix(in srgb,var(--tier,#d9a85d) 42%,#ffffff 12%)!important;
+  box-shadow:0 18px 48px #0009,inset 0 1px #ffffff20;
+  transition:transform .32s cubic-bezier(.2,.8,.2,1),box-shadow .32s,border-color .32s;
+}
+#caseGrid .case-card:before{content:"";position:absolute;inset:1px;border-radius:23px;pointer-events:none;opacity:.8;background:linear-gradient(135deg,#ffffff10,transparent 35%,transparent 70%,color-mix(in srgb,var(--tier,#d9a85d) 12%,transparent))}
+#caseGrid .case-card:after{pointer-events:none}
+#caseGrid .case-card:hover{transform:translateY(-6px)!important;box-shadow:0 28px 65px #000c,0 0 30px color-mix(in srgb,var(--tier,#d9a85d) 22%,transparent)!important}
+#caseGrid .case-card-head{position:relative;z-index:1;min-height:30px}
+#caseGrid .case-card-head .badge{max-width:65%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:900}
+#caseGrid .case-serial{font-variant-numeric:tabular-nums;letter-spacing:1px;color:#8594a9}
+#caseGrid .case-fav{flex:0 0 32px;width:32px;height:32px;border:1px solid #ffffff25;background:#ffffff0b;color:#f6d58e;transition:transform .2s,background .2s}
+#caseGrid .case-fav:hover{transform:scale(1.1);background:#f5d28d22}
+#caseGrid .case-fav[aria-pressed="true"]{color:#ffd36d;background:#ffd36d18;border-color:#ffd36d66}
+#caseGrid .case-visual{position:relative;isolation:isolate;overflow:hidden;border-radius:18px;margin:9px 0 13px;background:radial-gradient(ellipse at 50% 55%,#ffffff0b,transparent 65%)}
+#caseGrid .case-visual:after{content:"";position:absolute;inset:8px 18px;border:1px solid #ffffff0a;border-radius:16px;pointer-events:none}
+#caseGrid .case-visual-aura{opacity:.55}
+#caseGrid .crate{position:relative;z-index:1;transform:translateZ(0);transition:transform .35s cubic-bezier(.2,.8,.2,1),filter .35s}
+#caseGrid .case-card:hover .crate{transform:translateY(-4px) rotate(-3deg) scale(1.045);filter:brightness(1.13)}
+#caseGrid .crate-icon{filter:drop-shadow(0 5px 9px #0008)}
+#caseGrid .case-info{position:relative;z-index:1;gap:0}
+#caseGrid .case-info h3{font-size:clamp(14px,1.2vw,18px);font-weight:950;letter-spacing:-.55px;line-height:1.22;min-height:2.45em;display:flex;align-items:center}
+#caseGrid .case-info p{color:#aab7c8;font-size:11px;line-height:1.55;min-height:3.1em;max-height:3.1em;overflow:hidden}
+#caseGrid .case-prize-count{border:1px solid #ffffff15;background:#ffffff08;color:#d9e3ef;font-weight:850;letter-spacing:.7px}
+#caseGrid .case-rarity-strip{min-height:24px;gap:5px}
+#caseGrid .case-rarity-chip{font-weight:900;letter-spacing:.25px;border:1px solid #ffffff12}
+#caseGrid .case-bottom{display:grid;grid-template-columns:1fr;gap:11px;border-top:1px solid #ffffff16;padding-top:13px;margin-top:12px}
+#caseGrid .price{display:flex;align-items:center;justify-content:center;min-height:37px;padding:8px 10px;border-radius:11px;background:#050a12a8;border:1px solid color-mix(in srgb,var(--tier,#d9a85d) 30%,transparent);color:#f7d99e;font-size:12px;font-weight:950;letter-spacing:.35px;text-align:center;font-variant-numeric:tabular-nums}
+#caseGrid .case-bottom-actions{width:100%;display:grid;grid-template-columns:.82fr 1.18fr;gap:8px}
+#caseGrid .prize-preview-btn,#caseGrid .open-btn{min-height:42px;border-radius:12px;font-size:9px;font-weight:950;letter-spacing:.45px;transition:transform .2s,filter .2s,box-shadow .2s}
+#caseGrid .prize-preview-btn:hover,#caseGrid .open-btn:hover:not(:disabled){transform:translateY(-2px);filter:brightness(1.12)}
+#caseGrid .open-btn:disabled{opacity:.45;filter:grayscale(.7);box-shadow:none!important}
+#caseGrid .daily-countdown{grid-column:1/-1}
+#caseGrid .bot-case-card .case-visual{background:radial-gradient(ellipse at center,#a8325a24,transparent 68%)}
+#caseGrid .cheat-case-card{--tier:#8b9cff!important}
+#caseGrid .cheat-case-card .open-btn{background:linear-gradient(115deg,#8296ff,#5268d8 58%,#303d91)!important;box-shadow:0 8px 22px #5268d844,inset 0 1px #ffffff45!important}
+#caseGrid .secret-case-card{--tier:#bd91ff!important}
+#caseGrid .daily-case-card{--tier:#e7c77f!important}
+@media(min-width:1100px){#caseGrid.cases{grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}}
+@media(max-width:600px){
+ #caseGrid.cases{gap:10px}
+ #caseGrid .case-card{padding:10px;border-radius:17px}
+ #caseGrid .case-card:before{border-radius:16px}
+ #caseGrid .case-card-head{min-height:25px}
+ #caseGrid .case-fav{width:27px;height:27px;flex-basis:27px}
+ #caseGrid .case-visual{height:108px;margin:5px 0 8px;border-radius:13px}
+ #caseGrid .case-visual-orbit{width:100px;height:100px}
+ #caseGrid .crate{width:78px;height:78px;border-radius:20px}
+ #caseGrid .crate-icon{font-size:40px}
+ #caseGrid .case-info h3{font-size:12px;min-height:2.6em;margin-bottom:4px}
+ #caseGrid .case-info p{font-size:9px;min-height:3em;max-height:3em;margin-bottom:7px}
+ #caseGrid .case-prize-count{font-size:7px;padding:5px 6px}
+ #caseGrid .case-rarity-strip{margin:7px 0 9px;gap:3px}
+ #caseGrid .case-rarity-chip{font-size:6px;padding:3px 5px}
+ #caseGrid .case-bottom{gap:7px;padding-top:9px;margin-top:8px}
+ #caseGrid .price{font-size:9px;min-height:32px;padding:6px 4px}
+ #caseGrid .case-bottom-actions{gap:5px}
+ #caseGrid .prize-preview-btn,#caseGrid .open-btn{min-height:35px;height:35px;font-size:7px;letter-spacing:0;padding:4px 2px}
+}
+@media(prefers-reduced-motion:reduce){
+ #caseGrid .case-card,#caseGrid .crate,#caseGrid .case-fav{transition:none!important}
+ #caseGrid .case-card:hover,#caseGrid .case-card:hover .crate{transform:none!important}
+}
