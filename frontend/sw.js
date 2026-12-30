@@ -1,5 +1,5 @@
 const CACHE='nightshift-pwa-v51';
-const SHELL=['./','./index.html','./admin.html','./shop.html','./ultimate.css?v=ultimate-20261230b','./ultimate.js?v=ultimate-20261230b','./manifest.webmanifest','./icon.svg','./icon-192.png'];
+const SHELL=['./','./index.html','./admin.html','./shop.html','./ultimate.css?v=ultimate-20261230c','./ultimate.js?v=ultimate-20261230c','./manifest.webmanifest','./icon.svg','./icon-192.png'];
 self.addEventListener('install',event=>{event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(SHELL)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',event=>{event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(key=>key!==CACHE).map(key=>caches.delete(key)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',event=>{
