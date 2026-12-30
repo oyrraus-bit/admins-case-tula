@@ -6,6 +6,17 @@ const router=Router(); router.use(auth,adminOnly);
 await prisma.$executeRaw`CREATE TABLE IF NOT EXISTS admin_audit_logs (id BIGSERIAL PRIMARY KEY, actor_id TEXT, actor_nick TEXT NOT NULL DEFAULT '', action TEXT NOT NULL, target_id TEXT, target_label TEXT NOT NULL DEFAULT '', details JSONB NOT NULL DEFAULT '{}'::jsonb, created_at TIMESTAMPTZ NOT NULL DEFAULT NOW())`;
 const audit=async(req,action,targetId,targetLabel,details={})=>prisma.$executeRaw`INSERT INTO admin_audit_logs (actor_id,actor_nick,action,target_id,target_label,details) VALUES (${req.user.id},${req.user.gameNick||''},${action},${targetId||null},${targetLabel||''},${JSON.stringify(details)}::jsonb)`;
 const serializable=async work=>{for(let attempt=0;;attempt++){try{return await prisma.$transaction(work,{isolationLevel:'Serializable'})}catch(error){if(error?.code!=='P2034'||attempt>=2)throw error;await new Promise(resolve=>setTimeout(resolve,40*(attempt+1)))}}};
+router.get('/live-monitor',async(_req,res,next)=>{try{
+ const online=await prisma.$queryRaw`SELECT u."gameNick",u.position,p.page,p.last_seen AS "lastSeen" FROM site_presence p JOIN "User" u ON u.id=p.user_id WHERE p.last_seen>NOW()-INTERVAL '75 seconds' ORDER BY p.last_seen DESC LIMIT 100`;
+ const recent=await prisma.$queryRaw`SELECT * FROM (
+  SELECT u."gameNick" AS "gameNick",c.name AS "action",o.reward_snapshot->>'name' AS "detail",o.created_at AS "createdAt",'Кейс' AS "kind"
+  FROM "Opening" o JOIN "User" u ON u.id=o.user_id JOIN "Case" c ON c.id=o.case_id
+  UNION ALL
+  SELECT u."gameNick" AS "gameNick",w.type AS "action",w.note AS "detail",w.created_at AS "createdAt",'Баланс' AS "kind"
+  FROM "WalletTransaction" w JOIN "User" u ON u.id=w.user_id
+ ) activity ORDER BY "createdAt" DESC LIMIT 40`;
+ res.json({online,recent});
+ }catch(e){next(e)}});
 router.get('/audit',async(req,res,next)=>{try{const logs=await prisma.$queryRaw`SELECT id,actor_nick AS "actorNick",action,target_id AS "targetId",target_label AS "targetLabel",details,created_at AS "createdAt" FROM admin_audit_logs ORDER BY created_at DESC LIMIT 100`;res.json({logs})}catch(e){next(e)}});
 router.get('/overview',async(_req,res,next)=>{try{const since=new Date(Date.now()-86400000);const [users,cases,promos,openings,dailyClaims,xp,inventoryItems,activeToday]=await Promise.all([prisma.user.count(),prisma.case.count(),prisma.promoCode.count(),prisma.opening.count(),prisma.dailyClaim.count(),prisma.user.aggregate({_sum:{xp:true}}),prisma.inventoryItem.count(),prisma.user.count({where:{updatedAt:{gte:since}}})]);res.json({users,cases,promos,openings,dailyClaims,xp:xp._sum.xp||0,inventoryItems,activeToday})}catch(error){next(error)}});
 router.get('/cases',async(_req,res,next)=>{try{const cases=await prisma.case.findMany({include:{rewards:{orderBy:{weight:'desc'}}},orderBy:{createdAt:'asc'}});res.json({cases})}catch(e){next(e)}});
