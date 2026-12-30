@@ -41,7 +41,8 @@ const configuredOrigins = (process.env.FRONTEND_ORIGINS || '')
   .split(',')
   .map(value => value.trim())
   .filter(Boolean);
-const allowedOrigins = new Set(configuredOrigins.map(normalizeOrigin).filter(Boolean));
+const trustedFrontendOrigins = ['https://nightshift-case-arena.onrender.com'];
+const allowedOrigins = new Set([...configuredOrigins, ...trustedFrontendOrigins].map(normalizeOrigin).filter(Boolean));
 const invalidOrigins = configuredOrigins.filter(value => !normalizeOrigin(value));
 if (invalidOrigins.length) {
   console.warn(`Ignoring ${invalidOrigins.length} invalid FRONTEND_ORIGINS entr(y/ies)`);
