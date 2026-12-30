@@ -1,11 +1,12 @@
 (() => {
  const API=(document.querySelector('meta[name="api-base"]')?.content||location.origin).replace(/\/$/,'');
  const $=id=>document.getElementById(id);
- let access=sessionStorage.getItem('act_access')||'',refresh=sessionStorage.getItem('act_refresh')||'',selected=null;
+ const readToken=key=>{try{return localStorage.getItem(key)||sessionStorage.getItem(key)||''}catch(_){return sessionStorage.getItem(key)||''}};
+ let access=readToken('act_access'),refresh=readToken('act_refresh'),selected=null;
  const message=(id,t)=>$(id).textContent=t;
  let refreshPromise=null;
  async function request(path,opts={},token=access){const headers={'Content-Type':'application/json',...(opts.headers||{})};if(token)headers.Authorization='Bearer '+token;const controller=new AbortController();const timeout=setTimeout(()=>controller.abort(),30000);let res;try{res=await fetch(API+path,{...opts,headers,signal:controller.signal})}catch(error){if(error.name==='AbortError')throw new Error('Сервер долго не отвечает. Попробуй ещё раз.');throw new Error('Не удалось связаться с API. Проверь подключение.')}finally{clearTimeout(timeout)}const data=await res.json().catch(()=>({}));if(!res.ok)throw Object.assign(new Error(data.error||'Ошибка запроса'),{status:res.status});return data}
- function save(d){access=d.accessToken||'';refresh=d.refreshToken||'';sessionStorage.setItem('act_access',access);sessionStorage.setItem('act_refresh',refresh)}
+ function save(d){access=d.accessToken||'';refresh=d.refreshToken||'';try{localStorage.setItem('act_access',access);localStorage.setItem('act_refresh',refresh)}catch(_){}sessionStorage.setItem('act_access',access);sessionStorage.setItem('act_refresh',refresh)}
  async function authRequest(path,opts={}){try{return await request(path,opts)}catch(e){if(e.status===401&&refresh){if(!refreshPromise)refreshPromise=request('/api/auth/refresh',{method:'POST',body:JSON.stringify({refreshToken:refresh})},'').then(d=>{save(d);return d}).finally(()=>{refreshPromise=null});await refreshPromise;return request(path,opts)}throw e}}
  function showApp(){ $('loginPanel').classList.add('hidden');$('adminApp').classList.remove('hidden') }
  function showLogin(){ $('loginPanel').classList.remove('hidden');$('adminApp').classList.add('hidden') }
