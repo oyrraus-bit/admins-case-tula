@@ -15,7 +15,7 @@ export async function auth(req,res,next) {
   try { payload = jwt.verify(token, process.env.JWT_ACCESS_SECRET); }
   catch { return res.status(401).json({ error: 'Сессия истекла или недействительна' }); }
   try {
-    const user = await prisma.user.findUnique({ where: { id: payload.sub }, select: { id:true,email:true,gameNick:true,role:true,balance:true,kfBalance:true,botBalance:true } });
+    const user = await prisma.user.findUnique({ where: { id: payload.sub }, select: { id:true,email:true,gameNick:true,role:true,balance:true,kfBalance:true,botBalance:true,repBalance:true,cheatBalance:true } });
     if (!user) return res.status(401).json({ error: 'Аккаунт не найден' });
     req.user = user; return next();
   } catch (error) { return next(error); }
