@@ -61,6 +61,23 @@ const dailyCaseRewardCards = DAILY_CASE_REWARDS.map((item,index)=>({
 // Express 4 does not forward rejected async handlers to error middleware by itself.
 const asyncRoute = handler => (req,res,next) => Promise.resolve(handler(req,res,next)).catch(next);
 const rewardRarity = (weight,total,isLoss=false) => isLoss?'bomb':weight/total<=0.01?'legendary':weight/total<=0.05?'epic':weight/total<=0.15?'rare':'common';
+const drawCaseReward = rewards => {
+ const pick = list => {
+  const totalWeight=list.reduce((sum,item)=>sum+item.weight,0);
+  let roll=randomInt(totalWeight),chosen=list[list.length-1];
+  for(const item of list){if(roll<item.weight){chosen=item;break;}roll-=item.weight;}
+  return {reward:chosen,totalWeight};
+ };
+ const first=pick(rewards);
+ if(String(first.reward.name||'').trim().toLocaleLowerCase('ru-RU')==='перекрут'){
+  const rerollPool=rewards.filter(item=>String(item.name||'').trim().toLocaleLowerCase('ru-RU')!=='перекрут'&&item.weight>0);
+  if(rerollPool.length){
+   const next=pick(rerollPool);
+   return {...next,rerolled:true};
+  }
+ }
+ return {...first,rerolled:false};
+};
 const serializable = async work => { for(let attempt=0;;attempt++){try{return await prisma.$transaction(work,{isolationLevel:'Serializable'})}catch(error){if(error?.code!=='P2034'||attempt>=2)throw error;await new Promise(resolve=>setTimeout(resolve,40*(attempt+1)))}} };
 
 const levelForXp = xp => Math.floor(Math.sqrt(Math.max(0,Number(xp)||0)/100))+1;
@@ -203,8 +220,8 @@ router.post('/cases/:caseId/open',auth,async(req,res,next)=>{try{
   }
   const rewards=selected.rewards;const total=rewards.reduce((s,r)=>s+r.weight,0);
   if(!rewards.length||rewards.some(r=>!Number.isSafeInteger(r.weight)||r.weight<0)||!Number.isSafeInteger(total)||total<=0||total>=2**48)throw Object.assign(new Error('У кейса пока нет корректно настроенных наград'),{status:503});
-  let roll=randomInt(total),reward=rewards[rewards.length-1];for(const r of rewards){if(roll<r.weight){reward=r;break;}roll-=r.weight;}
-  const rarity=rewardRarity(reward.weight,total,reward.isLoss);
+  const drawn=drawCaseReward(rewards),reward=drawn.reward;
+  const rarity=rewardRarity(reward.weight,drawn.totalWeight,reward.isLoss);
   if(promo)await tx.promoRedemption.create({data:{promoId:promo.id,userId:req.user.id}});
   if(promo)await tx.$executeRaw`UPDATE admin_case_grants SET claimed_at=NOW() WHERE promo_id=${promo.id} AND user_id=${req.user.id} AND claimed_at IS NULL`;
   const opening=await tx.opening.create({data:{userId:req.user.id,caseId:selected.id,promoCode:promo?.code??null,rewardSnapshot:{id:reward.id,name:reward.name,icon:reward.icon,isLoss:reward.isLoss,rarity}}});
@@ -215,7 +232,7 @@ router.post('/cases/:caseId/open',auth,async(req,res,next)=>{try{
   await creditPointsReward(tx,req.user.id,opening.id,{id:reward.id,name:reward.name,isLoss:reward.isLoss},selected.name);
   await recordProgress(tx,req.user.id,opening.id,{id:reward.id,name:reward.name,icon:reward.icon,isLoss:reward.isLoss,rarity});
   const user=await tx.user.findUnique({where:{id:req.user.id},select:{balance:true,xp:true,botBalance:true}});
-  return {opening,reward:{name:reward.name,icon:reward.icon,isLoss:reward.isLoss,rarity},caseName:selected.name,price:promo?0:(isBotCase?250:selected.price),currency:isBotCase?'BOT':'POINTS',balance:user.balance,botBalance:user.botBalance,xp:user.xp};
+  return {opening,reward:{name:reward.name,icon:reward.icon,isLoss:reward.isLoss,rarity,rerolled:drawn.rerolled},caseName:selected.name,price:promo?0:(isBotCase?250:selected.price),currency:isBotCase?'BOT':'POINTS',balance:user.balance,botBalance:user.botBalance,xp:user.xp};
  });
   const outcome=execution.value;
   if(!execution.replayed)void notifyAdminCaseDrop({player:req.user,caseName:outcome.caseName,reward:outcome.reward,price:outcome.price,currency:outcome.currency==='BOT'?'BOT':'баллов',promoCode:code||null,openingId:outcome.opening?.id});
@@ -240,10 +257,9 @@ router.post('/cases/:caseId/open-batch',auth,async(req,res,next)=>{try{
   if(charged.count!==1)throw Object.assign(new Error('Недостаточно баллов для пакетного открытия'),{status:400});
   const results=[];
   for(let index=0;index<count;index++){
-   let roll=randomInt(totalWeight),reward=rewards[rewards.length-1];
-   for(const candidate of rewards){if(roll<candidate.weight){reward=candidate;break}roll-=candidate.weight}
-   const rarity=rewardRarity(reward.weight,totalWeight,reward.isLoss);
-   const snapshot={id:reward.id,name:reward.name,icon:reward.icon,isLoss:reward.isLoss,rarity};
+   const drawn=drawCaseReward(rewards),reward=drawn.reward;
+   const rarity=rewardRarity(reward.weight,drawn.totalWeight,reward.isLoss);
+   const snapshot={id:reward.id,name:reward.name,icon:reward.icon,isLoss:reward.isLoss,rarity,rerolled:drawn.rerolled};
    const opening=await tx.opening.create({data:{userId:req.user.id,caseId:selected.id,rewardSnapshot:snapshot}});
    await tx.walletTransaction.create({data:{userId:req.user.id,amount:-unitPrice,type:'case_open',note:'Пакетное открытие: '+selected.name,openingId:opening.id}});
    await creditPointsReward(tx,req.user.id,opening.id,snapshot,selected.name);
