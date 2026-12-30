@@ -12,7 +12,7 @@ const issue = async (user,res) => {
   const accessToken = signAccess(user), refreshToken = signRefresh(user);
   const decoded = jwt.decode(refreshToken);
   await prisma.refreshToken.create({ data:{ tokenHash:hashToken(refreshToken), userId:user.id, expiresAt:new Date(decoded.exp*1000) } });
-  res.json({ accessToken, refreshToken, user:{ id:user.id,email:user.email,gameNick:user.gameNick,position:user.position,role:user.role,balance:user.balance,kfBalance:user.kfBalance,botBalance:user.botBalance,repBalance:user.repBalance } });
+  res.json({ accessToken, refreshToken, user:{ id:user.id,email:user.email,gameNick:user.gameNick,position:user.position,role:user.role,balance:user.balance,kfBalance:user.kfBalance,botBalance:user.botBalance,repBalance:user.repBalance,cheatBalance:user.cheatBalance } });
 };
 router.post('/register', async (req,res,next) => { try {
   const data = z.object({
