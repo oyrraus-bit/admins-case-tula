@@ -778,3 +778,19 @@ function celebrateBomb(){document.body.classList.remove('result-win');document.b
 @media(max-width:1100px){.wallet-strip .balance{min-width:53px;padding:5px 5px!important}}
 @media(max-width:720px){.nav{min-height:56px;padding:5px 0}.nav>.right{gap:5px}.wallet-strip{gap:3px;padding:2px}.wallet-strip .balance{min-width:48px;padding:4px 4px!important;grid-template-columns:13px auto}.wallet-strip .wallet-symbol{width:13px;height:17px;font-size:10px}.wallet-strip .wallet-label{font-size:6px;letter-spacing:.35px}.wallet-strip .balance b{font-size:9px!important}.nav>.right .auth-open{padding:7px 9px;font-size:10px}}
 @media(max-width:390px){.wallet-strip .balance{min-width:44px;padding:4px 3px!important}.wallet-strip .wallet-symbol{width:11px;font-size:9px}.wallet-strip .wallet-label{font-size:5.5px}.wallet-strip .balance b{font-size:8px!important}}
+
+
+/* ULTRA-COMPACT WALLET V9 — one slim inline wallet row */
+.wallet-strip{display:flex;align-items:center;gap:0;padding:3px 5px;border:1px solid #ffffff12;border-radius:9px;background:#0b111bd9;box-shadow:none;white-space:nowrap}
+.wallet-strip .balance{display:inline-flex;align-items:center;gap:4px;grid-template:none;grid-template-columns:none;grid-template-rows:none;min-width:0;padding:3px 7px!important;border:0!important;border-radius:5px!important;background:transparent!important;box-shadow:none!important;line-height:1;color:#e8edf5!important}
+.wallet-strip .balance+.balance{border-left:1px solid #ffffff16!important;border-radius:0!important}
+.wallet-strip .wallet-symbol{display:inline-grid;place-items:center;grid-column:auto;grid-row:auto;width:auto;height:auto;font-size:10px;line-height:1}
+.wallet-strip .wallet-label{display:none!important}
+.wallet-strip .balance b{display:inline!important;grid-column:auto;grid-row:auto;max-width:65px;font-size:10px!important;font-weight:850;line-height:1;color:#f4f6fa!important}
+.wallet-strip .wallet-main b,.wallet-strip .wallet-main .wallet-symbol{color:#ffdc91!important}
+.wallet-strip .bot-wallet b,.wallet-strip .bot-wallet .wallet-symbol{color:#91c5ff!important}
+.wallet-strip .rep-wallet b,.wallet-strip .rep-wallet .wallet-symbol{color:#d8b6ff!important}
+.wallet-strip .cheat-wallet b,.wallet-strip .cheat-wallet .wallet-symbol{color:#caff69!important}
+.wallet-strip .kf-wallet b,.wallet-strip .kf-wallet .wallet-symbol{color:#f2ce86!important}
+@media(max-width:720px){.nav{min-height:50px;padding:4px 0}.nav>.right{gap:4px}.wallet-strip{padding:2px 3px;border-radius:7px}.wallet-strip .balance{gap:3px;padding:3px 5px!important}.wallet-strip .wallet-symbol{font-size:9px}.wallet-strip .balance b{font-size:9px!important;max-width:50px}.nav>.right .auth-open{padding:6px 8px;font-size:9px}}
+@media(max-width:390px){.wallet-strip .balance{gap:2px;padding:3px 4px!important}.wallet-strip .wallet-symbol{font-size:8px}.wallet-strip .balance b{font-size:8px!important;max-width:42px}}
