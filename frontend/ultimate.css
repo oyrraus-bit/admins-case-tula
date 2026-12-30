@@ -807,3 +807,54 @@ function celebrateBomb(){document.body.classList.remove('result-win');document.b
 .wallet-strip .bot-wallet{background:#142237!important}.wallet-strip .rep-wallet{background:#241a31!important}.wallet-strip .cheat-wallet{background:#182411!important}.wallet-strip .kf-wallet{background:#2a2115!important}
 @media(max-width:720px){.nav{min-height:48px;padding:3px 0}.nav>.right{gap:4px;overflow:visible}.wallet-strip{gap:2px;padding:1px;background:transparent}.wallet-strip .balance{gap:2px;padding:4px 5px!important}.wallet-strip .wallet-symbol{font-size:9px}.wallet-strip .balance b{font-size:8px!important}.nav>.right .auth-open{padding:6px 8px;font-size:9px}}
 @media(max-width:390px){.wallet-strip{gap:1px}.wallet-strip .balance{padding:3px 4px!important}.wallet-strip .wallet-symbol{font-size:8px}.wallet-strip .balance b{font-size:7px!important}}
+
+
+/* WALLET V10 — one compact balance control with an accessible currency drawer */
+.wallet-menu{position:relative;flex:0 0 auto;min-width:0}
+.wallet-menu>summary{list-style:none}
+.wallet-menu>summary::-webkit-details-marker{display:none}
+.wallet-trigger{display:flex;align-items:center;gap:8px;min-width:112px;padding:6px 10px;border:1px solid #d8b45f55;border-radius:11px;background:linear-gradient(145deg,#302719,#171b23);color:#ffdc91;cursor:pointer;box-shadow:inset 0 1px #ffffff12,0 5px 16px #0004}
+.wallet-trigger-icon{display:grid;place-items:center;width:25px;height:25px;border-radius:8px;background:#d8b45f1c;font-size:15px}
+.wallet-trigger-copy{display:grid;gap:2px;min-width:0;text-align:left}
+.wallet-trigger-copy small{font-size:7px;letter-spacing:1px;color:#c5ad7c;font-weight:900}
+.wallet-trigger-copy b{font-size:12px;line-height:1.1;white-space:nowrap;font-variant-numeric:tabular-nums}
+.wallet-trigger-chevron{margin-left:auto;font-size:14px;color:#b9a274;transition:transform .18s}
+.wallet-menu[open] .wallet-trigger-chevron{transform:rotate(180deg)}
+.wallet-popover{position:absolute;top:calc(100% + 9px);right:0;z-index:80;width:min(290px,calc(100vw - 28px));padding:12px;border:1px solid #ffffff24;border-radius:15px;background:linear-gradient(155deg,#1b2534,#0b111b);box-shadow:0 22px 60px #000c;animation:walletDrawerIn .16s ease-out}
+.wallet-popover:before{content:"";position:absolute;right:24px;top:-6px;width:10px;height:10px;transform:rotate(45deg);background:#1b2534;border-left:1px solid #ffffff24;border-top:1px solid #ffffff24}
+.wallet-popover-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:0 0 9px;color:#f1d49a}
+.wallet-popover-head b{font-size:10px;letter-spacing:1px}
+.wallet-popover-head span{font-size:7px;letter-spacing:.7px;color:#8190a4}
+.wallet-popover .wallet-strip{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;padding:0;background:transparent;overflow:visible}
+.wallet-popover .balance{display:flex;align-items:center;gap:7px;min-width:0!important;padding:9px 10px!important;border:1px solid #ffffff17!important;border-radius:10px!important;background:#ffffff08!important}
+.wallet-popover .wallet-symbol{font-size:14px}
+.wallet-popover .wallet-label{display:block!important;font-size:8px;font-weight:900;letter-spacing:.7px;color:#9eacc0}
+.wallet-popover .balance b{margin-left:auto;font-size:11px!important;color:#f4f6fa!important;white-space:nowrap}
+.wallet-popover .bot-wallet .wallet-symbol{color:#91c5ff}
+.wallet-popover .rep-wallet .wallet-symbol{color:#d8b6ff}
+.wallet-popover .cheat-wallet .wallet-symbol{color:#caff69}
+.wallet-popover .kf-wallet .wallet-symbol{color:#f2ce86}
+@keyframes walletDrawerIn{from{opacity:0;transform:translateY(-5px) scale(.98)}to{opacity:1;transform:none}}
+@media(max-width:720px){
+ .nav{height:auto;min-height:0;padding:8px 0;gap:7px;flex-wrap:wrap}
+ .nav>.brand{flex:1 1 auto}
+ .nav>.right{flex:1 1 100%;min-width:0;display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;overflow:visible;padding:2px 0}
+ .wallet-trigger{min-width:104px;padding:5px 8px;gap:6px}
+ .wallet-trigger-icon{width:22px;height:22px;font-size:13px}
+ .wallet-trigger-copy small{font-size:6px}
+ .wallet-trigger-copy b{font-size:11px}
+ .nav>.right #installApp{width:30px;min-width:30px;padding:5px 0;font-size:0}
+ .nav>.right #installApp:before{content:"＋";font-size:17px}
+ .nav>.right .sound-toggle{width:32px;min-width:32px;padding:5px 0;font-size:0}
+ .nav>.right .sound-toggle:before{content:"♫";font-size:15px}
+ .nav>.right .sound-level{width:54px;min-width:54px}
+ .nav>.right .presentation-toggle{display:none}
+ .nav>.right .auth-open{padding:7px 10px;font-size:10px}
+ .wallet-popover{right:auto;left:0}
+ .wallet-popover:before{right:auto;left:22px}
+}
+@media(max-width:390px){
+ .nav>.right{gap:4px}
+ .wallet-trigger{min-width:96px;padding:5px 6px}
+ .wallet-popover{width:min(270px,calc(100vw - 24px))}
+}
