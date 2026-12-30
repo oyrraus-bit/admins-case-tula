@@ -115,6 +115,7 @@
     if(s.sort==='price-low')visible.sort((a,b)=>Number(a.c.price||0)-Number(b.c.price||0));
     if(s.sort==='price-high')visible.sort((a,b)=>Number(b.c.price||0)-Number(a.c.price||0));
     if(s.sort==='rewards')visible.sort((a,b)=>(b.c.rewards?.length||0)-(a.c.rewards?.length||0));
+    visible.sort((a,b)=>Number(b.c.slug==='death-to-bots')-Number(a.c.slug==='death-to-bots'));
     const meta=$('caseCollectionMeta');
     if(meta)meta.textContent='ПОКАЗАНО '+visible.length+' ИЗ '+s.cases.length+' КЕЙСОВ · В ИЗБРАННОМ '+s.favorites.size;
     if(!s.cases.length){host.textContent='Кейсы пока не настроены.';return;}
