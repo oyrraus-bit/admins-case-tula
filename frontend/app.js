@@ -14,12 +14,25 @@
   function toast(msg){const el=$('toast');el.textContent=msg;el.style.display='block';setTimeout(()=>el.style.display='none',2600)}
   let walletSnapshot=null;
   function walletValues(user){return {points:Number(user?.balance||0),kf:Number(user?.kfBalance||0),bot:Number(user?.botBalance||0)}}
+  function walletCreditToast(currency,amount,balance){
+    let host=document.getElementById('walletCreditStack');
+    if(!host){host=document.createElement('div');host.id='walletCreditStack';host.className='wallet-credit-stack';host.setAttribute('aria-live','polite');host.setAttribute('aria-atomic','false');document.body.append(host)}
+    const item=document.createElement('div');item.className='wallet-credit-toast';
+    const icon=document.createElement('span');icon.className='wallet-credit-icon';icon.textContent=currency==='BOT'?'🤖':currency==='КФ'?'🪙':'💰';
+    const copy=document.createElement('div');copy.className='wallet-credit-copy';
+    const title=document.createElement('b');title.textContent='БАЛАНС ПОПОЛНЕН';
+    const amountText=document.createElement('strong');amountText.textContent='+'+Number(amount).toLocaleString('ru-RU')+' '+currency;
+    const total=document.createElement('small');total.textContent='Новый баланс: '+Number(balance).toLocaleString('ru-RU')+' '+currency;
+    copy.append(title,amountText,total);item.append(icon,copy);host.append(item);
+    requestAnimationFrame(()=>item.classList.add('is-visible'));
+    setTimeout(()=>{item.classList.remove('is-visible');setTimeout(()=>item.remove(),350)},6500);
+  }
   function rememberWallet(user,notify=false){
     const next=walletValues(user),previous=walletSnapshot;
     walletSnapshot=next;
     if(notify&&previous){
-      const labels={points:'обычных баллов',kf:'баллов КФ',bot:'BOT'};
-      Object.keys(labels).forEach(key=>{const delta=next[key]-previous[key];if(delta>0)toast('💰 Пополнение: +'+delta.toLocaleString('ru-RU')+' '+labels[key]+'. Новый баланс: '+next[key].toLocaleString('ru-RU'));});
+      const labels={points:'БАЛЛЫ',kf:'КФ',bot:'BOT'};
+      Object.keys(labels).forEach(key=>{const delta=next[key]-previous[key];if(delta>0)walletCreditToast(labels[key],delta,next[key]);});
     }
     if(s.user){s.user.balance=next.points;s.user.kfBalance=next.kf;s.user.botBalance=next.bot;updateUser()}
   }
@@ -188,7 +201,7 @@
     if(!s.cases.length){host.replaceChildren();const loading=document.createElement('div');loading.className='case-load-state';loading.textContent='ЗАГРУЖАЕМ КОЛЛЕКЦИЮ КЕЙСОВ…';host.append(loading)}
     try{
       const d=await api('/api/cases');
-      s.cases=(Array.isArray(d.cases)?d.cases:[]).filter(c=>!c.daily);
+      s.cases=(Array.isArray(d.cases)?d.cases:[]).filter(c=>!c.daily&&!/пробн|trial|test/i.test(String(c.slug||'')+' '+String(c.name||'')));
       await loadSecretCaseStatus();
       renderCases();
     }catch(e){
