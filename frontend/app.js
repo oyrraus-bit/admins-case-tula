@@ -491,7 +491,7 @@ function celebrateBomb(){document.body.classList.remove('result-win');document.b
       resultHaptic(reward,lost);
       say('result',(lost?'💥 БОМБА • ПРОИГРЫШ: ':'✦ ПОБЕДА • НАГРАДА: ')+(reward.name||'Награда'));
       if(d.balance!==undefined&&s.user)s.user.balance=d.balance;if(d.botBalance!==undefined&&s.user)s.user.botBalance=d.botBalance;if(d.repBalance!==undefined&&s.user)s.user.repBalance=d.repBalance;if(d.cheatBalance!==undefined&&s.user)s.user.cheatBalance=d.cheatBalance;updateUser();
-      if(s.selected.daily){s.dailyCaseNextAt=d.nextAvailableAt||new Date(Date.now()+DAILY_CASE_COOLDOWN_MS).toISOString();s.dailyCaseAvailable=false;updateDailyCaseCard();toast('ПРОБНЫЙ КЕЙС: выигрыш '+Number(d.amount||0).toLocaleString('ru-RU')+' ИВ · без зачисления на баланс');await loadDailyCaseStatus();await loadProgression()}
+      if(s.selected.daily){s.dailyCaseNextAt=d.nextAvailableAt||new Date(Date.now()+DAILY_CASE_COOLDOWN_MS).toISOString();s.dailyCaseAvailable=false;updateDailyCaseCard();toast('НОЧНОЙ ПОДАРОК: '+(d.reward?.name||'приз получен')+' · сохранено в инвентаре');await loadDailyCaseStatus();await loadProgression()}
       if(lost)playBombSound();else playRewardSound(reward.rarity);
       $('result').classList.toggle('lose-result',lost);
       $('result').classList.toggle('win-result',!lost);
