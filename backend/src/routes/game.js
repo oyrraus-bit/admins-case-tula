@@ -10,6 +10,8 @@ const router = Router();
 await prisma.$executeRawUnsafe('ALTER TABLE "User" ADD COLUMN IF NOT EXISTS bot_balance INTEGER NOT NULL DEFAULT 0');
 await prisma.$executeRawUnsafe('ALTER TABLE "User" ADD COLUMN IF NOT EXISTS rep_balance INTEGER NOT NULL DEFAULT 0');
 await prisma.$executeRawUnsafe('ALTER TABLE "User" ADD COLUMN IF NOT EXISTS cheat_balance INTEGER NOT NULL DEFAULT 0');
+await prisma.$executeRawUnsafe('ALTER TABLE "User" ADD COLUMN IF NOT EXISTS mp_balance INTEGER NOT NULL DEFAULT 0');
+await prisma.$executeRawUnsafe("CREATE TABLE IF NOT EXISTS mp_wallet_transactions (id BIGSERIAL PRIMARY KEY,user_id TEXT NOT NULL REFERENCES \"User\"(id) ON DELETE CASCADE,amount INTEGER NOT NULL,type TEXT NOT NULL,note TEXT NOT NULL DEFAULT '',created_at TIMESTAMPTZ NOT NULL DEFAULT NOW())");
 await prisma.$executeRawUnsafe("CREATE TABLE IF NOT EXISTS rep_wallet_transactions (id BIGSERIAL PRIMARY KEY,user_id TEXT NOT NULL REFERENCES \"User\"(id) ON DELETE CASCADE,amount INTEGER NOT NULL,type TEXT NOT NULL,note TEXT NOT NULL DEFAULT '',created_at TIMESTAMPTZ NOT NULL DEFAULT NOW())");
 await prisma.$executeRawUnsafe("CREATE TABLE IF NOT EXISTS cheat_wallet_transactions (id BIGSERIAL PRIMARY KEY,user_id TEXT NOT NULL REFERENCES \"User\"(id) ON DELETE CASCADE,amount INTEGER NOT NULL,type TEXT NOT NULL,note TEXT NOT NULL DEFAULT '',created_at TIMESTAMPTZ NOT NULL DEFAULT NOW())");
 await prisma.$executeRawUnsafe("CREATE TABLE IF NOT EXISTS bot_wallet_transactions (id BIGSERIAL PRIMARY KEY,user_id TEXT NOT NULL REFERENCES \"User\"(id) ON DELETE CASCADE,amount INTEGER NOT NULL,type TEXT NOT NULL,note TEXT NOT NULL DEFAULT '',created_at TIMESTAMPTZ NOT NULL DEFAULT NOW())");
