@@ -51,16 +51,11 @@ await prisma.$executeRawUnsafe(`INSERT INTO daily_case_cooldowns (user_id, claim
   SELECT DISTINCT ON (user_id) user_id, created_at, reward_amount
   FROM daily_case_claims ORDER BY user_id, created_at DESC
   ON CONFLICT (user_id) DO NOTHING`);
-const DAILY_CASE_REWARDS = [
- {amount:100000,weight:28,rarity:'common'},{amount:150000,weight:22,rarity:'common'},
- {amount:200000,weight:18,rarity:'common'},{amount:250000,weight:12,rarity:'rare'},
- {amount:300000,weight:8,rarity:'rare'},{amount:400000,weight:5,rarity:'rare'},
- {amount:500000,weight:3,rarity:'epic'},{amount:650000,weight:2,rarity:'epic'},
- {amount:800000,weight:1,rarity:'legendary'},{amount:1000000,weight:1,rarity:'legendary'}
-];
-const dailyCaseRewardCards = DAILY_CASE_REWARDS.map((item,index)=>({
- id:'daily-'+index,name:item.amount.toLocaleString('ru-RU')+' ИВ',icon:'💰',rarity:item.rarity
-}));
+const dailyDayKey = (date = new Date()) => new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Moscow',year:'numeric',month:'2-digit',day:'2-digit'}).format(date);
+const nextMoscowMidnight = (dayKey) => {
+ const [year,month,day]=dayKey.split('-').map(Number);
+ return new Date(Date.UTC(year,month-1,day+1)-3*60*60*1000).toISOString();
+};
 
 // Express 4 does not forward rejected async handlers to error middleware by itself.
 const asyncRoute = handler => (req,res,next) => Promise.resolve(handler(req,res,next)).catch(next);
@@ -146,37 +141,34 @@ router.get('/secret-case/status',auth,asyncRoute(async(req,res)=>{
 }));
 router.get('/cases', asyncRoute(async (_req,res) => {
   const cases=await prisma.case.findMany({where:{active:true},include:{rewards:{where:{active:true},select:{id:true,name:true,icon:true,weight:true,isLoss:true}}},orderBy:{createdAt:'asc'}});
-  res.json({cases:[...cases.map(c=>{const total=c.rewards.reduce((sum,r)=>sum+r.weight,0);return {...c,secret:c.slug==='secret-case',botCurrency:c.slug==='death-to-bots',repCurrency:c.slug==='king-report',cheatCurrency:c.slug==='cheat-case',currency:c.slug==='death-to-bots'?'BOT':c.slug==='king-report'?'REP':c.slug==='cheat-case'?'CHEAT':'POINTS',rewards:c.rewards.map(r=>({...r,weight:undefined,rarity:total>0?rewardRarity(r.weight,total,r.isLoss):'common'}))}}),{id:'daily-jackpot',slug:'daily-jackpot',name:'ПРОБНЫЙ КЕЙС',description:'Бесплатный шанс каждый день. Выигрыш от 100 000 до 1 000 000 ИВ.',category:'daily',icon:'💰',price:0,daily:true,rewards:dailyCaseRewardCards}]});
+  res.json({cases:cases.map(c=>{const total=c.rewards.reduce((sum,r)=>sum+r.weight,0);return {...c,daily:c.slug==='daily-jackpot',secret:c.slug==='secret-case',botCurrency:c.slug==='death-to-bots',repCurrency:c.slug==='king-report',cheatCurrency:c.slug==='cheat-case',currency:c.slug==='death-to-bots'?'BOT':c.slug==='king-report'?'REP':c.slug==='cheat-case'?'CHEAT':'POINTS',rewards:c.rewards.map(r=>({...r,weight:undefined,rarity:total>0?rewardRarity(r.weight,total,r.isLoss):'common'}))}})});
 }));
 router.get('/daily-case/status',auth,asyncRoute(async(req,res)=>{
- if(req.user.gameNick==='Persona_Sowage') return res.json({available:true,nextAvailableAt:null,unlimited:true});
- const rows=await prisma.$queryRaw`SELECT claimed_at + INTERVAL '24 hours' AS next_available_at
-  FROM daily_case_cooldowns WHERE user_id=${req.user.id} AND claimed_at > NOW()-INTERVAL '24 hours' LIMIT 1`;
- const nextAvailableAt=rows[0]?.next_available_at||null;
- res.json({available:!nextAvailableAt,nextAvailableAt:nextAvailableAt?new Date(nextAvailableAt).toISOString():null});
+ const today=dailyDayKey();
+ const claim=await prisma.$queryRaw`SELECT reward_amount FROM daily_case_claims WHERE user_id=${req.user.id} AND day=${today}`;
+ const available=claim.length===0;
+ res.json({available,nextAvailableAt:available?null:nextMoscowMidnight(today),timezone:'Europe/Moscow',reset:'00:00'});
 }));
 router.post('/daily-case/open',auth,asyncRoute(async(req,res)=>{
- const total=DAILY_CASE_REWARDS.reduce((sum,item)=>sum+item.weight,0);
- let roll=randomInt(total),picked=DAILY_CASE_REWARDS[DAILY_CASE_REWARDS.length-1];
- for(const item of DAILY_CASE_REWARDS){if(roll<item.weight){picked=item;break}roll-=item.weight}
+ const today=dailyDayKey();
  const result=await serializable(async tx=>{
-  let nextAvailableAt=null;
-  if(req.user.gameNick!=='Persona_Sowage'){
-   const claimed=await tx.$queryRaw`INSERT INTO daily_case_cooldowns (user_id,claimed_at,reward_amount)
-    VALUES (${req.user.id},NOW(),${picked.amount})
-    ON CONFLICT (user_id) DO UPDATE SET claimed_at=NOW(),reward_amount=EXCLUDED.reward_amount
-    WHERE daily_case_cooldowns.claimed_at <= NOW()-INTERVAL '24 hours'
-    RETURNING reward_amount, claimed_at + INTERVAL '24 hours' AS next_available_at`;
-   if(!claimed.length){
-    const current=await tx.$queryRaw`SELECT claimed_at + INTERVAL '24 hours' AS next_available_at FROM daily_case_cooldowns WHERE user_id=${req.user.id}`;
-    throw Object.assign(new Error('ПРОБНЫЙ КЕЙС перезаряжается. Возвращайся после окончания таймера.'),{status:409,nextAvailableAt:current[0]?.next_available_at?new Date(current[0].next_available_at).toISOString():null});
-   }
-   nextAvailableAt=new Date(claimed[0].next_available_at).toISOString();
-  }
+  const claimed=await tx.$queryRaw`INSERT INTO daily_case_claims (user_id,day,reward_amount)
+   VALUES (${req.user.id},${today},0)
+   ON CONFLICT (user_id,day) DO NOTHING
+   RETURNING user_id`;
+  if(!claimed.length) throw Object.assign(new Error('НОЧНОЙ ПОДАРОК уже получен сегодня. Следующая попытка будет доступна после 23:59.'),{status:409,nextAvailableAt:nextMoscowMidnight(today)});
+  const selected=await tx.case.findFirst({where:{slug:'daily-jackpot',active:true},include:{rewards:{where:{active:true}}}});
+  if(!selected||!selected.rewards.length) throw Object.assign(new Error('У НОЧНОГО ПОДАРКА пока нет наград.'),{status:503});
+  const drawn=drawCaseReward(selected.rewards),reward=drawn.reward;
+  const rarity=rewardRarity(reward.weight,drawn.totalWeight,reward.isLoss);
+  const snapshot={id:reward.id,name:reward.name,icon:reward.icon,isLoss:reward.isLoss,rarity};
+  const opening=await tx.opening.create({data:{userId:req.user.id,caseId:selected.id,rewardSnapshot:snapshot}});
   const user=await tx.user.update({where:{id:req.user.id},data:{xp:{increment:20}},select:{xp:true}});
-  return {reward:{name:picked.amount.toLocaleString('ru-RU')+' ИВ',icon:'💰',rarity:picked.rarity,isLoss:false},caseName:'ПРОБНЫЙ КЕЙС',xp:user.xp,amount:picked.amount,nextAvailableAt,unlimited:req.user.gameNick==='Persona_Sowage'};
+  await recordProgress(tx,req.user.id,opening.id,snapshot);
+  await tx.$executeRaw`UPDATE daily_case_claims SET reward_amount=0 WHERE user_id=${req.user.id} AND day=${today}`;
+  return {opening,reward:{name:reward.name,icon:reward.icon,isLoss:reward.isLoss,rarity},caseName:selected.name,xp:user.xp,nextAvailableAt:nextMoscowMidnight(today),amount:0};
  });
- void notifyAdminCaseDrop({player:req.user,caseName:'ПРОБНЫЙ КЕЙС',reward:result.reward,price:0});
+ void notifyAdminCaseDrop({player:req.user,caseName:result.caseName,reward:result.reward,price:0,currency:'бесплатно',openingId:result.opening.id});
  res.status(201).json(result);
 }));
 router.get('/live-drops',asyncRoute(async(_req,res)=>{
