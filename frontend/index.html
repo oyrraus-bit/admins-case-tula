@@ -644,7 +644,7 @@ footer{border-color:#ffffff16!important}
 .nav nav .kf-shop-nav-link{padding:6px 9px;border-radius:999px;font-size:9px;gap:5px;box-shadow:none}
 @media(max-width:720px){.kf-shop-shortcut-wrap{justify-content:flex-end;margin-top:5px}.kf-shop-shortcut{width:auto;max-width:185px;padding:6px 10px}.kf-shop-shortcut>span:first-child{font-size:15px}.kf-shop-shortcut i{display:none}.nav nav .kf-shop-nav-link{padding:5px 8px;font-size:8px}}
 </style>
-<link rel="stylesheet" href="./ultimate.css?v=night-gift-pinned-v18">
+<link rel="stylesheet" href="./ultimate.css?v=night-gift-premium-v19">
 <style id="nightshift-ultimate-leaderboard">
 .leaderboard-shell{margin-top:14px}.leaderboard-list{display:grid;gap:7px;margin-top:13px}.leaderboard-row{display:grid;grid-template-columns:34px minmax(0,1fr) auto;align-items:center;gap:10px;padding:10px 12px;border:1px solid #ffffff12;border-radius:12px;background:linear-gradient(100deg,#ffffff08,#ffffff03);animation:leaderIn .35s both}.leaderboard-rank{display:grid;place-items:center;width:30px;height:30px;border-radius:10px;background:#ffffff0b;color:#b9c5d6;font-weight:1000;font-size:12px}.leaderboard-row:nth-child(1) .leaderboard-rank{background:#d6ad4a24;color:#ffdc8a}.leaderboard-row:nth-child(2) .leaderboard-rank{background:#b8c7d524;color:#dce7f3}.leaderboard-row:nth-child(3) .leaderboard-rank{background:#b9784a24;color:#e7ad83}.leaderboard-player{min-width:0}.leaderboard-player b{display:block;overflow-wrap:anywhere;font-size:11px}.leaderboard-player small{display:block;color:#8794a8;font-size:9px;margin-top:3px}.leaderboard-drops{text-align:right;color:#f3d49a;font-size:11px;font-weight:900;white-space:nowrap}.leaderboard-drops small{display:block;color:#8390a3;font-size:8px;font-weight:700}@keyframes leaderIn{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}@media(prefers-reduced-motion:reduce){.leaderboard-row{animation:none}}
 @media(max-width:720px){.nav>.right{min-width:0;flex:1;overflow-x:auto;justify-content:flex-end;scrollbar-width:none;white-space:nowrap}.nav>.right::-webkit-scrollbar{display:none}.nav>.right .balance{flex:0 0 auto;padding:6px 7px;font-size:9px}.nav>.right .auth-open{flex:0 0 auto;padding:7px 8px;font-size:10px}}
@@ -667,23 +667,65 @@ footer{border-color:#ffffff16!important}
 }
 @media(max-width:390px){.nav>.wallet-menu .wallet-trigger{min-width:96px}.nav>.right{gap:4px}}
 </style>
-<style>
-.daily-feature{position:relative;margin:0 0 24px;padding:20px;border:1px solid #d6a64c55;border-radius:22px;background:radial-gradient(ellipse at 18% 0%,#d49a3b22,transparent 55%),linear-gradient(135deg,#211b14,#111722 72%);box-shadow:0 18px 48px #0007,inset 0 1px #ffffff12;overflow:hidden}
-.daily-feature:before{content:"";position:absolute;inset:0 auto 0 0;width:3px;background:linear-gradient(180deg,#fff0b0,#c68a32,transparent)}
-.daily-feature-heading{position:relative;z-index:1;margin:0 0 14px}
-.daily-feature-kicker{font-size:9px;font-weight:1000;letter-spacing:1.7px;color:#ffd782}
-.daily-feature-heading h3{margin:7px 0 4px;font-size:clamp(20px,3vw,27px);letter-spacing:-.7px;color:#fff0ca}
-.daily-feature-heading p{margin:0;color:#aeb8c8;font-size:11px}
-#dailyCasePinned .daily-case-card{width:100%;max-width:none;display:grid;grid-template-columns:150px minmax(0,1fr);align-items:center;gap:16px;margin:0;padding:16px;border-color:#d6a64c55;background:linear-gradient(145deg,#272116,#151b26 68%,#211a13);box-shadow:0 12px 30px #0006}
-#dailyCasePinned .daily-case-card .case-card-head{grid-column:1/-1}
-#dailyCasePinned .daily-case-card .case-visual{grid-column:1;grid-row:2/5;height:140px;margin:0}
-#dailyCasePinned .daily-case-card .case-info{grid-column:2;grid-row:2/5}
-#dailyCasePinned .daily-case-card .case-info h3{font-size:20px;color:#ffe5ad}
-#dailyCasePinned .daily-case-card .case-info p{min-height:0;font-size:12px}
-#dailyCasePinned .daily-case-card .case-bottom{flex-wrap:wrap}
-#dailyCasePinned .daily-case-card .daily-countdown{min-width:145px}
+<style id="night-gift-premium-v2">
+.daily-feature{position:relative;margin:0 0 28px;padding:clamp(16px,3vw,28px);border:1px solid #d6ad6655;border-radius:26px;background:radial-gradient(ellipse at 16% 0%,#e0ad5526,transparent 48%),radial-gradient(ellipse at 100% 100%,#26364b55,transparent 52%),linear-gradient(145deg,#191a1d,#10151e 62%,#17130e);box-shadow:0 24px 70px #0009,inset 0 1px #fff2;overflow:hidden}
+.daily-feature:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,transparent 20%,#fff3 48%,transparent 56%);transform:translateX(-130%);animation:giftSheen 9s ease-in-out infinite}
+@keyframes giftSheen{0%,65%,100%{transform:translateX(-130%)}80%{transform:translateX(130%)}}
+.daily-feature:before{content:"";position:absolute;inset:18px auto 18px 0;width:3px;border-radius:9px;background:linear-gradient(180deg,#fff0b0,#c68a32,transparent)}
+.daily-feature-heading{position:relative;z-index:1;margin:0 0 18px}
+.daily-feature-kicker{display:inline-flex;align-items:center;gap:8px;font-size:9px;font-weight:1000;letter-spacing:1.8px;color:#f5d69a}
+.daily-feature-kicker:before{content:"";width:6px;height:6px;border-radius:50%;background:#f4d28d;box-shadow:0 0 12px #f4d28d}
+.daily-feature-heading h3{margin:8px 0 5px;font-size:clamp(22px,4vw,32px);letter-spacing:-1px;color:#fff0ce}
+.daily-feature-heading p{margin:0;color:#aeb8c8;font-size:12px}
+#dailyCasePinned .daily-case-card{position:relative;width:100%;max-width:none;display:grid;grid-template-columns:minmax(170px, .7fr) minmax(0,1.3fr);grid-template-rows:auto 1fr;align-items:center;gap:12px 24px;margin:0;padding:clamp(16px,3vw,26px);border:1px solid #d6ad6655;border-radius:22px;background:radial-gradient(ellipse at 22% 55%,#c58b3520,transparent 48%),linear-gradient(145deg,#202027,#131a25 70%,#17130f);box-shadow:0 18px 50px #0008,inset 0 1px #fff2;overflow:hidden}
+#dailyCasePinned .daily-case-card .case-card-head{grid-column:1/-1;display:flex;align-items:center;gap:10px}
+#dailyCasePinned .daily-case-card .case-card-head .badge{font-size:10px;letter-spacing:1.4px;color:#f5d69a}
+#dailyCasePinned .daily-case-card .case-serial{color:#d9c39c;font-size:9px}
+#dailyCasePinned .daily-case-card .case-fav{border-color:#d6ad6655;background:#d6ad6615;color:#f7d99e}
+#dailyCasePinned .daily-case-card .case-visual{grid-column:1;grid-row:2;height:220px;margin:0;display:grid;place-items:center}
+#dailyCasePinned .daily-case-card .case-visual-aura{width:170px;height:150px;opacity:.72;filter:blur(40px);background:#dca84b}
+#dailyCasePinned .daily-case-card .case-visual-orbit{width:190px;height:190px;border-color:#e5bf7540}
+#dailyCasePinned .daily-case-card .crate{width:142px;height:142px;border-radius:36px;background:linear-gradient(145deg,#49351e,#20170f);border:1px solid #f4d69a66;box-shadow:0 28px 55px #000b,inset 0 1px #fff8,0 0 42px #d69a3c35}
+#dailyCasePinned .daily-case-card .crate-icon{font-size:76px;filter:drop-shadow(0 10px 12px #0008)}
+#dailyCasePinned .daily-case-card .case-info{grid-column:2;grid-row:2;min-width:0}
+#dailyCasePinned .daily-case-card .case-info h3{font-size:clamp(22px,3vw,30px);line-height:1.15;letter-spacing:-.7px;color:#ffe5ad;margin:0 0 10px}
+#dailyCasePinned .daily-case-card .case-info p{min-height:0;font-size:13px;line-height:1.65;color:#b8c0ce;margin:0 0 15px;max-width:620px}
+#dailyCasePinned .daily-case-card .case-prize-count{display:inline-flex;width:auto;max-width:100%;padding:8px 12px;border:1px solid #d6ad6635;border-radius:11px;background:#d6ad660d;color:#f2d59b;font-size:10px;letter-spacing:.8px}
+#dailyCasePinned .daily-case-card .case-rarity-strip{display:flex;flex-wrap:wrap;gap:7px;margin:11px 0 16px}
+#dailyCasePinned .daily-case-card .case-rarity-chip{padding:6px 9px;border-radius:999px;background:#ffffff09;border:1px solid #ffffff16;font-size:9px;letter-spacing:.4px}
+#dailyCasePinned .daily-case-card .case-bottom{display:flex;flex-direction:column;align-items:stretch;gap:12px;margin-top:0;padding-top:16px;border-top:1px solid #ffffff16}
+#dailyCasePinned .daily-case-card .price{color:#f5d69a;font-size:11px;letter-spacing:1px}
+#dailyCasePinned .daily-case-card .daily-countdown{display:flex;align-items:center;gap:13px;min-width:0;width:100%;padding:13px 16px;border:1px solid #d6ad6655;border-radius:16px;background:linear-gradient(110deg,#d6ad6618,#171e29);box-shadow:inset 0 1px #fff2}
+#dailyCasePinned .daily-case-card .daily-countdown-orbit{flex:0 0 42px;width:42px;height:42px}
+#dailyCasePinned .daily-case-card .daily-countdown-copy{display:grid;gap:4px;min-width:0}
+#dailyCasePinned .daily-case-card .daily-countdown-copy small{font-size:9px;letter-spacing:1px;color:#e3c88f;font-weight:900}
+#dailyCasePinned .daily-case-card .daily-countdown-copy b{font-size:clamp(17px,3vw,22px);font-variant-numeric:tabular-nums;color:#fff0cc;letter-spacing:1px}
+#dailyCasePinned .daily-case-card .case-bottom-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%}
+#dailyCasePinned .daily-case-card .prize-preview-btn,#dailyCasePinned .daily-case-card .open-btn{min-height:52px;border-radius:13px;font-size:11px;font-weight:1000}
+#dailyCasePinned .daily-case-card .prize-preview-btn{border:1px solid #d6ad6655;background:#202735;color:#f5d69a}
 #dailyCasePinned .daily-case-card .open-btn{background:linear-gradient(110deg,#f3cf82,#b77a2d)!important;color:#21170b!important;border:1px solid #ffe3a3!important;box-shadow:0 8px 24px #d99a3b33!important}
-@media(max-width:600px){.daily-feature{padding:14px;border-radius:17px}#dailyCasePinned .daily-case-card{grid-template-columns:86px minmax(0,1fr);gap:10px;padding:11px}#dailyCasePinned .daily-case-card .case-visual{height:100px}#dailyCasePinned .daily-case-card .crate{width:76px;height:76px}#dailyCasePinned .daily-case-card .crate-icon{font-size:39px}#dailyCasePinned .daily-case-card .case-info h3{font-size:16px}#dailyCasePinned .daily-case-card .case-info p{font-size:10px}#dailyCasePinned .daily-case-card .case-bottom{align-items:stretch}#dailyCasePinned .daily-case-card .case-bottom-actions{grid-template-columns:1fr 1fr;width:100%}}
+#dailyCasePinned .daily-case-card.daily-cooldown .open-btn{display:none}
+#dailyCasePinned .daily-case-card.daily-cooldown .case-bottom-actions{grid-template-columns:1fr}
+#dailyCasePinned .daily-case-card.daily-ready .daily-countdown{border-color:#d9b66d99;box-shadow:0 0 28px #d6ad6622,inset 0 1px #fff2}
+@media(max-width:650px){
+ .daily-feature{padding:14px;border-radius:20px}
+ .daily-feature-heading{margin-bottom:12px}
+ #dailyCasePinned .daily-case-card{grid-template-columns:minmax(0,1fr);grid-template-rows:auto;gap:8px;padding:14px;border-radius:17px}
+ #dailyCasePinned .daily-case-card .case-card-head{grid-column:1;grid-row:1}
+ #dailyCasePinned .daily-case-card .case-visual{grid-column:1;grid-row:2;height:138px;margin:0}
+ #dailyCasePinned .daily-case-card .case-visual-orbit{width:132px;height:132px}
+ #dailyCasePinned .daily-case-card .crate{width:104px;height:104px;border-radius:28px}
+ #dailyCasePinned .daily-case-card .crate-icon{font-size:58px}
+ #dailyCasePinned .daily-case-card .case-info{grid-column:1;grid-row:3;text-align:center}
+ #dailyCasePinned .daily-case-card .case-info h3{font-size:22px;margin-bottom:8px}
+ #dailyCasePinned .daily-case-card .case-info p{font-size:11px;line-height:1.55;margin-bottom:12px}
+ #dailyCasePinned .daily-case-card .case-prize-count{justify-content:center}
+ #dailyCasePinned .daily-case-card .case-rarity-strip{justify-content:center;margin:10px 0 13px}
+ #dailyCasePinned .daily-case-card .case-bottom{align-items:stretch;padding-top:13px}
+ #dailyCasePinned .daily-case-card .daily-countdown{padding:11px 13px}
+ #dailyCasePinned .daily-case-card .case-bottom-actions{grid-template-columns:1fr 1fr}
+}
+@media(prefers-reduced-motion:reduce){.daily-feature:after{animation:none}}
 </style>
 </head>
 <body>
@@ -802,7 +844,7 @@ footer{border-color:#ffffff16!important}
 @media(max-width:600px){#promoModal #reel{height:132px;min-height:132px;max-height:132px;}#promoModal #result{min-height:34px;font-size:12px;line-height:1.35;}}
 @media(prefers-reduced-motion:reduce){#promoModal #roulettePhaseText{transition:none!important}}
 </style>
-<script src="./app.js?v=night-gift-pinned-v18" defer></script>\n
+<script src="./app.js?v=night-gift-premium-v19" defer></script>\n
 <style id="nightshift-premium-roulette-20261227">
 #reel{height:154px;position:relative;overflow:hidden;isolation:isolate;contain:layout paint style;padding:18px 0;border:1px solid #ffffff22;border-radius:14px;background:radial-gradient(ellipse at center,#25202a 0,#111722 66%,#0b1019 100%);box-shadow:inset 0 0 36px #0009,0 12px 30px #0005}
 #reel:before{content:"";position:absolute;z-index:4;top:0;bottom:0;left:50%;width:2px;transform:translateX(-50%);background:linear-gradient(180deg,transparent,#ffd27a 18%,#fff0b0 50%,#ffd27a 82%,transparent);box-shadow:0 0 12px #ffd27a,0 0 26px #e99c43;pointer-events:none}
