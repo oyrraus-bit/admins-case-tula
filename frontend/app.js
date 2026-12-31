@@ -13,7 +13,7 @@
   function say(id,msg){$(id).textContent=msg}
   function toast(msg){const el=$('toast');el.textContent=msg;el.style.display='block';setTimeout(()=>el.style.display='none',2600)}
   let walletSnapshot=null;
-  function walletValues(user){return {points:Number(user?.balance||0),kf:Number(user?.kfBalance||0),bot:Number(user?.botBalance||0),rep:Number(user?.repBalance||0),cheat:Number(user?.cheatBalance||0)}}
+  function walletValues(user){return {points:Number(user?.balance||0),kf:Number(user?.kfBalance||0),bot:Number(user?.botBalance||0),rep:Number(user?.repBalance||0),cheat:Number(user?.cheatBalance||0),mp:Number(user?.mpBalance||0)}}
   function walletCreditToast(currency,amount,balance){
     let host=document.getElementById('walletCreditStack');
     if(!host){host=document.createElement('div');host.id='walletCreditStack';host.className='wallet-credit-stack';host.setAttribute('aria-live','polite');host.setAttribute('aria-atomic','false');document.body.append(host)}
@@ -34,7 +34,7 @@
       const labels={points:'БАЛЛЫ',kf:'КФ',bot:'BOT',rep:'REP',cheat:'CHEAT'};
       Object.keys(labels).forEach(key=>{const delta=next[key]-previous[key];if(delta>0)walletCreditToast(labels[key],delta,next[key]);});
     }
-    if(s.user){s.user.balance=next.points;s.user.kfBalance=next.kf;s.user.botBalance=next.bot;s.user.repBalance=next.rep;s.user.cheatBalance=next.cheat;updateUser()}
+    if(s.user){s.user.balance=next.points;s.user.kfBalance=next.kf;s.user.botBalance=next.bot;s.user.repBalance=next.rep;s.user.cheatBalance=next.cheat;s.user.mpBalance=next.mp;updateUser()}
   }
   let walletPollBusy=false;
   async function pollWallet(){
@@ -66,7 +66,7 @@
   window.addEventListener('pagehide',()=>{if(presenceTimer){clearInterval(presenceTimer);presenceTimer=null}});
 
   let walletPollTimer=null;
-  function updateUser(){ $('balance').textContent=s.user?Number(s.user.balance).toLocaleString('ru-RU'):'Войдите';if($('botBalance'))$('botBalance').textContent=s.user?Number(s.user.botBalance||0).toLocaleString('ru-RU'):'Войдите';if($('repBalance'))$('repBalance').textContent=s.user?Number(s.user.repBalance||0).toLocaleString('ru-RU'):'Войдите';if($('cheatBalance'))$('cheatBalance').textContent=s.user?Number(s.user.cheatBalance||0).toLocaleString('ru-RU'):'Войдите';if($('kfBalance'))$('kfBalance').textContent=s.user?Number(s.user.kfBalance||0).toLocaleString('ru-RU'):'Войдите';$('kfWallet')?.classList.toggle('hidden',!['kf','admin'].includes(s.user?.role));$('authOpen').textContent=s.user?(s.user.gameNick||'Аккаунт'):'Войти';$('adminLink').classList.toggle('hidden',s.user?.role!=='admin');if(s.user?.role==='admin')$('adminLink').href='/admin.html';const shopLink=$('kfShopLink');if(shopLink)shopLink.classList.toggle('hidden',!s.user);$('logout').classList.toggle('hidden',!s.user); }
+  function updateUser(){ $('balance').textContent=s.user?Number(s.user.balance).toLocaleString('ru-RU'):'Войдите';if($('botBalance'))$('botBalance').textContent=s.user?Number(s.user.botBalance||0).toLocaleString('ru-RU'):'Войдите';if($('repBalance'))$('repBalance').textContent=s.user?Number(s.user.repBalance||0).toLocaleString('ru-RU'):'Войдите';if($('cheatBalance'))$('cheatBalance').textContent=s.user?Number(s.user.cheatBalance||0).toLocaleString('ru-RU'):'Войдите';if($('mpBalance'))$('mpBalance').textContent=s.user?Number(s.user.mpBalance||0).toLocaleString('ru-RU'):'Войдите';if($('kfBalance'))$('kfBalance').textContent=s.user?Number(s.user.kfBalance||0).toLocaleString('ru-RU'):'Войдите';$('kfWallet')?.classList.toggle('hidden',!['kf','admin'].includes(s.user?.role));$('authOpen').textContent=s.user?(s.user.gameNick||'Аккаунт'):'Войти';$('adminLink').classList.toggle('hidden',s.user?.role!=='admin');if(s.user?.role==='admin')$('adminLink').href='/admin.html';const shopLink=$('kfShopLink');if(shopLink)shopLink.classList.toggle('hidden',!s.user);$('logout').classList.toggle('hidden',!s.user); }
 
   const DAILY_CASE_COOLDOWN_MS=24*60*60*1000;
   let dailyCaseTicker=null;
