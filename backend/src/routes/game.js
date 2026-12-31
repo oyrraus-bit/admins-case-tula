@@ -51,10 +51,19 @@ await prisma.$executeRawUnsafe(`INSERT INTO daily_case_cooldowns (user_id, claim
   SELECT DISTINCT ON (user_id) user_id, created_at, reward_amount
   FROM daily_case_claims ORDER BY user_id, created_at DESC
   ON CONFLICT (user_id) DO NOTHING`);
-const dailyDayKey = (date = new Date()) => new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Moscow',year:'numeric',month:'2-digit',day:'2-digit'}).format(date);
-const nextMoscowMidnight = (dayKey) => {
+const moscowClock = (date = new Date()) => {
+ const shifted=new Date(date.getTime()+3*60*60*1000);
+ return {year:shifted.getUTCFullYear(),month:shifted.getUTCMonth()+1,day:shifted.getUTCDate(),minutes:shifted.getUTCHours()*60+shifted.getUTCMinutes()};
+};
+const afterMoscowReset = (date = new Date()) => moscowClock(date).minutes >= 23*60+59;
+const dailyDayKey = (date = new Date()) => {
+ const clock=moscowClock(date);
+ const windowDate=new Date(Date.UTC(clock.year,clock.month-1,clock.day-(clock.minutes>=23*60+59?0:1)));
+ return windowDate.toISOString().slice(0,10);
+};
+const nextMoscowReset = (dayKey) => {
  const [year,month,day]=dayKey.split('-').map(Number);
- return new Date(Date.UTC(year,month-1,day+1)-3*60*60*1000).toISOString();
+ return new Date(Date.UTC(year,month-1,day+1,20,59,0)).toISOString();
 };
 
 // Express 4 does not forward rejected async handlers to error middleware by itself.
@@ -144,19 +153,20 @@ router.get('/cases', asyncRoute(async (_req,res) => {
   res.json({cases:cases.map(c=>{const total=c.rewards.reduce((sum,r)=>sum+r.weight,0);return {...c,daily:c.slug==='daily-jackpot',secret:c.slug==='secret-case',botCurrency:c.slug==='death-to-bots',repCurrency:c.slug==='king-report',cheatCurrency:c.slug==='cheat-case',currency:c.slug==='death-to-bots'?'BOT':c.slug==='king-report'?'REP':c.slug==='cheat-case'?'CHEAT':'POINTS',rewards:c.rewards.map(r=>({...r,weight:undefined,rarity:total>0?rewardRarity(r.weight,total,r.isLoss):'common'}))}})});
 }));
 router.get('/daily-case/status',auth,asyncRoute(async(req,res)=>{
- const today=dailyDayKey();
+ const now=new Date(),today=dailyDayKey(now),afterReset=afterMoscowReset(now);
  const claim=await prisma.$queryRaw`SELECT reward_amount FROM daily_case_claims WHERE user_id=${req.user.id} AND day=${today}`;
- const available=claim.length===0;
- res.json({available,nextAvailableAt:available?null:nextMoscowMidnight(today),timezone:'Europe/Moscow',reset:'00:00'});
+ const available=afterReset&&claim.length===0;
+ res.json({available,nextAvailableAt:available?null:nextMoscowReset(today),timezone:'Europe/Moscow',reset:'23:59'});
 }));
 router.post('/daily-case/open',auth,asyncRoute(async(req,res)=>{
- const today=dailyDayKey();
+ const now=new Date(),today=dailyDayKey(now);
+ if(!afterMoscowReset(now)) throw Object.assign(new Error('НОЧНОЙ ПОДАРОК откроется после 23:59 по Москве.'),{status:409,nextAvailableAt:nextMoscowReset(today)});
  const result=await serializable(async tx=>{
   const claimed=await tx.$queryRaw`INSERT INTO daily_case_claims (user_id,day,reward_amount)
    VALUES (${req.user.id},${today},0)
    ON CONFLICT (user_id,day) DO NOTHING
    RETURNING user_id`;
-  if(!claimed.length) throw Object.assign(new Error('НОЧНОЙ ПОДАРОК уже получен сегодня. Следующая попытка будет доступна после 23:59.'),{status:409,nextAvailableAt:nextMoscowMidnight(today)});
+  if(!claimed.length) throw Object.assign(new Error('НОЧНОЙ ПОДАРОК уже получен сегодня. Следующая попытка будет доступна после 23:59.'),{status:409,nextAvailableAt:nextMoscowReset(today)});
   const selected=await tx.case.findFirst({where:{slug:'daily-jackpot',active:true},include:{rewards:{where:{active:true}}}});
   if(!selected||!selected.rewards.length) throw Object.assign(new Error('У НОЧНОГО ПОДАРКА пока нет наград.'),{status:503});
   const drawn=drawCaseReward(selected.rewards),reward=drawn.reward;
@@ -166,7 +176,7 @@ router.post('/daily-case/open',auth,asyncRoute(async(req,res)=>{
   await recordProgress(tx,req.user.id,opening.id,snapshot);
   const user=await tx.user.findUnique({where:{id:req.user.id},select:{xp:true}});
   await tx.$executeRaw`UPDATE daily_case_claims SET reward_amount=0 WHERE user_id=${req.user.id} AND day=${today}`;
-  return {opening,reward:{name:reward.name,icon:reward.icon,isLoss:reward.isLoss,rarity},caseName:selected.name,xp:user.xp,nextAvailableAt:nextMoscowMidnight(today),amount:0};
+  return {opening,reward:{name:reward.name,icon:reward.icon,isLoss:reward.isLoss,rarity},caseName:selected.name,xp:user.xp,nextAvailableAt:nextMoscowReset(today),amount:0};
  });
  void notifyAdminCaseDrop({player:req.user,caseName:result.caseName,reward:result.reward,price:0,currency:'бесплатно',openingId:result.opening.id});
  res.status(201).json(result);
