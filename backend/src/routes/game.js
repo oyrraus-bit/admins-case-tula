@@ -163,8 +163,8 @@ router.post('/daily-case/open',auth,asyncRoute(async(req,res)=>{
   const rarity=rewardRarity(reward.weight,drawn.totalWeight,reward.isLoss);
   const snapshot={id:reward.id,name:reward.name,icon:reward.icon,isLoss:reward.isLoss,rarity};
   const opening=await tx.opening.create({data:{userId:req.user.id,caseId:selected.id,rewardSnapshot:snapshot}});
-  const user=await tx.user.update({where:{id:req.user.id},data:{xp:{increment:20}},select:{xp:true}});
   await recordProgress(tx,req.user.id,opening.id,snapshot);
+  const user=await tx.user.findUnique({where:{id:req.user.id},select:{xp:true}});
   await tx.$executeRaw`UPDATE daily_case_claims SET reward_amount=0 WHERE user_id=${req.user.id} AND day=${today}`;
   return {opening,reward:{name:reward.name,icon:reward.icon,isLoss:reward.isLoss,rarity},caseName:selected.name,xp:user.xp,nextAvailableAt:nextMoscowMidnight(today),amount:0};
  });
