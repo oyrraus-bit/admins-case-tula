@@ -5,6 +5,7 @@ import { z } from 'zod';
 import { prisma } from '../db.js';
 import { auth, hashToken, signAccess, signRefresh } from '../security.js';
 const router = Router();
+await prisma.$executeRaw`ALTER TABLE "User" ADD COLUMN IF NOT EXISTS mp_balance INTEGER NOT NULL DEFAULT 0`;
 await prisma.$executeRaw`CREATE TABLE IF NOT EXISTS site_presence (user_id TEXT PRIMARY KEY REFERENCES \"User\"(id) ON DELETE CASCADE, page TEXT NOT NULL DEFAULT 'Главная', last_seen TIMESTAMPTZ NOT NULL DEFAULT NOW())`;
 router.post('/presence',auth,async(req,res,next)=>{try{const page=z.string().trim().min(1).max(80).parse(req.body?.page||'Главная');await prisma.$executeRaw`INSERT INTO site_presence (user_id,page,last_seen) VALUES (${req.user.id},${page},NOW()) ON CONFLICT (user_id) DO UPDATE SET page=EXCLUDED.page,last_seen=NOW()`;res.json({ok:true})}catch(e){next(e)}});
 const passwordSchema = z.string().min(10).max(128);
@@ -12,7 +13,7 @@ const issue = async (user,res) => {
   const accessToken = signAccess(user), refreshToken = signRefresh(user);
   const decoded = jwt.decode(refreshToken);
   await prisma.refreshToken.create({ data:{ tokenHash:hashToken(refreshToken), userId:user.id, expiresAt:new Date(decoded.exp*1000) } });
-  res.json({ accessToken, refreshToken, user:{ id:user.id,email:user.email,gameNick:user.gameNick,position:user.position,role:user.role,balance:user.balance,kfBalance:user.kfBalance,botBalance:user.botBalance,repBalance:user.repBalance,cheatBalance:user.cheatBalance } });
+  res.json({ accessToken, refreshToken, user:{ id:user.id,email:user.email,gameNick:user.gameNick,position:user.position,role:user.role,balance:user.balance,kfBalance:user.kfBalance,botBalance:user.botBalance,repBalance:user.repBalance,cheatBalance:user.cheatBalance,mpBalance:user.mpBalance } });
 };
 router.post('/register', async (req,res,next) => { try {
   const data = z.object({
