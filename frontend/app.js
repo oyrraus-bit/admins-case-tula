@@ -161,21 +161,24 @@
   function renderCases(){
     const host=$('caseGrid');host.replaceChildren();
     const query=s.search.trim().toLocaleLowerCase('ru-RU');
+    const dailyItem=s.cases.map((c,index)=>({c,index})).find(({c})=>c.daily);
     const visible=s.cases.map((c,index)=>({c,index})).filter(({c})=>{
+      if(c.daily)return false;
       const categoryMatch=s.filter==='all'||c.category===s.filter;
       const favoriteMatch=!s.favoritesOnly||s.favorites.has(String(c.id));
       const searchMatch=!query||[c.name,c.description,c.slug].some(value=>String(value||'').toLocaleLowerCase('ru-RU').includes(query));
       return categoryMatch&&favoriteMatch&&searchMatch;
     });
+    const displayItems=[...(dailyItem?[dailyItem]:[]),...visible];
     if(s.sort==='price-low')visible.sort((a,b)=>Number(a.c.price||0)-Number(b.c.price||0));
     if(s.sort==='price-high')visible.sort((a,b)=>Number(b.c.price||0)-Number(a.c.price||0));
     if(s.sort==='rewards')visible.sort((a,b)=>(b.c.rewards?.length||0)-(a.c.rewards?.length||0));
     visible.sort((a,b)=>Number(b.c.slug==='cheat-case')-Number(a.c.slug==='cheat-case')||Number(b.c.slug==='king-report')-Number(a.c.slug==='king-report')||Number(b.c.slug==='death-to-bots')-Number(a.c.slug==='death-to-bots'));
     const meta=$('caseCollectionMeta');
-    if(meta)meta.textContent='ПОКАЗАНО '+visible.length+' ИЗ '+s.cases.length+' КЕЙСОВ · В ИЗБРАННОМ '+s.favorites.size;
+    if(meta)meta.textContent='ПОКАЗАНО '+visible.length+' ИЗ '+(s.cases.length-(dailyItem?1:0))+' КЕЙСОВ · В ИЗБРАННОМ '+s.favorites.size;
     if(!s.cases.length){host.textContent='Кейсы пока не настроены.';return;}
-    if(!visible.length){const empty=document.createElement('div');empty.className='case-load-state';const title=document.createElement('b');title.textContent=s.favoritesOnly?'В ИЗБРАННОМ ПОКА ПУСТО':'НИЧЕГО НЕ НАЙДЕНО';const detail=document.createElement('span');detail.textContent=s.favoritesOnly?'Нажми ☆ на карточке кейса, чтобы сохранить его здесь.':'Измени запрос или выбери другую категорию.';empty.append(title,detail);host.append(empty);return;}
-    visible.forEach(({c,index},position)=>{
+    if(!visible.length){const empty=document.createElement('div');empty.className='case-load-state';const title=document.createElement('b');title.textContent=s.favoritesOnly?'В ИЗБРАННОМ ПОКА ПУСТО':'НИЧЕГО НЕ НАЙДЕНО';const detail=document.createElement('span');detail.textContent=s.favoritesOnly?'Нажми ☆ на карточке кейса, чтобы сохранить его здесь.':'Измени запрос или выбери другую категорию.';empty.append(title,detail);host.append(empty);}
+    displayItems.forEach(({c,index},position)=>{
       const theme=themes[c.slug]||['EXCLUSIVE DROP','#76533a','#251b17'];
       const rarityRank={common:0,uncommon:1,rare:2,epic:3,legendary:4,bomb:5};
       const bestRarity=(Array.isArray(c.rewards)?c.rewards:[]).reduce((best,reward)=>{const rarity=String(reward.rarity||'common').toLowerCase();return (rarityRank[rarity]??0)>(rarityRank[best]??0)?rarity:best},'common');
@@ -200,6 +203,8 @@
       const bottom=document.createElement('div');bottom.className='case-bottom';const price=document.createElement('span');price.className='price';price.textContent=c.daily?'БЕСПЛАТНО · 1 РАЗ В ДЕНЬ':Number(c.price||0).toLocaleString('ru-RU')+(c.botCurrency?' BOT':c.repCurrency?' REP':c.cheatCurrency?' CHEAT':' БАЛЛОВ');
       const actions=document.createElement('div');actions.className='case-bottom-actions';if(c.daily){const cooldown=document.createElement('div');cooldown.className='daily-countdown';const orbit=document.createElement('span');orbit.className='daily-countdown-orbit';orbit.setAttribute('aria-hidden','true');const copyWrap=document.createElement('span');copyWrap.className='daily-countdown-copy';const label=document.createElement('small');label.dataset.dailyCopy='true';label.textContent='ПРОВЕРЯЕМ ДОСТУП';const timerValue=document.createElement('b');timerValue.dataset.dailyTimer='true';timerValue.textContent='--:--:--';copyWrap.append(label,timerValue);cooldown.append(orbit,copyWrap);bottom.append(cooldown)}const preview=document.createElement('button');preview.type='button';preview.className='prize-preview-btn';preview.textContent='🎁 ПРИЗЫ';preview.dataset.index=String(index);const button=document.createElement('button');button.type='button';button.className='open-btn';button.textContent=c.botCurrency?(c.rewards?.length?'ОТКРЫТЬ · 250 BOT':'ПРИЗЫ СКОРО'):c.repCurrency?(c.rewards?.length?'ОТКРЫТЬ · 350 REP':'ПРИЗЫ СКОРО'):c.cheatCurrency?(c.rewards?.length?'ОТКРЫТЬ · 150 CHEAT':'ПРИЗЫ СКОРО'):c.daily?'ЗАБРАТЬ':c.secret?'ОТКРЫТЬ SECRET CASE':'ОТКРЫТЬ';button.disabled=!!((c.botCurrency||c.repCurrency||c.cheatCurrency)&&!c.rewards?.length);button.dataset.index=String(index);actions.append(preview,button);bottom.append(price,actions);info.append(title,desc,prizeCount,rarityStrip,bottom);card.append(head,visual,info);host.append(card);
     });
+    const pinned=$('dailyCasePinned');
+    if(pinned){pinned.replaceChildren();const dailyCard=host.querySelector('.daily-case-card');if(dailyCard)pinned.append(dailyCard);else pinned.textContent='НОЧНОЙ ПОДАРОК временно недоступен.';}
     updateDailyCaseCard();
   }
   function updateSecretCaseButtons(){
@@ -234,7 +239,7 @@
       state.append(title,detail,retry);host.append(state);
     }finally{host.removeAttribute('aria-busy')}
   }
-  $('caseGrid').addEventListener('click',e=>{const favorite=e.target.closest('[data-fav-index]');if(favorite){const index=Number(favorite.dataset.favIndex);const item=s.cases[index];if(!item)return;const id=String(item.id);if(s.favorites.has(id))s.favorites.delete(id);else s.favorites.add(id);try{localStorage.setItem('nightshift_case_favorites',JSON.stringify([...s.favorites]))}catch(_){}renderCases();tapHaptic();return}const preview=e.target.closest('.prize-preview-btn');if(preview){const index=Number(preview.dataset.index);if(Number.isInteger(index)&&s.cases[index])showPrizePreview(s.cases[index]);return}if(e.target.closest('[data-retry-cases]')){cases();return}const button=e.target.closest('.open-btn');if(!button)return;const index=Number(button.dataset.index);if(Number.isInteger(index)&&s.cases[index])choose(index)});
+  $('cases').addEventListener('click',e=>{const favorite=e.target.closest('[data-fav-index]');if(favorite){const index=Number(favorite.dataset.favIndex);const item=s.cases[index];if(!item)return;const id=String(item.id);if(s.favorites.has(id))s.favorites.delete(id);else s.favorites.add(id);try{localStorage.setItem('nightshift_case_favorites',JSON.stringify([...s.favorites]))}catch(_){}renderCases();tapHaptic();return}const preview=e.target.closest('.prize-preview-btn');if(preview){const index=Number(preview.dataset.index);if(Number.isInteger(index)&&s.cases[index])showPrizePreview(s.cases[index]);return}if(e.target.closest('[data-retry-cases]')){cases();return}const button=e.target.closest('.open-btn');if(!button)return;const index=Number(button.dataset.index);if(Number.isInteger(index)&&s.cases[index])choose(index)});
   function showPrizePreview(c){
     const host=$('prizePreviewGrid');
     host.replaceChildren();
