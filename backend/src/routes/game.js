@@ -35,6 +35,7 @@ async function idempotentCaseOpen(userId, requestKey, work) {
 }
 
 await prisma.$executeRawUnsafe(`CREATE TABLE IF NOT EXISTS admin_case_grants (id BIGSERIAL PRIMARY KEY, promo_id TEXT NOT NULL UNIQUE REFERENCES "PromoCode"(id) ON DELETE CASCADE, code TEXT NOT NULL UNIQUE, user_id TEXT NOT NULL REFERENCES "User"(id) ON DELETE CASCADE, granted_by TEXT NOT NULL, claimed_at TIMESTAMPTZ, created_at TIMESTAMPTZ NOT NULL DEFAULT NOW())`);
+await prisma.$executeRawUnsafe(`CREATE TABLE IF NOT EXISTS daily_case_access (user_id TEXT PRIMARY KEY REFERENCES "User"(id) ON DELETE CASCADE, granted_by TEXT NOT NULL DEFAULT 'admin', created_at TIMESTAMPTZ NOT NULL DEFAULT NOW())`);
 
 // Daily jackpot claims are stored separately from the daily login bonus.
 await prisma.$executeRawUnsafe(`CREATE TABLE IF NOT EXISTS daily_case_claims (
@@ -156,13 +157,15 @@ router.get('/cases', asyncRoute(async (_req,res) => {
 }));
 router.get('/daily-case/status',auth,asyncRoute(async(req,res)=>{
  const now=new Date(),today=dailyDayKey(now),afterReset=afterMoscowReset(now);
+ const access=await prisma.$queryRaw`SELECT 1 FROM daily_case_access WHERE user_id=${req.user.id}`;
  const claim=await prisma.$queryRaw`SELECT reward_amount FROM daily_case_claims WHERE user_id=${req.user.id} AND day=${today}`;
- const available=afterReset&&claim.length===0;
+ const available=(afterReset||access.length>0)&&claim.length===0;
  res.json({available,nextAvailableAt:available?null:nextMoscowReset(today),timezone:'Europe/Moscow',reset:'23:59'});
 }));
 router.post('/daily-case/open',auth,asyncRoute(async(req,res)=>{
  const now=new Date(),today=dailyDayKey(now);
- if(!afterMoscowReset(now)) throw Object.assign(new Error('НОЧНОЙ ПОДАРОК откроется после 23:59 по Москве.'),{status:409,nextAvailableAt:nextMoscowReset(today)});
+ const access=await prisma.$queryRaw`SELECT 1 FROM daily_case_access WHERE user_id=${req.user.id}`;
+ if(!afterMoscowReset(now)&&access.length===0) throw Object.assign(new Error('НОЧНОЙ ПОДАРОК откроется после 23:59 по Москве.'),{status:409,nextAvailableAt:nextMoscowReset(today)});
  const result=await serializable(async tx=>{
   const claimed=await tx.$queryRaw`INSERT INTO daily_case_claims (user_id,day,reward_amount)
    VALUES (${req.user.id},${today},0)
