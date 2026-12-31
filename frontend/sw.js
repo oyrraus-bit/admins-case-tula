@@ -1,4 +1,4 @@
-const CACHE='nightshift-pwa-v72';
+const CACHE='nightshift-pwa-v73';
 const SHELL=['./','./index.html','./admin.html','./shop.html','./manifest.webmanifest','./icon.svg'];
 self.addEventListener('install',event=>{
   event.waitUntil((async()=>{
